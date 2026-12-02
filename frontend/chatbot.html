@@ -62,9 +62,9 @@
         <div class="px-4 py-2 bg-[#F2EBDA] border-b border-[#3B2418]/10 flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-[#3B2418]/75">Language</span>
             <div id="bene-lang-selector" class="inline-flex items-center bg-white rounded-full p-0.5 border border-[#3B2418]/15 shadow-2xs">
-                <button type="button" data-lang="english" onclick="window.setBeneLanguage('english')" class="bene-lang-btn px-2.5 py-1 rounded-full text-[11px] font-bold text-[#3B2418] hover:bg-[#FAF7F2] transition cursor-pointer">English</button>
+                <button type="button" data-lang="english" onclick="window.setBeneLanguage('english')" class="bene-lang-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#E8A33D] text-[#2B1E16] transition cursor-pointer">English</button>
                 <button type="button" data-lang="hindi" onclick="window.setBeneLanguage('hindi')" class="bene-lang-btn px-2.5 py-1 rounded-full text-[11px] font-bold text-[#3B2418] hover:bg-[#FAF7F2] transition cursor-pointer">हिंदी</button>
-                <button type="button" data-lang="hinglish" onclick="window.setBeneLanguage('hinglish')" class="bene-lang-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#E8A33D] text-[#2B1E16] transition cursor-pointer">Hinglish</button>
+                <button type="button" data-lang="hinglish" onclick="window.setBeneLanguage('hinglish')" class="bene-lang-btn px-2.5 py-1 rounded-full text-[11px] font-bold text-[#3B2418] hover:bg-[#FAF7F2] transition cursor-pointer">Hinglish</button>
             </div>
         </div>
 
@@ -76,7 +76,7 @@
                 <img src="./static/bene-avatar.jpg" alt="BENÉ" class="w-8 h-8 rounded-full object-cover border border-[#E8A33D] flex-shrink-0 mt-0.5 shadow-sm">
                 <div class="bg-white border border-[#3B2418]/10 p-3.5 rounded-2xl rounded-tl-none shadow-sm max-w-[85%]">
                     <p id="bene-welcome-text" class="text-[#3B2418] text-xs sm:text-sm leading-relaxed">
-                        Hi, main <strong>BENÉ</strong> hoon, Alora Radiance ki skincare guide. Aapki skin type kya hai? Oily, dry, combination, sensitive ya normal?
+                        Hi, I'm <strong>BENÉ</strong>, your skincare guide at Alora Radiance. What is your skin type — oily, dry, combination, sensitive, or normal?
                     </p>
                 </div>
             </div>
@@ -107,7 +107,7 @@
         <form id="alora-chat-form" onsubmit="window.handleAloraChatSubmit(event)" class="p-3 bg-white border-t border-[#3B2418]/10 flex items-center space-x-2">
             <input type="text"
                    id="alora-chat-input"
-                   placeholder="Apna sawal likhein..."
+                   placeholder="Type your skincare question..."
                    autocomplete="off"
                    class="flex-1 bg-[#FAF7F2] border border-[#3B2418]/15 text-[#3B2418] text-xs sm:text-sm rounded-full px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#E8A33D] focus:border-transparent transition-all placeholder:text-[#787392]">
             <button type="submit"

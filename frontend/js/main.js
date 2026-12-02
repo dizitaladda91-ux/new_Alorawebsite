@@ -112,13 +112,32 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
     let currentIndex = 0;
+    let autoSlideTimer = null;
+    const AUTO_SLIDE_DELAY = 4000;
+
     const updateSlider = () => {
         track.style.transform = `translateX(-${currentIndex * 100}%)`;
+    };
+
+    const startAutoSlide = () => {
+        stopAutoSlide();
+        autoSlideTimer = setInterval(() => {
+            currentIndex = (currentIndex + 1) % totalSlides;
+            updateSlider();
+        }, AUTO_SLIDE_DELAY);
+    };
+
+    const stopAutoSlide = () => {
+        if (autoSlideTimer) {
+            clearInterval(autoSlideTimer);
+            autoSlideTimer = null;
+        }
     };
 
     const changeSlide = (direction) => {
         currentIndex = (currentIndex + direction + totalSlides) % totalSlides;
         updateSlider();
+        startAutoSlide();
     };
 
     if (prevButton) prevButton.addEventListener("click", () => changeSlide(-1));
@@ -126,12 +145,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const sliderContainer = track.closest(".hero-slider-container");
     if (sliderContainer) {
+        sliderContainer.addEventListener("mouseenter", stopAutoSlide);
+        sliderContainer.addEventListener("mouseleave", startAutoSlide);
+
         // Touch swipe support for mobile
         let startX = 0;
         let diffX = 0;
         sliderContainer.addEventListener("touchstart", (e) => {
             startX = e.touches[0].clientX;
             diffX = 0;
+            stopAutoSlide();
         }, { passive: true });
 
         sliderContainer.addEventListener("touchmove", (e) => {
@@ -147,10 +170,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 updateSlider();
             }
+            startAutoSlide();
         });
     }
 
     updateSlider();
+    startAutoSlide();
 });
 function toggleCartState(button) {
     const card = button.closest('.product-card');

@@ -1,7 +1,7 @@
 (function () {
     let isChatOpen = false;
     let isWaitingForResponse = false;
-    let selectedLanguage = "hinglish";
+    let selectedLanguage = "english";
     let chatHistory = [];
 
     const BENE_COPY = {
@@ -50,7 +50,7 @@
     }
 
     window.getBeneQuickText = function (key) {
-        return (BENE_COPY[selectedLanguage] || BENE_COPY.hinglish).quick[key] || "";
+        return (BENE_COPY[selectedLanguage] || BENE_COPY.english).quick[key] || "";
     };
 
     window.setBeneLanguage = function (lang) {
@@ -259,7 +259,7 @@
         chatHistory = [];
         const container = document.getElementById("alora-chat-messages");
         if (!container) return;
-        const copy = BENE_COPY[selectedLanguage] || BENE_COPY.hinglish;
+        const copy = BENE_COPY[selectedLanguage] || BENE_COPY.english;
         container.innerHTML = `
             <div class="flex items-start space-x-2.5">
                 <img src="${getAvatarUrl()}" alt="BENÉ" class="w-8 h-8 rounded-full object-cover border border-[#E8A33D] flex-shrink-0 mt-0.5 shadow-sm">
