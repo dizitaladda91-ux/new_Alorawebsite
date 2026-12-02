@@ -1,3 +1,5 @@
+import { aloraQueryClient, fetchWithQuery, invalidateAloraQueries } from "./queryClient.js";
+
 const DEFAULT_LOCAL_BACKEND_PORT = 5000;
 function computeBaseUrl() {
     const { protocol, hostname } = window.location;
@@ -55,26 +57,7 @@ export function getAuthHeaders(headers = {}, isJson = true) {
 export function getAuthUploadHeaders(headers = {}) {
     return getAuthHeaders(headers, false);
 }
-export async function safeFetchJson(url, options = {}) {
-    const isGetMethod = !options.method || options.method.toUpperCase() === 'GET';
-    const cacheKey = isGetMethod ? `alora_fast_cache_${url}` : null;
-    if (cacheKey && typeof sessionStorage !== 'undefined') {
-        try {
-            const cachedItem = sessionStorage.getItem(cacheKey);
-            if (cachedItem) {
-                const { timestamp, data } = JSON.parse(cachedItem);
-                const isFresh = (Date.now() - timestamp) < (5 * 60 * 1000);
-                if (isFresh && data) {
-                    fetch(url, options).then(res => res.ok ? res.json() : null).then(freshData => {
-                        if (freshData) {
-                            sessionStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), data: freshData }));
-                        }
-                    }).catch(() => {});
-                    return data;
-                }
-            }
-        } catch (e) {}
-    }
+async function rawFetchJson(url, options = {}) {
     let response;
     try {
         response = await fetch(url, options);
@@ -100,10 +83,20 @@ export async function safeFetchJson(url, options = {}) {
     if (data === null) {
         throw new Error(rawText.trim() || "Server returned an empty JSON response.");
     }
-    if (cacheKey && data && typeof sessionStorage !== 'undefined') {
-        try {
-            sessionStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), data }));
-        } catch (e) {}
+    return data;
+}
+
+export async function safeFetchJson(url, options = {}) {
+    const method = (options.method || 'GET').toUpperCase();
+    const isGetMethod = method === 'GET';
+    if (isGetMethod && !options.skipQueryCache) {
+        return fetchWithQuery(["api", url], () => rawFetchJson(url, options), {
+            staleTime: options.staleTime
+        });
+    }
+    const data = await rawFetchJson(url, options);
+    if (!isGetMethod) {
+        invalidateAloraQueries(["api"]).catch(() => {});
     }
     return data;
 }
