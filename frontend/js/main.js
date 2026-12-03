@@ -135,12 +135,23 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    const syncContainerHeight = () => {
+        const container = track.closest(".hero-slider-container");
+        const activeSlide = slides[currentIndex];
+        if (!container || !activeSlide) return;
+        const activeHeight = activeSlide.offsetHeight;
+        if (activeHeight > 0) {
+            container.style.setProperty("height", `${activeHeight}px`, "important");
+        }
+    };
+
     const updateSlider = () => {
         track.style.transform = `translateX(-${currentIndex * 100}%)`;
         dotButtons.forEach((dot, idx) => {
             dot.classList.toggle("is-active", idx === currentIndex);
             dot.setAttribute("aria-current", idx === currentIndex ? "true" : "false");
         });
+        syncContainerHeight();
     };
 
     const startAutoSlide = () => {
@@ -197,6 +208,11 @@ document.addEventListener("DOMContentLoaded", () => {
             startAutoSlide();
         });
     }
+
+    window.addEventListener("resize", syncContainerHeight);
+    track.querySelectorAll("img").forEach((img) => {
+        img.addEventListener("load", syncContainerHeight);
+    });
 
     updateSlider();
     startAutoSlide();

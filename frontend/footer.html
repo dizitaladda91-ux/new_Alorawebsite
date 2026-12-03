@@ -149,12 +149,37 @@
     text-underline-offset: 3px;
   }
   @media (max-width: 767px) {
+    footer.alora-footer {
+      padding-top: 28px !important;
+      padding-bottom: 16px !important;
+    }
     .alora-footer .footer-grid {
-      gap: 28px !important;
-      padding-bottom: 28px !important;
+      gap: 20px 14px !important;
+      padding-bottom: 20px !important;
+    }
+    .alora-footer .footer-column {
+      gap: 8px;
+    }
+    .alora-footer .footer-logo {
+      width: 145px;
+    }
+    .alora-footer .footer-social-link {
+      width: 36px;
+      height: 36px;
+      font-size: 15px;
+    }
+    .alora-footer .footer-link-item {
+      font-size: 0.8rem !important;
+      line-height: 1.35 !important;
+    }
+    .alora-footer .footer-payments {
+      padding: 14px 16px 0;
+      gap: 8px;
     }
     .alora-footer .footer-bottom {
-      padding-bottom: 96px;
+      padding-top: 14px;
+      padding-bottom: 72px;
+      text-align: center;
     }
   }
   @media (min-width: 768px) {
@@ -201,43 +226,45 @@
 </style>
 
 <footer class="alora-footer w-full">
-  <div class="footer-grid max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border-b border-[#3B2418]/20 relative">
+  <div class="footer-grid max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 border-b border-[#3B2418]/20 relative">
 
-  <div class="footer-column">
-    <a href="/" class="footer-logo" aria-label="Alora Radiance home">
-      <img src="/static/logo2.png" alt="Alora Radiance">
+  <div class="footer-column col-span-2 md:col-span-1">
+    <div class="flex flex-wrap items-center justify-between gap-3 md:flex-col md:items-start">
+      <a href="/" class="footer-logo" aria-label="Alora Radiance home">
+        <img src="/static/logo2.png" alt="Alora Radiance">
+      </a>
+      <div class="footer-socials" aria-label="Follow Alora Radiance">
+        <a href="https://www.instagram.com/alora_radiance?vrfl=MXU0czdhbmh4YnJ4aQ==" target="_blank" rel="noopener noreferrer" aria-label="Alora Radiance on Instagram" class="footer-social-link">
+          <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+        </a>
+        <a href="https://www.youtube.com/@AloraRadiance" target="_blank" rel="noopener noreferrer" aria-label="Alora Radiance on YouTube" class="footer-social-link">
+          <i class="fa-brands fa-youtube" aria-hidden="true"></i>
+        </a>
+        <a href="https://www.facebook.com/profile.php?id=61580820864005" target="_blank" rel="noopener noreferrer" aria-label="Alora Radiance on Facebook" class="footer-social-link">
+          <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+        </a>
+        <a href="https://pin.it/2VWDPzZJw" target="_blank" rel="noopener noreferrer" aria-label="Alora Radiance on Pinterest" class="footer-social-link">
+          <i class="fa-brands fa-pinterest-p" aria-hidden="true"></i>
+        </a> 
+        <a href="https://www.linkedin.com/company/alora-radiance/home/" target="_blank" rel="noopener noreferrer" aria-label="Alora Radiance on LinkedIn" class="footer-social-link">
+          <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+    <a href="/certificates" class="mt-1 md:mt-2 inline-flex flex-row md:flex-col items-center text-left md:text-center gap-3 md:gap-2 p-2.5 md:p-3.5 rounded-2xl bg-[#FAF7F2] text-[#3B2418] hover:bg-white transition shadow-md w-full sm:w-fit" aria-label="Scan QR code to view all official certificates">
+      <img src="/static/certificates-qr.png" alt="QR Code for Alora Radiance Official Certifications" class="w-16 h-16 md:w-28 md:h-28 rounded-lg border border-[#3B2418]/15 bg-white p-1 shrink-0" loading="lazy">
+      <div class="leading-tight">
+        <span class="block text-[10px] font-bold uppercase tracking-wider text-[#205D96]">Verified Quality</span>
+        <span class="block text-xs font-bold text-[#3B2418] mt-0.5">Scan for All Certificates</span>
+        <span class="block text-[10px] text-[#3B2418]/70 mt-0.5">Govt &amp; Lab Reports &rarr;</span>
+      </div>
     </a>
-    <div class="footer-socials" aria-label="Follow Alora Radiance">
-  <a href="https://www.instagram.com/alora_radiance?vrfl=MXU0czdhbmh4YnJ4aQ==" target="_blank" rel="noopener noreferrer" aria-label="Alora Radiance on Instagram" class="footer-social-link">
-    <i class="fa-brands fa-instagram" aria-hidden="true"></i>
-  </a>
-  <a href="https://www.youtube.com/@AloraRadiance" target="_blank" rel="noopener noreferrer" aria-label="Alora Radiance on YouTube" class="footer-social-link">
-    <i class="fa-brands fa-youtube" aria-hidden="true"></i>
-  </a>
-  <a href="https://www.facebook.com/profile.php?id=61580820864005" target="_blank" rel="noopener noreferrer" aria-label="Alora Radiance on Facebook" class="footer-social-link">
-    <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
-  </a>
-  <a href="https://pin.it/2VWDPzZJw" target="_blank" rel="noopener noreferrer" aria-label="Alora Radiance on Pinterest" class="footer-social-link">
-    <i class="fa-brands fa-pinterest-p" aria-hidden="true"></i>
-  </a> 
- <a href="https://www.linkedin.com/company/alora-radiance/home/" target="_blank" rel="noopener noreferrer" aria-label="Alora Radiance on LinkedIn" class="footer-social-link">
-  <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
- </a>
-   </div>
-   <a href="/certificates" class="mt-3 inline-flex flex-col items-center text-center gap-2.5 p-3.5 rounded-2xl bg-[#FAF7F2] text-[#3B2418] hover:bg-white transition shadow-md w-fit" aria-label="Scan QR code to view all official certificates">
-     <img src="/static/certificates-qr.png" alt="QR Code for Alora Radiance Official Certifications" class="w-32 h-32 rounded-lg border border-[#3B2418]/15 bg-white p-1" loading="lazy">
-     <div class="leading-tight">
-       <span class="block text-[10px] font-bold uppercase tracking-wider text-[#205D96]">Verified Quality</span>
-       <span class="block text-xs font-bold text-[#3B2418] mt-0.5">Scan for All Certificates</span>
-       <span class="block text-[10px] text-[#3B2418]/70 mt-0.5">Govt &amp; Lab Reports &rarr;</span>
-     </div>
-   </a>
- </div>
+  </div>
 
     <!-- Col 2: Quick Links -->
-    <div class="footer-column">
+    <div class="footer-column col-span-1">
       <h3 class="footer-heading">Quick Links</h3>
-      <ul class="space-y-2 text-xs">
+      <ul class="space-y-1.5 md:space-y-2 text-xs">
         <li><a href="/" class="footer-link-item">Home</a></li>
         <li><a href="/#featured" class="footer-link-item">Best Sellers</a></li>
         <li><a href="/products" class="footer-link-item">Shop All Products</a></li>
@@ -247,14 +274,14 @@
         <li><a href="/blog" class="footer-link-item">Skincare Blogs</a></li>
         <li><a href="/about" class="footer-link-item">About Our Philosophy</a></li>
         <li><a href="/track-order" class="footer-link-item">Track Order</a></li>
-        <li><a href="/contact.html" class="footer-link-item">Contact Us</a></li>
+        <li><a href="/contact" class="footer-link-item">Contact Us</a></li>
       </ul>
     </div>
 
     <!-- Col 3: Policies & Trust -->
-    <div class="footer-column">
+    <div class="footer-column col-span-1">
       <h3 class="footer-heading">Policies &amp; Trust</h3>
-      <ul class="space-y-2 text-xs">
+      <ul class="space-y-1.5 md:space-y-2 text-xs">
         <li><a href="/certificates" class="footer-link-item">Quality Certifications</a></li>
         <li><a href="/privacy-policy" class="footer-link-item">Privacy Policy</a></li>
         <li><a href="/return-refund" class="footer-link-item">Returns &amp; Refunds</a></li>
@@ -268,9 +295,9 @@
     </div>
 
     <!-- Col 4: Experience Center & Contact -->
-    <div class="footer-column">
+    <div class="footer-column col-span-2 md:col-span-1">
       <h3 class="footer-heading">Experience Center</h3>
-      <div class="w-full h-28 rounded-[12px] overflow-hidden border border-[#F2EBDA]/20 bg-[#E8DEC8]">
+      <div class="w-full h-24 md:h-28 rounded-[12px] overflow-hidden border border-[#F2EBDA]/20 bg-[#E8DEC8]">
         <iframe src="https://maps.google.com/maps?q=Alora%20Radiance&t=&z=15&ie=UTF8&iwloc=&output=embed" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
       <div class="text-xs space-y-1">
