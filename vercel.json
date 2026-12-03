@@ -23,6 +23,51 @@
       "source": "/moreproduct.html",
       "destination": "/products",
       "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/(Blog|blog).html",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/PrivacyPolicy.html",
+      "destination": "/privacy-policy",
+      "permanent": true
+    },
+    {
+      "source": "/termCondition.html",
+      "destination": "/terms-and-conditions",
+      "permanent": true
+    },
+    {
+      "source": "/ReturnRefund.html",
+      "destination": "/return-refund",
+      "permanent": true
+    },
+    {
+      "source": "/KnowledegeFAQ.html",
+      "destination": "/faq",
+      "permanent": true
+    },
+    {
+      "source": "/certificates.html",
+      "destination": "/certificates",
+      "permanent": true
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/trackorder.html",
+      "destination": "/track-order",
+      "permanent": true
     }
   ],
   "builds": [
@@ -145,6 +190,11 @@
     {
       "src": "/blog/(.*)",
       "dest": "/api/index.js"
+    },
+    {
+      "src": "/(cart|login|register|account|myorders|my-orders|track-order|forgot-password|reset-password|verify-email|lead|index\\.legacy|figma-landing-page|saffron-serum-homepage|navbar|footer|chatbot|faq-section)(\\.html)?/?",
+      "headers": { "X-Robots-Tag": "noindex, nofollow" },
+      "continue": true
     },
     {
       "handle": "filesystem"

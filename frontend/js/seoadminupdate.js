@@ -212,6 +212,32 @@ quill.root.addEventListener('drop', (e) => {
 });
 const titleInput = document.getElementById('title');
 const slugInput = document.getElementById('slug');
+const sitemapUrlPreview = document.getElementById('sitemap-url-preview');
+const copySitemapUrlBtn = document.getElementById('copy-sitemap-url-btn');
+
+function updateSitemapPreview() {
+    if (!sitemapUrlPreview) return;
+    const cleanSlug = (slugInput?.value || '').trim().replace(/^\/+|\/+$/g, '');
+    sitemapUrlPreview.textContent = `https://www.aloraradiance.com/blog/${cleanSlug}`;
+}
+
+if (slugInput) {
+    slugInput.addEventListener('input', updateSitemapPreview);
+}
+if (copySitemapUrlBtn) {
+    copySitemapUrlBtn.addEventListener('click', async () => {
+        const url = sitemapUrlPreview?.textContent?.trim();
+        if (!url) return;
+        try {
+            await navigator.clipboard.writeText(url);
+            const orig = copySitemapUrlBtn.innerHTML;
+            copySitemapUrlBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+            setTimeout(() => { copySitemapUrlBtn.innerHTML = orig; }, 1500);
+        } catch (err) {
+            console.warn('Copy failed:', err);
+        }
+    });
+}
 const metaTitleInput = document.getElementById('metaTitle');
 const keywordsInput = document.getElementById('keywords');
 const categoryInput = document.getElementById('category');
@@ -325,6 +351,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const blog = data.blog || data.data;
         titleInput.value = decodeEntities(blog.title || '');
         slugInput.value = blog.slug || '';
+        updateSitemapPreview();
         metaTitleInput.value = decodeEntities(blog.metaTitle || '');
         keywordsInput.value = decodeEntities(blog.keywords || '');
         categoryInput.value = decodeEntities(blog.category || '');

@@ -213,13 +213,23 @@ quill.root.addEventListener('drop', (e) => {
 });
 const titleInput = document.getElementById('title');
 const slugInput = document.getElementById('slug');
+const sitemapUrlPreview = document.getElementById('sitemap-url-preview');
+const copySitemapUrlBtn = document.getElementById('copy-sitemap-url-btn');
 let isSlugManuallyEdited = false; 
+
+function updateSitemapPreview() {
+    if (!sitemapUrlPreview) return;
+    const cleanSlug = (slugInput?.value || '').trim().replace(/^\/+|\/+$/g, '');
+    sitemapUrlPreview.textContent = `https://www.aloraradiance.com/blog/${cleanSlug}`;
+}
+
 slugInput.addEventListener('input', () => {
     if (slugInput.value.trim() !== '') {
         isSlugManuallyEdited = true;
     } else {
         isSlugManuallyEdited = false; 
     }
+    updateSitemapPreview();
 });
 titleInput.addEventListener('input', () => {
     if (!isSlugManuallyEdited) {
@@ -228,10 +238,27 @@ titleInput.addEventListener('input', () => {
             .trim()
             .replace(/[^a-z0-9 -]/g, '')  
             .replace(/\s+/g, '-')         
-            .replace(/-+/g, '-');         
+            .replace(/-+/g, '-')
+            .replace(/^-+|-+$/g, '');         
         slugInput.value = slugValue;
     }
+    updateSitemapPreview();
 });
+if (copySitemapUrlBtn) {
+    copySitemapUrlBtn.addEventListener('click', async () => {
+        const url = sitemapUrlPreview?.textContent?.trim();
+        if (!url) return;
+        try {
+            await navigator.clipboard.writeText(url);
+            const orig = copySitemapUrlBtn.innerHTML;
+            copySitemapUrlBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+            setTimeout(() => { copySitemapUrlBtn.innerHTML = orig; }, 1500);
+        } catch (err) {
+            console.warn('Copy failed:', err);
+        }
+    });
+}
+updateSitemapPreview();
 const coverUpload = document.getElementById('cover-upload');
 const coverPreview = document.getElementById('cover-preview');
 const uploadPlaceholder = document.getElementById('upload-placeholder');
@@ -447,7 +474,8 @@ function parseMultipleSchemas(rawInput) {
             return;
         }
         if (response.ok && data.success !== false) {
-            alert("🎉 Awesome! Your blog has been successfully published.");
+            const liveUrl = data.sitemapUrl || `https://www.aloraradiance.com/blog/${encodeURIComponent(data.blog?.slug || slug)}`;
+            alert(`🎉 Awesome! Your blog has been published and added to sitemap.xml:\n${liveUrl}`);
             window.location.href = "./seoadmin.html";
         } else {
             alert(`Error: ${data.message || data.error || 'Something went wrong while saving the post.'}`);

@@ -155,10 +155,11 @@ export const createBlogPost = async (req, res) => {
 
         await newBlog.save();
         await invalidateBlogCaches();
-        syncStaticSitemapFile().catch(e => console.warn("Sitemap sync warning:", e));
+        await syncStaticSitemapFile().catch(e => console.warn("Sitemap sync warning:", e));
         return res.status(201).json({ 
             success: true, 
             message: "Blog published successfully!", 
+            sitemapUrl: `https://www.aloraradiance.com/blog/${encodeURIComponent(formattedSlug)}`,
             data: newBlog,
             blog: newBlog 
         });

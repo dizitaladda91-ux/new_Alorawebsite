@@ -684,31 +684,38 @@
             position: relative !important;
             overflow: hidden !important;
             background-color: #F2EBDA !important;
-            aspect-ratio: 2461 / 768 !important;
+            aspect-ratio: auto !important;
             height: auto !important;
             min-height: 0 !important;
             max-height: none !important;
         }
         @media (min-width: 768px) {
             .hero-slider-container {
-                aspect-ratio: 2560 / 800 !important;
+                aspect-ratio: auto !important;
                 height: auto !important;
                 min-height: 0 !important;
                 max-height: none !important;
             }
         }
+        .hero-slide-link {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            height: auto !important;
+        }
         .hero-desk-img {
             width: 100% !important;
-            height: 100% !important;
-            object-fit: cover !important;
+            height: auto !important;
+            object-fit: contain !important;
             object-position: center !important;
             display: none !important;
             image-rendering: auto !important;
         }
         .hero-mob-img {
             width: 100% !important;
-            height: 100% !important;
-            object-fit: cover !important;
+            height: auto !important;
+            object-fit: contain !important;
             object-position: center !important;
             display: block !important;
             image-rendering: auto !important;
@@ -780,36 +787,77 @@
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
-            width: 44px !important;
-            height: 44px !important;
+            width: 40px !important;
+            height: 40px !important;
             padding: 0 !important;
-            border: 1px solid rgba(251, 247, 240, 0.55) !important;
-            border-radius: 50% !important;
-            background: rgba(59, 36, 24, 0.72) !important;
-            color: #F2EBDA !important;
-            font-size: 30px !important;
+            border: 1px solid rgba(59, 36, 24, 0.12) !important;
+            border-radius: 4px !important;
+            background: rgba(255, 255, 255, 0.88) !important;
+            color: #3B2418 !important;
+            font-size: 24px !important;
             line-height: 1 !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14) !important;
             cursor: pointer !important;
             transform: translateY(-50%) !important;
             transition: background-color 0.2s ease, color 0.2s ease !important;
         }
         .hero-slider-arrow:hover,
         .hero-slider-arrow:focus-visible {
-            background: #D98E2B !important;
-            color: #3B2418 !important;
-            outline: 2px solid #F2EBDA !important;
+            background: #FFFFFF !important;
+            color: #205D96 !important;
+            outline: 2px solid #3B2418 !important;
             outline-offset: 2px !important;
         }
-        .hero-slider-prev { left: 14px !important; }
-        .hero-slider-next { right: 14px !important; }
+        .hero-slider-prev { left: 10px !important; }
+        .hero-slider-next { right: 10px !important; }
+        .hero-slider-dots {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(4px);
+        }
+        .hero-slider-dot {
+            width: 8px;
+            height: 8px;
+            padding: 0;
+            border: 0;
+            border-radius: 999px;
+            background: rgba(59, 36, 24, 0.35);
+            cursor: pointer;
+            transition: width 0.25s ease, background-color 0.25s ease;
+        }
+        .hero-slider-dot.is-active {
+            width: 18px;
+            background: #3B2418;
+        }
         @media (max-width: 640px) {
             .hero-slider-arrow {
-                width: 38px !important;
-                height: 38px !important;
-                font-size: 26px !important;
+                width: 28px !important;
+                height: 28px !important;
+                font-size: 18px !important;
             }
-            .hero-slider-prev { left: 8px !important; }
-            .hero-slider-next { right: 8px !important; }
+            .hero-slider-prev { left: 6px !important; }
+            .hero-slider-next { right: 6px !important; }
+            .hero-slider-dots {
+                bottom: 5px;
+                gap: 6px;
+                padding: 3px 8px;
+            }
+            .hero-slider-dot {
+                width: 6px;
+                height: 6px;
+            }
+            .hero-slider-dot.is-active {
+                width: 14px;
+            }
         }
 
         /* 🚀 WCAG Touch Target Compliance: Expands interactive touch target of .dot buttons to 28px x 28px */
@@ -1403,10 +1451,10 @@
 </div>
 <main id="main-content">
 
-<div class="hero-slider-container flex w-full relative group shadow-xs overflow-hidden" style="image-rendering: -webkit-optimize-contrast;">
+<div class="hero-slider-container flex w-full relative group shadow-xs overflow-hidden">
 
     <!-- Slider Track: Hero Carousel Banners -->
-    <div id="slider-track" class="flex w-full h-full transition-transform duration-700 ease-in-out">
+    <div id="slider-track" class="flex items-center w-full transition-transform duration-700 ease-in-out">
         <a href="/product/alora-radiance-travel-essentials-kit" class="hero-slide-link relative w-full shrink-0 block h-full bg-[#F2EBDA]">
             <img src="./static/Banner 1.webp" alt="Alora Radiance Winter Sale - Travel Essentials Kit" width="2461" height="768" fetchpriority="high" loading="eager" decoding="async" class="hero-desk-img">
             <img src="./static/Banner 1_mob.webp" alt="Alora Radiance Winter Sale - Travel Essentials Kit" width="1280" height="400" fetchpriority="high" loading="eager" decoding="async" class="hero-mob-img">
@@ -1423,6 +1471,7 @@
 
     <button type="button" class="hero-slider-arrow hero-slider-prev" aria-label="Previous banner" aria-controls="slider-track">&#8249;</button>
     <button type="button" class="hero-slider-arrow hero-slider-next" aria-label="Next banner" aria-controls="slider-track">&#8250;</button>
+    <div id="hero-slider-dots" class="hero-slider-dots" aria-label="Banner slides"></div>
 </div>
 
   <h1 class="sr-only">Gentle Everyday Natural Skincare India | Alora Radiance</h1>

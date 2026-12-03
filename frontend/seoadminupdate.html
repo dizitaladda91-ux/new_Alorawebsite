@@ -237,6 +237,22 @@
                                         <input type="text" id="slug" placeholder="article-slug" 
                                             class="w-full px-4 py-3 rounded-r-xl border border-slate-300 focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 outline-none transition text-slate-800 font-mono text-xs" required />
                                     </div>
+                                    <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50/70 border border-emerald-200 px-3.5 py-2.5 text-xs">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider shrink-0">
+                                                <i class="fa-solid fa-sitemap"></i> Auto Sitemap
+                                            </span>
+                                            <span id="sitemap-url-preview" class="font-mono text-[11px] text-emerald-900 truncate">https://www.aloraradiance.com/blog/</span>
+                                        </div>
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            <button type="button" id="copy-sitemap-url-btn" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 font-semibold text-[11px] transition cursor-pointer">
+                                                <i class="fa-regular fa-copy"></i> Copy Link
+                                            </button>
+                                            <a href="/sitemap.xml" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 font-semibold text-[11px] transition">
+                                                sitemap.xml
+                                            </a>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 

@@ -106,17 +106,41 @@ document.addEventListener("DOMContentLoaded", () => {
     const totalSlides = slides.length;
     const prevButton = document.querySelector(".hero-slider-prev");
     const nextButton = document.querySelector(".hero-slider-next");
+    const dotsContainer = document.getElementById("hero-slider-dots");
     if (totalSlides <= 1) {
         if (prevButton) prevButton.style.display = 'none';
         if (nextButton) nextButton.style.display = 'none';
+        if (dotsContainer) dotsContainer.style.display = 'none';
         return;
     }
     let currentIndex = 0;
     let autoSlideTimer = null;
     const AUTO_SLIDE_DELAY = 4000;
+    const dotButtons = [];
+
+    if (dotsContainer) {
+        dotsContainer.innerHTML = "";
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = "hero-slider-dot";
+            dot.setAttribute("aria-label", `Go to banner ${i + 1}`);
+            dot.addEventListener("click", () => {
+                currentIndex = i;
+                updateSlider();
+                startAutoSlide();
+            });
+            dotsContainer.appendChild(dot);
+            dotButtons.push(dot);
+        }
+    }
 
     const updateSlider = () => {
         track.style.transform = `translateX(-${currentIndex * 100}%)`;
+        dotButtons.forEach((dot, idx) => {
+            dot.classList.toggle("is-active", idx === currentIndex);
+            dot.setAttribute("aria-current", idx === currentIndex ? "true" : "false");
+        });
     };
 
     const startAutoSlide = () => {

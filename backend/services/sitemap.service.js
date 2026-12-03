@@ -12,13 +12,13 @@ const __dirname = path.dirname(__filename);
 export async function generateSitemapXml() {
     const baseUrl = 'https://www.aloraradiance.com';
     const staticPages = [
-        '',
+        '/',
         '/products',
         '/about',
         '/blog',
+        '/contact',
         '/certificates',
         '/faq',
-        '/track-order',
         '/privacy-policy',
         '/terms-and-conditions',
         '/return-refund',
@@ -30,7 +30,9 @@ export async function generateSitemapXml() {
 
     // 1. Static Pages
     staticPages.forEach(page => {
-        xml += `  <url>\n    <loc>${baseUrl}${page}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${page === '' || page === '/products' ? 'daily' : 'monthly'}</changefreq>\n    <priority>${page === '' ? '1.0' : page === '/products' ? '0.9' : '0.7'}</priority>\n  </url>\n`;
+        const changefreq = page === '/' || page === '/products' ? 'daily' : page === '/blog' ? 'weekly' : 'monthly';
+        const priority = page === '/' ? '1.0' : page === '/products' ? '0.9' : (page === '/about' || page === '/blog') ? '0.8' : '0.7';
+        xml += `  <url>\n    <loc>${baseUrl}${page}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>\n`;
     });
 
     // 2. Products
