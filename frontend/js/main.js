@@ -103,7 +103,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const track = document.getElementById("slider-track");
     if (!track) return;
     const slides = track.children;
-    const totalSlides = slides.length;
+    const getActiveSlides = () => Array.from(track.children).filter(
+        (slide) => window.innerWidth >= 768 || !slide.classList.contains("hero-desktop-only-slide")
+    );
+    let activeSlides = getActiveSlides();
+    let totalSlides = activeSlides.length;
     const prevButton = document.querySelector(".hero-slider-prev");
     const nextButton = document.querySelector(".hero-slider-next");
     const dotsContainer = document.getElementById("hero-slider-dots");
@@ -116,10 +120,12 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentIndex = 0;
     let autoSlideTimer = null;
     const AUTO_SLIDE_DELAY = 4000;
-    const dotButtons = [];
+    let dotButtons = [];
 
-    if (dotsContainer) {
+    const buildDots = () => {
+        if (!dotsContainer) return;
         dotsContainer.innerHTML = "";
+        dotButtons = [];
         for (let i = 0; i < totalSlides; i++) {
             const dot = document.createElement("button");
             dot.type = "button";
@@ -133,11 +139,12 @@ document.addEventListener("DOMContentLoaded", () => {
             dotsContainer.appendChild(dot);
             dotButtons.push(dot);
         }
-    }
+    };
+    buildDots();
 
     const syncContainerHeight = () => {
         const container = track.closest(".hero-slider-container");
-        const activeSlide = slides[currentIndex];
+        const activeSlide = activeSlides[currentIndex];
         if (!container || !activeSlide) return;
         if (window.innerWidth < 768) {
             container.style.removeProperty("height");
@@ -213,7 +220,18 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    window.addEventListener("resize", syncContainerHeight);
+    window.addEventListener("resize", () => {
+        const nextSlides = getActiveSlides();
+        if (nextSlides.length !== totalSlides) {
+            activeSlides = nextSlides;
+            totalSlides = activeSlides.length;
+            if (currentIndex >= totalSlides) currentIndex = 0;
+            buildDots();
+            updateSlider();
+        } else {
+            syncContainerHeight();
+        }
+    });
     track.querySelectorAll("img").forEach((img) => {
         img.addEventListener("load", syncContainerHeight);
     });

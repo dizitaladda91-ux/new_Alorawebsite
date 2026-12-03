@@ -707,17 +707,8 @@
             height: 100% !important;
             overflow: hidden !important;
         }
-        .hero-slide-link::before {
-            content: "";
-            position: absolute;
-            inset: -12px;
-            background-image: var(--hero-bg);
-            background-size: cover;
-            background-position: center;
-            filter: blur(18px) saturate(1.08);
-            transform: scale(1.12);
-            opacity: 0.85;
-            z-index: 0;
+        .hero-desktop-only-slide {
+            display: none !important;
         }
         .hero-desk-img {
             position: relative;
@@ -734,7 +725,7 @@
             z-index: 1;
             width: 100% !important;
             height: 100% !important;
-            object-fit: contain !important;
+            object-fit: cover !important;
             object-position: center !important;
             display: block !important;
             image-rendering: auto !important;
@@ -743,8 +734,8 @@
             .hero-slide-link {
                 height: auto !important;
             }
-            .hero-slide-link::before {
-                display: none !important;
+            .hero-desktop-only-slide {
+                display: flex !important;
             }
         }
         .hero-desktop-copy {
@@ -1482,15 +1473,15 @@
 
     <!-- Slider Track: Hero Carousel Banners -->
     <div id="slider-track" class="flex items-stretch md:items-start w-full h-full md:h-auto transition-transform duration-700 ease-in-out">
-        <a href="/product/alora-radiance-travel-essentials-kit" class="hero-slide-link relative w-full shrink-0 block bg-[#F2EBDA]" style="--hero-bg: url('./static/Banner%201_mob.webp');">
+        <a href="/product/daily-glow-duo" class="hero-slide-link relative w-full shrink-0 block bg-[#F2EBDA]">
             <img src="./static/Banner 1.webp" alt="Alora Radiance Winter Sale - Travel Essentials Kit" width="2461" height="768" fetchpriority="high" loading="eager" decoding="async" class="hero-desk-img">
-            <img src="./static/Banner 1_mob.webp" alt="Alora Radiance Winter Sale - Travel Essentials Kit" width="1280" height="400" fetchpriority="high" loading="eager" decoding="async" class="hero-mob-img">
+            <img src="./static/mobile-banner-duo.jpg" alt="Cleanse. Hydrate. Glow. Your Daily Skincare Duo" fetchpriority="high" loading="eager" decoding="async" class="hero-mob-img">
         </a>
-        <a href="/products?category=combo" class="hero-slide-link relative w-full shrink-0 block bg-[#F2EBDA]" style="--hero-bg: url('./static/duojpg.jpg');">
+        <a href="/product/face-cream-sunscreen-spf-30" class="hero-slide-link relative w-full shrink-0 block bg-[#F2EBDA]">
             <img src="./static/duojpg.jpg" alt="Alora Radiance Duo Combos" loading="eager" decoding="async" class="hero-desk-img">
-            <img src="./static/duojpg.jpg" alt="Alora Radiance Duo Combos" loading="eager" decoding="async" class="hero-mob-img">
+            <img src="./static/mobile-banner-cream.png" alt="One Cream, Two Benefits - Hydration & Sun Protection" loading="eager" decoding="async" class="hero-mob-img">
         </a>
-        <a href="/products" class="hero-slide-link relative w-full shrink-0 block bg-[#F2EBDA]" style="--hero-bg: url('./static/sample%204.jpg.jpg');">
+        <a href="/products" class="hero-slide-link hero-desktop-only-slide relative w-full shrink-0 block bg-[#F2EBDA]">
             <img src="./static/sample%204.jpg.jpg" alt="Alora Radiance Sample Kit Offer" loading="eager" decoding="async" class="hero-desk-img">
             <img src="./static/sample%204.jpg.jpg" alt="Alora Radiance Sample Kit Offer" loading="eager" decoding="async" class="hero-mob-img">
         </a>
