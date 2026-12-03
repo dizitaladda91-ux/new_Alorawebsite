@@ -684,9 +684,9 @@
             position: relative !important;
             overflow: hidden !important;
             background-color: #F2EBDA !important;
-            aspect-ratio: auto !important;
+            aspect-ratio: 4 / 3 !important;
             height: auto !important;
-            min-height: 0 !important;
+            min-height: 270px !important;
             max-height: none !important;
             transition: height 0.35s ease !important;
         }
@@ -703,7 +703,7 @@
             align-items: center !important;
             justify-content: center !important;
             width: 100% !important;
-            height: auto !important;
+            height: 100% !important;
         }
         .hero-desk-img {
             width: 100% !important;
@@ -715,11 +715,16 @@
         }
         .hero-mob-img {
             width: 100% !important;
-            height: auto !important;
-            object-fit: contain !important;
+            height: 100% !important;
+            object-fit: cover !important;
             object-position: center !important;
             display: block !important;
             image-rendering: auto !important;
+        }
+        @media (min-width: 768px) {
+            .hero-slide-link {
+                height: auto !important;
+            }
         }
         .hero-desktop-copy {
             display: none;
@@ -1455,7 +1460,7 @@
 <div class="hero-slider-container flex w-full relative group shadow-xs overflow-hidden">
 
     <!-- Slider Track: Hero Carousel Banners -->
-    <div id="slider-track" class="flex items-start w-full transition-transform duration-700 ease-in-out">
+    <div id="slider-track" class="flex items-stretch md:items-start w-full h-full md:h-auto transition-transform duration-700 ease-in-out">
         <a href="/product/alora-radiance-travel-essentials-kit" class="hero-slide-link relative w-full shrink-0 block bg-[#F2EBDA]">
             <img src="./static/Banner 1.webp" alt="Alora Radiance Winter Sale - Travel Essentials Kit" width="2461" height="768" fetchpriority="high" loading="eager" decoding="async" class="hero-desk-img">
             <img src="./static/Banner 1_mob.webp" alt="Alora Radiance Winter Sale - Travel Essentials Kit" width="1280" height="400" fetchpriority="high" loading="eager" decoding="async" class="hero-mob-img">

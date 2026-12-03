@@ -139,6 +139,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const container = track.closest(".hero-slider-container");
         const activeSlide = slides[currentIndex];
         if (!container || !activeSlide) return;
+        if (window.innerWidth < 768) {
+            container.style.removeProperty("height");
+            return;
+        }
         const activeHeight = activeSlide.offsetHeight;
         if (activeHeight > 0) {
             container.style.setProperty("height", `${activeHeight}px`, "important");
