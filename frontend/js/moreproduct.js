@@ -1,5 +1,6 @@
 import BASE_URL, { getImageUrl, safeFetchJson, getProductUrl } from "./config.js";
 import "./wishlist.js";
+import { showCartAddedToast } from "./toast.js";
 let PRODUCTS_DATABASE = [];
 let selectedCategories = [];
 let activeSkinType = 'all';
@@ -837,6 +838,7 @@ function commitProductToCart(productId, actionBtnElement) {
     const backupText = actionBtnElement.innerHTML;
     actionBtnElement.innerHTML = `<i class="fa-solid fa-circle-check text-xs"></i> Item Added!`;
     actionBtnElement.classList.replace('bg-[#A0522D]', 'bg-green-600');
+    showCartAddedToast(`Added '${targetNameText.trim()}' to your cart.`);
     setTimeout(() => {
         actionBtnElement.innerHTML = backupText;
         actionBtnElement.classList.replace('bg-green-600', 'bg-[#A0522D]');

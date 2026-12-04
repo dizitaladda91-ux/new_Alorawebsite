@@ -1,5 +1,23 @@
 <!-- announcement bar & navbar.html -->
 <style>
+    @keyframes topBarMarquee {
+        0% { transform: translate3d(0, 0, 0); }
+        100% { transform: translate3d(-50%, 0, 0); }
+    }
+
+    .animate-top-ticker {
+        display: flex;
+        width: max-content;
+        animation: topBarMarquee 22s linear infinite;
+        will-change: transform;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .animate-top-ticker:hover {
+            animation-play-state: paused;
+        }
+    }
+
     body:not(.diwali-festival-active) .top-ticker-bar.diwali-ticker {
         background: #3B2418 !important;
         color: #F2EBDA !important;

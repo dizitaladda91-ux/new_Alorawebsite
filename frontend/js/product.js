@@ -1,5 +1,5 @@
 import BASE_URL, { getImageUrl, getProductUrl } from "./config.js";
-import "./toast.js";
+import { showCartAddedToast } from "./toast.js";
 import "./wishlist.js";
 let currentProductData = null;
 let currentSelectedVariant = null;
@@ -357,11 +357,11 @@ function handleCartButtonClick(btnElement) {
     const originalText = btnElement.innerHTML;
     btnElement.innerHTML = `<i class="fa-solid fa-circle-check"></i> Added!`;
     btnElement.disabled = true;
+    showCartAddedToast(`Added '${currentProductData.name}' to your cart.`);
     setTimeout(() => {
         btnElement.innerHTML = originalText;
         btnElement.disabled = false;
         if (qtyInput) qtyInput.value = 1;
-        window.location.href = "/cart.html";
     }, 1200);
 }
 function updateQty(change) {

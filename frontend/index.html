@@ -684,9 +684,9 @@
             position: relative !important;
             overflow: hidden !important;
             background-color: #F2EBDA !important;
-            aspect-ratio: 4 / 3 !important;
+            aspect-ratio: auto !important;
             height: auto !important;
-            min-height: 270px !important;
+            min-height: 0 !important;
             max-height: none !important;
             transition: height 0.35s ease !important;
         }
@@ -724,11 +724,24 @@
             position: relative;
             z-index: 1;
             width: 100% !important;
-            height: 100% !important;
-            object-fit: cover !important;
+            height: auto !important;
+            object-fit: contain !important;
             object-position: center !important;
             display: block !important;
             image-rendering: auto !important;
+        }
+        @media (max-width: 767px) {
+            .hero-slider-container #slider-track {
+                align-items: flex-start !important;
+                height: auto !important;
+            }
+            .hero-slide-link {
+                align-items: flex-start !important;
+                height: auto !important;
+            }
+            .hero-slider-arrow {
+                display: none !important;
+            }
         }
         @media (min-width: 768px) {
             .hero-slide-link {
@@ -960,20 +973,6 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         details summary::-webkit-details-marker { display: none; }
-
-        @keyframes topBarMarquee {
-            0% { transform: translate3d(0, 0, 0); }
-            100% { transform: translate3d(-50%, 0, 0); }
-        }
-        .animate-top-ticker {
-            display: flex;
-            width: max-content;
-            animation: topBarMarquee 22s linear infinite;
-            will-change: transform;
-        }
-        .animate-top-ticker:hover {
-            animation-play-state: paused;
-        }
 
         @keyframes badgesMarquee {
             0% { transform: translate3d(0, 0, 0); }

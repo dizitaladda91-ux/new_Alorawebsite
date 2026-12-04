@@ -240,6 +240,9 @@ function toggleCartState(btnEl) {
     const productId = card.dataset.productId || img; 
     const id = `${productId}__${size}`;
     addToCart({ id, name, size, price, mrp, qty, img });
+    if (typeof window.showCartAddedToast === "function") {
+        window.showCartAddedToast(`Added '${name}' to your cart.`);
+    }
     if (imgEl) {
         flyToCartAnimation(imgEl);
     }

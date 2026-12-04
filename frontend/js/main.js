@@ -1,5 +1,6 @@
 import BASE_URL, { getImageUrl, safeFetchJson, getProductUrl } from "./config.js";
 import "./wishlist.js";
+import { showCartAddedToast } from "./toast.js";
 document.addEventListener("partialsLoaded", () => {
     const mobileDropdownBtn = document.getElementById("mobile-dropdown-btn");
     const mobileDropdownMenu = document.getElementById("mobile-dropdown-menu");
@@ -119,6 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     let currentIndex = 0;
     let autoSlideTimer = null;
+    let isMobileViewport = window.innerWidth < 768;
     const AUTO_SLIDE_DELAY = 4000;
     let dotButtons = [];
 
@@ -148,6 +150,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!container || !activeSlide) return;
         if (window.innerWidth < 768) {
             container.style.removeProperty("height");
+            const activeImage = activeSlide.querySelector(".hero-mob-img");
+            if (!activeImage || !activeImage.naturalWidth || !activeImage.naturalHeight) return;
+            const activeHeight = container.clientWidth * activeImage.naturalHeight / activeImage.naturalWidth;
+            container.style.setProperty("height", `${activeHeight}px`, "important");
             return;
         }
         const activeHeight = activeSlide.offsetHeight;
@@ -167,6 +173,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const startAutoSlide = () => {
         stopAutoSlide();
+        if (window.innerWidth < 768) return;
         autoSlideTimer = setInterval(() => {
             currentIndex = (currentIndex + 1) % totalSlides;
             updateSlider();
@@ -231,6 +238,11 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             syncContainerHeight();
         }
+        const isMobile = window.innerWidth < 768;
+        if (isMobile !== isMobileViewport) {
+            isMobileViewport = isMobile;
+            startAutoSlide();
+        }
     });
     track.querySelectorAll("img").forEach((img) => {
         img.addEventListener("load", syncContainerHeight);
@@ -259,6 +271,7 @@ function toggleCartState(button) {
     const img = imgEl ? imgEl.getAttribute('src') : '';
     const qty = qtyInput ? (parseInt(qtyInput.value) || 1) : 1;
     addToCart(uniqueId, name, price, img, qty, sizeText, mrp);
+    showCartAddedToast(`Added '${name}' to your cart.`);
     const originalHTML = button.innerHTML;
     button.innerHTML = `<i class="fa-solid fa-circle-check text-xs"></i> Added to Cart`;
     button.disabled = true;
@@ -331,6 +344,7 @@ function addFeaturedProductToCart(button) {
         size,
         parseFloat(mrpText) || parseFloat(priceText) || 0
     );
+    showCartAddedToast(`Added '${name}' to your cart.`);
     renderFeaturedCartControl(card);
 }
 function changeFeaturedCartQuantity(button, change) {

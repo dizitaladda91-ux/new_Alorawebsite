@@ -14,7 +14,7 @@ function ensureToastContainer() {
     }
     return container;
 }
-export function showToast(message, type = "info", durationMs = 3500) {
+export function showToast(message, type = "info", durationMs = 3500, action = null) {
     const container = ensureToastContainer();
     const style = TOAST_STYLES[type] || TOAST_STYLES.info;
     const toast = document.createElement("div");
@@ -26,6 +26,13 @@ export function showToast(message, type = "info", durationMs = 3500) {
             <i class="fa-solid fa-xmark"></i>
         </button>
     `;
+    if (action?.href) {
+        const actionLink = document.createElement("a");
+        actionLink.href = action.href;
+        actionLink.textContent = action.label || "Go to Cart";
+        actionLink.className = "shrink-0 rounded-lg bg-white/15 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-white/25";
+        toast.insertBefore(actionLink, toast.querySelector("button"));
+    }
     container.appendChild(toast);
     requestAnimationFrame(() => toast.classList.remove("opacity-0", "translate-x-4"));
     const dismiss = () => {
@@ -35,4 +42,8 @@ export function showToast(message, type = "info", durationMs = 3500) {
     toast.querySelector("button").addEventListener("click", dismiss);
     if (durationMs > 0) setTimeout(dismiss, durationMs);
 }
+export function showCartAddedToast(message = "Item added to your cart.") {
+    showToast(message, "success", 6000, { label: "Go to Cart", href: "/cart.html" });
+}
 window.showToast = showToast;
+window.showCartAddedToast = showCartAddedToast;

@@ -1,6 +1,7 @@
 import BASE_URL, { getAuthHeaders, getImageUrl, getProductUrl } from "./config.js";
 import { performLogout } from "./authChannel.js";
 import { fetchUserWishlist, toggleProductWishlist } from "./wishlist.js";
+import { showCartAddedToast } from "./toast.js";
 
 const escapeHtml = (value = "") => String(value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
 const money = (value) => `₹${Number(value || 0).toLocaleString("en-IN", { minimumFractionDigits: 0 })}`;
@@ -279,7 +280,7 @@ export function quickReorder(productId, name, size, price) {
             price: price,
             qty: 1
         });
-        showToast(`Added '${name}' to your cart!`, "success");
+        showCartAddedToast(`Added '${name}' to your cart!`);
     } else {
         window.location.href = "/products";
     }
@@ -512,7 +513,7 @@ export function buyAgainAddToCart(btnEl, productId, name, size, price, img) {
             btnEl.innerHTML = orig;
             btnEl.classList.remove("bg-emerald-600");
         }, 1200);
-        showToast(`'${name}' added to cart!`, "success");
+        showCartAddedToast(`'${name}' added to cart!`);
     } else {
         showToast("Cart functionality unavailable.", "error");
     }
@@ -638,7 +639,7 @@ export async function moveWishlistToCart(productId, name, price, img, variant = 
         });
         await toggleProductWishlist(productId);
         loadWishlistTab();
-        showToast(`'${name}' moved to cart!`, "success");
+        showCartAddedToast(`'${name}' moved to cart!`);
     } catch (err) {
         console.error("Failed to move wishlist item to cart:", err);
         showToast("Could not add item to cart. Please try again.", "error");
