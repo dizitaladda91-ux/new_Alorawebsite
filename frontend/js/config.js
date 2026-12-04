@@ -1,4 +1,8 @@
 import { aloraQueryClient, fetchWithQuery, invalidateAloraQueries } from "./queryClient.js";
+import { initAuthSyncListener, installFetch401Interceptor } from "./authChannel.js";
+
+initAuthSyncListener();
+installFetch401Interceptor();
 
 const DEFAULT_LOCAL_BACKEND_PORT = 5000;
 function computeBaseUrl() {

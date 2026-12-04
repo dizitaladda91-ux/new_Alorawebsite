@@ -1,4 +1,5 @@
 import BASE_URL, { getAuthHeaders } from "./config.js";
+import { performLogout } from "./authChannel.js";
 async function getCurrentSession() {
     try {
         const response = await fetch(`${BASE_URL}/api/auth/session`, { 
@@ -57,17 +58,7 @@ async function handleAdminLogout(event) {
         event.preventDefault();
         event.stopPropagation();
     }
-    try {
-        await fetch(`${BASE_URL}/api/auth/logout`, { 
-            method: "POST", 
-            headers: getAuthHeaders(),
-            credentials: "include" 
-        });
-    } catch (err) {
-        console.warn("Logout request failed:", err);
-    } finally {
-        clearAllAuthStorageAndRedirect();
-    }
+    await performLogout({ apiBaseUrl: BASE_URL, headers: getAuthHeaders() });
 }
 document.addEventListener("DOMContentLoaded", () => {
     protectAdminPage();

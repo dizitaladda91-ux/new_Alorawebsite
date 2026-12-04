@@ -1,4 +1,5 @@
 import BASE_URL, { getImageUrl, getProductUrl } from "./config.js";
+import { performLogout } from "./authChannel.js";
 const RUPEE_SYMBOL = "₹";
 export function showSuccessModal(title, message, callback) {
     const existingModal = document.getElementById("custom-success-modal");
@@ -113,21 +114,7 @@ export function renderNavbarState() {
             }
             const bindLogout = async (e) => {
                 if (e) e.preventDefault();
-                try {
-                    await fetch(`${BASE_URL}/api/auth/logout`, {
-                        method: "POST",
-                        credentials: "include"
-                    });
-                } catch (err) {
-                    console.warn("Logout API warning:", err);
-                }
-                sessionStorage.clear();
-                localStorage.removeItem("token");
-                localStorage.removeItem("userToken");
-                localStorage.removeItem("user");
-                localStorage.removeItem("userRole");
-                localStorage.removeItem("tabAuthActive");
-                window.location.href = "./index.html";
+                await performLogout({ apiBaseUrl: BASE_URL });
             };
             document.querySelectorAll('.logout-btn-trigger').forEach((btn) => {
                 if (!btn.dataset.bound) {

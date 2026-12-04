@@ -1,4 +1,5 @@
 import BASE_URL from "./config.js";
+import { performLogout } from "./authChannel.js";
 import "./toast.js";
 const ORDER_STATUSES = ["paid", "processing", "packed", "shipped", "delivered", "cancelled"];
 let adminOrders = [];
@@ -189,19 +190,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const logout = document.getElementById("adminLogoutBtn");
     logout?.addEventListener("click", async (e) => {
         e.preventDefault();
-        try {
-            await fetch(`${BASE_URL}/api/auth/logout`, { method: "POST", credentials: "include" });
-        } catch (err) {
-            console.warn("Logout error:", err);
-        } finally {
-            sessionStorage.clear();
-            localStorage.removeItem("user");
-            localStorage.removeItem("token");
-            localStorage.removeItem("userToken");
-            localStorage.removeItem("userRole");
-            localStorage.removeItem("tabAuthActive");
-            window.location.replace("./login.html");
-        }
+        await performLogout({ apiBaseUrl: BASE_URL });
     });
     document.getElementById("closeInvoiceBtn")?.addEventListener("click", () => document.getElementById("invoiceModal")?.classList.add("hidden"));
     document.getElementById("closeInvoiceBtn2")?.addEventListener("click", () => document.getElementById("invoiceModal")?.classList.add("hidden"));

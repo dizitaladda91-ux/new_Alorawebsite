@@ -1,4 +1,5 @@
 import BASE_URL from "./config.js";
+import { performLogout, postAuthEvent } from "./authChannel.js";
 
 const escapeHtml = (value = "") => String(value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
 
@@ -287,22 +288,7 @@ if (isProtectedAdminPage) {
     });
 }
 async function handleLogout() {
-    try {
-        await fetch(`${BASE_URL}/api/auth/logout`, { 
-            method: "POST",
-            headers: getAuthHeaders(),
-            credentials: "include" 
-        });
-    } catch (err) {
-        console.error("Logout API error:", err);
-    } finally {
-        sessionStorage.clear();
-        localStorage.removeItem("user");
-        localStorage.removeItem("userRole");
-        localStorage.removeItem("tabAuthActive");
-        // Auth tokens are in httpOnly cookies and cleared by server
-        window.location.replace("./login.html");
-    }
+    await performLogout({ apiBaseUrl: BASE_URL, headers: getAuthHeaders() });
 }
 document.addEventListener("click", (e) => {
     const logoutBtn = e.target.closest("#adminLogoutBtn, #logout-btn, #seoLogoutBtn, .seo-logout-btn, .logout-btn-trigger, #sidebar-logout-btn");
@@ -472,6 +458,7 @@ function initLoginForm() {
                 } else if (role === "affiliate") {
                     targetUrl = "./affiliate.html";
                 }
+                postAuthEvent("LOGIN", { role, targetUrl });
                 showSuccessModal("Login Successful!", `Welcome back, ${displayName}!`, () => {
                     window.location.href = targetUrl;
                 });
@@ -549,6 +536,7 @@ function initOtpForm() {
                     targetUrl = "./affiliate.html";
                 }
 
+                postAuthEvent("LOGIN", { role, targetUrl });
                 showSuccessModal("Login Successful!", `Welcome, ${displayName}!`, () => {
                     window.location.href = targetUrl;
                 });

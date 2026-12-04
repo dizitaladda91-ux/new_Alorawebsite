@@ -1,4 +1,5 @@
 import BASE_URL, { getImageUrl, getProductUrl, getAuthHeaders } from './config.js';
+import { performLogout } from './authChannel.js';
 import './wishlist.js';
 
 const RUPEE_SYMBOL = '\u20B9';
@@ -117,22 +118,7 @@ document.addEventListener('cartUpdated', updateCartAndAuthStatus);
 renderNavbarState();
 
 export async function handleLogout() {
-    try {
-        await fetch(`${BASE_URL}/api/auth/logout`, { 
-            method: "POST",
-            headers: getAuthHeaders(),
-            credentials: "include" 
-        });
-    } catch (err) {
-        console.error("Logout API error:", err);
-    } finally {
-        sessionStorage.clear();
-        localStorage.removeItem("user");
-        localStorage.removeItem("userRole");
-        localStorage.removeItem("token");
-        localStorage.removeItem("tabAuthActive");
-        window.location.replace("./login.html");
-    }
+    await performLogout({ apiBaseUrl: BASE_URL, headers: getAuthHeaders() });
 }
 window.handleLogout = handleLogout;
 
