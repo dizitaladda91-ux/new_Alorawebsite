@@ -306,10 +306,13 @@ function renderFeaturedCartControl(card) {
 
     if (quantity > 0) {
         control.innerHTML = `
-            <div class="flex w-full items-center justify-between rounded-full bg-[#E8A33D] px-3.5 py-1.5 text-[#2B1E16] shadow-xs">
-                <button type="button" onclick="changeFeaturedCartQuantity(this, -1)" aria-label="Decrease quantity" class="flex h-7 w-7 items-center justify-center rounded-full bg-white text-base font-bold text-[#2B1E16] shadow-xs hover:bg-[#FAF7F2] transition-colors">−</button>
-                <span class="text-sm font-bold font-sans" aria-live="polite">Qty: ${quantity}</span>
-                <button type="button" onclick="changeFeaturedCartQuantity(this, 1)" aria-label="Increase quantity" class="flex h-7 w-7 items-center justify-center rounded-full bg-white text-base font-bold text-[#2B1E16] shadow-xs hover:bg-[#FAF7F2] transition-colors">+</button>
+            <div class="flex flex-col gap-2">
+                <div class="flex w-full items-center justify-between rounded-full bg-[#E8A33D] px-3.5 py-1.5 text-[#2B1E16] shadow-xs">
+                    <button type="button" onclick="changeFeaturedCartQuantity(this, -1)" aria-label="Decrease quantity" class="flex h-7 w-7 items-center justify-center rounded-full bg-white text-base font-bold text-[#2B1E16] shadow-xs hover:bg-[#FAF7F2] transition-colors">−</button>
+                    <span class="text-sm font-bold font-sans" aria-live="polite">Qty: ${quantity}</span>
+                    <button type="button" onclick="changeFeaturedCartQuantity(this, 1)" aria-label="Increase quantity" class="flex h-7 w-7 items-center justify-center rounded-full bg-white text-base font-bold text-[#2B1E16] shadow-xs hover:bg-[#FAF7F2] transition-colors">+</button>
+                </div>
+                <a href="/cart.html" class="inline-flex w-full items-center justify-center rounded-full border border-[#3B2418]/20 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#3B2418] transition-colors hover:bg-[#FAF7F2]">Go to Cart</a>
             </div>
         `;
         return;
