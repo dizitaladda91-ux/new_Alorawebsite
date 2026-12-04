@@ -280,3 +280,11 @@ body i, body [class*="fa-"], body .fa, body .fas, body .far, body .fab, body .fa
 .animate-reviews-row-1:hover, .animate-reviews-row-2:hover {
   animation-play-state: paused;
 }
+
+[class~="card"],
+[class^="card-"],
+[class*=" card-"],
+[class*="-card"],
+article {
+  border-radius: 0 !important;
+}
