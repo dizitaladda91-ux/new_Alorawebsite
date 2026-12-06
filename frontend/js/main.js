@@ -159,7 +159,18 @@ document.addEventListener("DOMContentLoaded", () => {
         container.style.removeProperty("height");
     };
 
+    const ensureSlideLoaded = (slide) => {
+        if (!slide) return;
+        const selector = window.innerWidth < 768 ? ".hero-mob-img" : ".hero-desk-img";
+        const img = slide.querySelector(selector);
+        if (img && img.loading === "lazy") {
+            img.loading = "eager";
+        }
+    };
+
     const updateSlider = () => {
+        ensureSlideLoaded(activeSlides[currentIndex]);
+        ensureSlideLoaded(activeSlides[(currentIndex + 1) % totalSlides]);
         track.style.transform = `translateX(-${currentIndex * 100}%)`;
         dotButtons.forEach((dot, idx) => {
             dot.classList.toggle("is-active", idx === currentIndex);
