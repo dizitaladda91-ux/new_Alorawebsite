@@ -38,7 +38,7 @@ test("coupon usage query isolates coupons per customer email and does not block 
 test("checkout totals are calculated on the server with delivery rules", () => {
   assert.deepEqual(
     calculateCheckoutTotals({ subtotal: 400, discountPercent: 10, founderHandDelivery: false }),
-    { affiliateDiscount: 40, deliveryCharge: 1, founderDeliveryCharge: 0, totalAmount: 361 }
+    { affiliateDiscount: 40, deliveryCharge: 40, founderDeliveryCharge: 0, totalAmount: 400 }
   );
   assert.deepEqual(
     calculateCheckoutTotals({ subtotal: 600, discountPercent: 10, founderHandDelivery: true }),

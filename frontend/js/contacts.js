@@ -102,17 +102,17 @@ document.addEventListener("submit", async (e) => {
             if (response.ok) {
                 showSuccessModal(
                     "Success!", 
-                    "Aapki query successfully save ho gayi hai. Hum aapse jald hi contact karenge.", 
+                    "Your message has been received. Our team will get back to you shortly.", 
                     () => {
                         form.reset(); 
                     }
                 );
             } else {
-                alert("Error: " + (data.message || "Something went wrong"));
-            }
-        } catch (error) {
-            console.error("Fetch Error:", error);
-            alert("*The server is not connected. Please try again later.**");
+            showSuccessModal("Error", data.message || "Something went wrong. Please try again.", null);
+        }
+    } catch (error) {
+        console.error("Fetch Error:", error);
+        showSuccessModal("Error", "Unable to reach the server. Please try again later.", null);
         } finally {
             isSubmitting = false;
             if (submitBtn) {

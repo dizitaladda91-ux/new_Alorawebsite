@@ -150,7 +150,7 @@ button?.addEventListener("click", async (e) => {
                 signedInCustomer = false; // Keep false until session is verified
             } catch (regErr) {
                 if (/already exists|already registered/i.test(regErr.message)) {
-                    window.showToast('Is email se account hai, pehle login karein: <a href="/login.html" class="underline font-bold text-amber-900 ml-1">Login Here</a>', "warning", 8000);
+                    window.showToast('An account already exists with this email. Please sign in first: <a href="/login.html" class="underline font-bold text-amber-900 ml-1">Login Here</a>', "warning", 8000);
                     button.disabled = false;
                     button.innerHTML = 'Pay Now <i class="fa-solid fa-arrow-right text-xs"></i>';
                     return;
@@ -210,7 +210,7 @@ button?.addEventListener("click", async (e) => {
         }
         if (Array.isArray(orderData.skippedCoupons) && orderData.skippedCoupons.length > 0) {
             orderData.skippedCoupons.forEach((code) => {
-                window.showToast(`Coupon '${code}' apply nahi hua.`, "warning", 5000);
+                window.showToast(`Coupon '${code}' could not be applied.`, "warning", 5000);
             });
         }
         if (Number(orderData.affiliateDiscount) > 0) {
@@ -231,7 +231,7 @@ button?.addEventListener("click", async (e) => {
             },
             "handler": async function (response) {
                 console.log("Razorpay Response:", response);
-                const delaySupportMsg = `Aapka payment capture ho chuka hai. Order confirmation me delay ho sakta hai. Payment ID: ${response.razorpay_payment_id} ke saath support se contact karein.`;
+                const delaySupportMsg = `Your payment has been captured. Order confirmation may take a moment. Please contact support with Payment ID: ${response.razorpay_payment_id} if needed.`;
                 try {
                     const verifyResponse = await fetch(`${BASE_URL}/api/payments/verify-payment`, {
                         method: "POST",

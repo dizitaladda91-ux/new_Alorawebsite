@@ -82,7 +82,9 @@ window.copyWinterCoupon = function() {
             }, 2500);
         }
     }).catch(() => {
-        alert("Coupon Code: " + code);
+        if (typeof window.showToast === 'function') {
+            window.showToast(`Your coupon code is: ${code}`, "info", 5000);
+        }
     });
 };
 
@@ -143,8 +145,8 @@ window.handleLeadSubmit = async function(event) {
         if (errorEl) {
             errorEl.innerText = "Please fill both Name and Email to claim your 20% OFF!";
             errorEl.classList.remove('hidden');
-        } else {
-            alert("Please fill both Name and Email.");
+        } else if (typeof window.showToast === 'function') {
+            window.showToast("Please enter both your name and email address.", "warning");
         }
         return;
     }
@@ -154,8 +156,8 @@ window.handleLeadSubmit = async function(event) {
         if (errorEl) {
             errorEl.innerText = "Please enter a valid email address.";
             errorEl.classList.remove('hidden');
-        } else {
-            alert("Please enter a valid email address.");
+        } else if (typeof window.showToast === 'function') {
+            window.showToast("Please enter a valid email address.", "warning");
         }
         return;
     }
@@ -178,7 +180,12 @@ window.handleLeadSubmit = async function(event) {
             })
         });
 
-        const data = await response.json();
+        let data = {};
+        try {
+            data = await response.json();
+        } catch {
+            data = {};
+        }
 
         if (response.ok && data.success) {
             localStorage.setItem('leadFilled', 'true');
@@ -206,18 +213,18 @@ window.handleLeadSubmit = async function(event) {
             if (errorEl) {
                 errorEl.innerText = msg;
                 errorEl.classList.remove('hidden');
-            } else {
-                alert(msg);
+            } else if (typeof window.showToast === 'function') {
+                window.showToast(msg, "error");
             }
         }
     } catch (err) {
         console.error("Lead submission network error:", err);
-        const msg = "Network error. Please try again or check connection.";
+        const msg = "Network error. Please check your connection and try again.";
         if (errorEl) {
             errorEl.innerText = msg;
             errorEl.classList.remove('hidden');
-        } else {
-            alert(msg);
+        } else if (typeof window.showToast === 'function') {
+            window.showToast(msg, "error");
         }
     } finally {
         if (submitBtn) {

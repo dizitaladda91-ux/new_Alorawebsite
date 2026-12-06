@@ -151,7 +151,7 @@ if (analyticsSafeUrl.searchParams.has('token')) {
           <span style="font-size: 18px; line-height: 1;">✨</span>
           <div>
             <strong style="display: block; font-size: 13px; color: #F2EBDA; margin-bottom: 2px;">Privacy & Analytics</strong>
-            <span style="color: #D3CEBF; font-size: 12px;">Hum behtar experience aur visitor insights ke liye analytics cookies use karte hain.</span>
+            <span style="color: #D3CEBF; font-size: 12px;">We use analytics cookies to improve your browsing experience and understand site traffic.</span>
           </div>
         </div>
         <div style="display: flex; gap: 10px; justify-content: flex-end; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">

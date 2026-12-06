@@ -752,7 +752,7 @@ export const forgotPassword = async (req, res) => {
     const { email } = req.body;
     const accountEmail = String(email || req.body.accountEmail || "").trim().toLowerCase();
 
-    if (!accountEmail) return res.status(400).json({ message: "Account Email enter karein!" });
+    if (!accountEmail) return res.status(400).json({ message: "Please enter your account email address." });
 
     const transporter = getTransporter();
     if (!transporter) {
@@ -763,7 +763,7 @@ export const forgotPassword = async (req, res) => {
 
     const user = await User.findOne({ email: accountEmail });
     if (!user) {
-      return res.status(200).json({ message: "Agar yeh email registered hai, toh reset link bhej diya gaya hai." });
+      return res.status(200).json({ message: "If an account with this email is registered, a password reset link has been sent." });
     }
 
     const resetTokenRaw = crypto.randomBytes(32).toString("hex");
@@ -783,10 +783,10 @@ export const forgotPassword = async (req, res) => {
       html: `
         <div style="font-family: Arial, sans-serif; padding: 20px; color: #3B2418; background-color: #F2EBDA;">
           <h2 style="color: #3B2418;">Password Reset Request</h2>
-          <p>Account Email: <strong>${accountEmail}</strong> ke liye password reset link request kiya gaya hai.</p>
-          <p>Niche diye gaye link par click karke naya password banayein:</p>
+          <p>A password reset link was requested for account email: <strong>${accountEmail}</strong>.</p>
+          <p>Click the button below to set a new password:</p>
           <a href="${resetUrl}" style="background-color: #E8A33D; color: #2B1E16; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block; margin: 15px 0;">Reset Password</a>
-          <p style="font-size: 12px; color: #3B2418;">Yeh link sirf 15 minutes ke liye valid hai.</p>
+          <p style="font-size: 12px; color: #3B2418;">This link is valid for 15 minutes only.</p>
         </div>
       `
     };
@@ -794,7 +794,7 @@ export const forgotPassword = async (req, res) => {
     await transporter.sendMail(mailOptions);
     res.status(200).json({ 
       success: true, 
-      message: "Agar yeh email registered hai, toh reset link bhej diya gaya hai."
+      message: "If an account with this email is registered, a password reset link has been sent."
     });
 
   } catch (error) {
@@ -817,11 +817,11 @@ export const resetPassword = async (req, res) => {
     const { token, newPassword } = req.body;
 
     if (!token || !newPassword) {
-      return res.status(400).json({ message: "Token aur naya password dono zaroori hain." });
+      return res.status(400).json({ message: "Reset token and new password are required." });
     }
 
     if (newPassword.length < 6) {
-      return res.status(400).json({ message: "Password kam se kam 6 characters ka hona chahiye!" });
+      return res.status(400).json({ message: "Password must be at least 6 characters long." });
     }
 
     const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
@@ -832,7 +832,7 @@ export const resetPassword = async (req, res) => {
     });
 
     if (!user) {
-      return res.status(400).json({ message: "Link invalid hai ya expire ho chuka hai!" });
+      return res.status(400).json({ message: "This reset link is invalid or has expired." });
     }
 
     user.password = newPassword;
@@ -842,7 +842,7 @@ export const resetPassword = async (req, res) => {
     await user.save();
     await revokeAllUserSessions(user._id);
 
-    res.status(200).json({ success: true, message: "Password kamyabi se badal gaya hai! Ab aap login kar sakte hain." });
+    res.status(200).json({ success: true, message: "Your password has been updated successfully. You can now sign in." });
 
   } catch (error) {
     console.error("RESET_PASSWORD_ERROR:", error);

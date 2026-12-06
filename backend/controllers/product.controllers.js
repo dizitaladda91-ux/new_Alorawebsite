@@ -161,7 +161,7 @@ export const updateproduct = async (req, res) => {
         );
 
         if (!updatedProduct) {
-            return res.status(404).json({ message: "Product database me nahi mila ya update fail hua" });
+            return res.status(404).json({ message: "Product not found or could not be updated." });
         }
 
         await invalidateProductCaches();
@@ -178,7 +178,7 @@ export const updateProductForSeo = async (req, res) => {
         const product = await SimpleProduct.findById(id);
 
         if (!product) {
-            return res.status(404).json({ message: "Product nahi mila" });
+            return res.status(404).json({ message: "Product not found." });
         }
 
         if (req.body.description !== undefined) product.description = req.body.description;
@@ -269,7 +269,7 @@ export const deleteproduct = async (req, res) => {
         const deleteProduct = await SimpleProduct.findByIdAndDelete(id);
         
         if (!deleteProduct) {
-            return res.status(404).json({ message: "Product nahi mila" });
+            return res.status(404).json({ message: "Product not found." });
         }
 
         if (deleteProduct.imagepath) {
@@ -314,7 +314,7 @@ export const getproductbyid = async (req, res) => {
         });
 
         if (!productWithReviews) {
-            return res.status(404).json({ error: "Product nahi mila" });
+            return res.status(404).json({ error: "Product not found." });
         }
 
         res.setHeader("X-Cache", hit ? "HIT" : "MISS");

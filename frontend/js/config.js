@@ -4,6 +4,29 @@ import { initAuthSyncListener, installFetch401Interceptor } from "./authChannel.
 initAuthSyncListener();
 installFetch401Interceptor();
 
+if (typeof window !== "undefined" && !window.__aloraErrorHandlersInstalled) {
+    window.__aloraErrorHandlersInstalled = true;
+    window.addEventListener("unhandledrejection", (event) => {
+        console.error("Unhandled async error:", event.reason);
+    });
+}
+
+export function notifyUser(message, type = "error", durationMs = 4500) {
+    const text = String(message || "Something went wrong. Please try again.");
+    if (typeof window !== "undefined" && typeof window.showToast === "function") {
+        window.showToast(text, type, durationMs);
+        return;
+    }
+    if (typeof document === "undefined") return;
+    const banner = document.createElement("div");
+    const isError = type === "error";
+    const isWarning = type === "warning";
+    banner.style.cssText = `position:fixed;top:16px;right:16px;z-index:99999;max-width:360px;padding:12px 16px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,0.18);color:#fff;background:${isError ? "#dc2626" : isWarning ? "#d97706" : "#059669"};`;
+    banner.textContent = text;
+    document.body.appendChild(banner);
+    setTimeout(() => banner.remove(), durationMs);
+}
+
 const DEFAULT_LOCAL_BACKEND_PORT = 5000;
 function computeBaseUrl() {
     const { protocol, hostname } = window.location;

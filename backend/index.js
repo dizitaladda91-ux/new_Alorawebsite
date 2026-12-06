@@ -548,24 +548,74 @@ app.get('/favicon.ico', (req, res) => {
   return res.status(204).end();
 });
 
+// API 404 catch-all
+app.use('/api', (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: 'API endpoint not found.'
+  });
+});
+
 // Global error handler
 app.use((err, req, res, next) => {
-  console.error("Express Error Handler:", err);
+  console.error("Express Error Handler:", {
+    message: err?.message,
+    code: err?.code,
+    name: err?.name,
+    status: err?.status || err?.statusCode,
+    path: req?.originalUrl
+  });
   if (res.headersSent) {
     return next(err);
   }
 
-  if (err.code === 'LIMIT_FILE_SIZE' || err.code === 'LIMIT_FIELD_VALUE' || err.status === 413 || err.statusCode === 413) {
+  if (err?.type === 'entity.parse.failed' || (err instanceof SyntaxError && (err?.status === 400 || err?.statusCode === 400))) {
     return res.status(400).json({
       success: false,
-      message: 'Cover image or blog content size is too large. Please upload an image file under 3.5 MB.'
+      message: 'Invalid JSON request payload.'
     });
   }
 
-  const status = err.status || 500;
+  if (err.code === 'LIMIT_FILE_SIZE' || err.code === 'LIMIT_FIELD_VALUE' || err.status === 413 || err.statusCode === 413) {
+    return res.status(413).json({
+      success: false,
+      message: 'Uploaded file or content size is too large. Please upload a file under 3.5 MB.'
+    });
+  }
+
+  if (err?.name === 'ValidationError') {
+    const firstMsg = Object.values(err.errors || {})[0]?.message || 'Validation failed.';
+    return res.status(400).json({
+      success: false,
+      message: firstMsg
+    });
+  }
+
+  if (err?.name === 'CastError') {
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid identifier format.'
+    });
+  }
+
+  if (err?.code === 11000) {
+    return res.status(409).json({
+      success: false,
+      message: 'A record with this value already exists.'
+    });
+  }
+
+  if (err?.name === 'JsonWebTokenError' || err?.name === 'TokenExpiredError') {
+    return res.status(401).json({
+      success: false,
+      message: 'Your session has expired. Please sign in again.'
+    });
+  }
+
+  const status = err.status || err.statusCode || 500;
   const publicMessage = status >= 500 && process.env.NODE_ENV === "production"
     ? "A server error occurred. Please try again later."
-    : (err.message || "A server error occurred");
+    : (err.message || "A server error occurred.");
   res.status(status).json({
     success: false,
     message: publicMessage
@@ -573,6 +623,12 @@ app.use((err, req, res, next) => {
 });
 
 if (!process.env.VERCEL) {
+  process.on("unhandledRejection", (reason) => {
+    console.error("Unhandled Promise Rejection:", reason);
+  });
+  process.on("uncaughtException", (error) => {
+    console.error("Uncaught Exception:", error);
+  });
   const Port = process.env.PORT || 5000;
   db()
     .then(() => {

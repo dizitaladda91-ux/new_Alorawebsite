@@ -633,18 +633,6 @@ async function loadSliderProducts() {
         };
     });
 
-    const testFlowProduct = productList.find(
-        (p) => (p.slug || '').toLowerCase() === 'test-zero-rupee-product'
-    );
-    if (testFlowProduct) {
-        showcaseProducts.unshift({
-            ...testFlowProduct,
-            isBestseller: false,
-            rankTag: 'Test Flow',
-            ingredientLine: 'Checkout & Order Flow Test'
-        });
-    }
-
     updateHeroBannerProductLinks(productList);
     if (!wrapper) return;
 

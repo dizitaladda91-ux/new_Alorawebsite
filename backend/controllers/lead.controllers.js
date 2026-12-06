@@ -12,13 +12,13 @@ export const createLead = async (req, res) => {
 
         // Validation checking
         if (!name || !email) {
-            return res.status(400).json({ error: "Name aur Email dono fill karna zaroori hai!" });
+            return res.status(400).json({ error: "Both name and email are required." });
         }
 
         // Email format check
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(email)) {
-            return res.status(400).json({ error: "Valid email address enter karein!" });
+            return res.status(400).json({ error: "Please enter a valid email address." });
         }
 
         // Checkout details are captured before payment, so abandoned checkouts

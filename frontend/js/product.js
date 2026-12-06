@@ -48,13 +48,13 @@ async function loadProductDetails() {
     const pathMatch = window.location.pathname.match(/^\/product\/([^/?#]+)\/?$/i);
     const productId = pathMatch ? decodeURIComponent(pathMatch[1]) : urlParams.get('id');
     if (!productId) {
-        console.error("Product ID URL mein nahi mili.");
+        console.error("Product ID not found in URL.");
         return;
     }
     try {
         const response = await fetch(`${BASE_URL}/api/product/${productId}`);
         const product = await response.json();
-        if (!response.ok) throw new Error(product.error || "Product fetch nahi ho paya");
+        if (!response.ok) throw new Error(product.error || "Could not load product details.");
         currentProductData = product; 
         if (!pathMatch) window.history.replaceState({}, "", getProductUrl(product));
         console.log("Fetched Product Data:", product);

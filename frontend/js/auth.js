@@ -6,19 +6,46 @@ const escapeHtml = (value = "") => String(value).replace(/[&<>'"]/g, (char) => (
 export function showSuccessModal(title, message, callback) {
     const existingModal = document.getElementById("custom-success-modal");
     if (existingModal) existingModal.remove();
+
+    const normalizedTitle = String(title || "").toLowerCase();
+    const isError = /\b(error|failed|fail|unauthorized|denied)\b/.test(normalizedTitle);
+    const isWarning = !isError && /\b(warning|invalid|caution|notice|expired)\b/.test(normalizedTitle);
+
+    const badgeClasses = isError
+        ? "bg-rose-100 text-rose-600 border border-rose-200"
+        : isWarning
+            ? "bg-amber-100 text-amber-700 border border-amber-200"
+            : "bg-emerald-100 text-emerald-600 border border-emerald-200";
+    const boxClasses = isError
+        ? "bg-rose-50/90 border border-rose-200 text-rose-900"
+        : isWarning
+            ? "bg-amber-50/90 border border-amber-200 text-amber-950"
+            : "bg-emerald-50/80 border border-emerald-200 text-emerald-950";
+    const topBarClasses = isError
+        ? "bg-rose-600"
+        : isWarning
+            ? "bg-amber-500"
+            : "bg-emerald-600";
+    const iconSvg = isError
+        ? `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path></svg>`
+        : isWarning
+            ? `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
+            : `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+
     const modal = document.createElement("div");
     modal.id = "custom-success-modal";
-    modal.className = "fixed inset-0 flex items-center justify-center z-[9999] bg-black/60 backdrop-blur-sm";
+    modal.className = "fixed inset-0 flex items-center justify-center z-[9999] bg-black/60 backdrop-blur-sm p-4";
     modal.innerHTML = `
-        <div class="bg-white rounded-2xl p-6 max-w-sm w-full mx-4 shadow-2xl border border-gold/20 text-center">
-            <div class="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-green-100 rounded-full">
-                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                </svg>
+        <div class="relative overflow-hidden bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-[#3B2418]/15 text-center">
+            <div class="absolute top-0 left-0 right-0 h-1.5 ${topBarClasses}"></div>
+            <div class="flex items-center justify-center w-12 h-12 mx-auto mt-1 mb-3 rounded-full ${badgeClasses}">
+                ${iconSvg}
             </div>
-            <h3 class="text-lg font-bold text-gray-900 mb-1">${title}</h3>
-            <p class="text-gray-500 text-sm mb-6">${message}</p>
-            <button id="modal-ok-btn" class="w-full bg-[#8EC5FF] hover:bg-[#6FB3F5] text-[#3B2418] font-semibold py-2.5 rounded-xl transition shadow-md focus:outline-none cursor-pointer">
+            <h3 class="text-lg font-bold text-[#3B2418] mb-2">${escapeHtml(title)}</h3>
+            <div class="${boxClasses} rounded-xl px-4 py-3 text-sm font-medium mb-5 leading-relaxed">
+                ${escapeHtml(message)}
+            </div>
+            <button id="modal-ok-btn" class="w-full bg-[#3B2418] hover:bg-[#523322] text-[#F2EBDA] font-semibold py-2.5 rounded-xl transition shadow-md focus:outline-none cursor-pointer">
                 OK
             </button>
         </div>
@@ -350,7 +377,7 @@ function initRegisterForm() {
             }
         } catch (error) {
             console.error("Register Error:", error);
-            showSuccessModal("Error", "Server se contact nahi ho pa raha hai.", null);
+            showSuccessModal("Error", "Unable to reach the server. Please try again shortly.", null);
         }
     });
 }
@@ -467,7 +494,7 @@ function initLoginForm() {
             }
         } catch (error) {
             console.error("Login Error:", error);
-            showSuccessModal("Error", "Server se contact nahi ho paa raha hai.", null);
+            showSuccessModal("Error", "Unable to reach the server. Please try again shortly.", null);
         } finally {
             if (loginBtn) {
                 loginBtn.disabled = false;
@@ -604,7 +631,7 @@ function initForgotForm() {
         const deliveryEmail = deliveryEmailEl ? deliveryEmailEl.value.trim() : "";
 
         if (!email) {
-            showSuccessModal("Warning", "Kripya Account Email enter karein!", null);
+            showSuccessModal("Warning", "Please enter your account email address.", null);
             return;
         }
         try {
@@ -616,7 +643,7 @@ function initForgotForm() {
             });
             const data = await response.json();
             if (response.ok) {
-                showSuccessModal("Reset Link Sent", data.message || "Reset link bhej diya gaya hai!", () => {
+                showSuccessModal("Reset Link Sent", data.message || "A password reset link has been sent to your email.", () => {
                     const loginSection = document.getElementById('loginSection');
                     const forgotSection = document.getElementById('forgotSection');
                     if(loginSection && forgotSection) {
@@ -625,11 +652,11 @@ function initForgotForm() {
                     }
                 });
             } else {
-                showSuccessModal("Failed", data.message || "Email bhejne me issue aaya.", null);
+                showSuccessModal("Failed", data.message || "Unable to send the reset email. Please try again.", null);
             }
         } catch (error) {
             console.error("Forgot Password Error:", error);
-            showSuccessModal("Error", "Server se connect nahi ho paa raha hai.", null);
+            showSuccessModal("Error", "Unable to connect to the server. Please try again later.", null);
         }
     });
 }
