@@ -11,7 +11,7 @@ import { createSession, getSessionTtlSeconds, revokeAllUserSessions, revokeSessi
 const authCookieOptions = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL),
-  sameSite: "strict",
+  sameSite: "lax",
   path: "/",
   maxAge: 24 * 60 * 60 * 1000
 };
@@ -336,7 +336,7 @@ export const register = async (req, res) => {
       console.warn("Could not sync registered user to leads collection:", leadError.message);
     }
 
-    return completeLogin(res, user, { pollSecret });
+    return completeLogin(res, user, req, { pollSecret });
   } catch (error) {
     console.error("REGISTER_ERROR:", error);
     res.status(500).json({ success: false, message: 'Server error.' });

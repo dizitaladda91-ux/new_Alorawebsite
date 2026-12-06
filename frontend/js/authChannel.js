@@ -236,7 +236,7 @@ export function installFetch401Interceptor() {
         if (response && response.status === 401) {
             const urlStr = typeof input === "string" ? input : (input?.url || "");
             const isAuthAttempt = /\/api\/auth\/(login|register|verify-2fa|logout|forgot-password|reset-password)/i.test(urlStr);
-            const isPassiveSessionProbe = /\/api\/auth\/me/i.test(urlStr);
+            const isPassiveSessionProbe = /\/api\/auth\/(me|session)/i.test(urlStr);
             const hadLocalUser = Boolean(localStorage.getItem("user") || sessionStorage.getItem("user"));
 
             if (!isAuthAttempt && !(isPassiveSessionProbe && !hadLocalUser)) {

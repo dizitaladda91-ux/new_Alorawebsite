@@ -1,4 +1,6 @@
 import crypto from "crypto";
+import { isDatabaseConnected } from "../config/db.js";
+import Session from "../models/session.models.js";
 import { getCache, invalidateCacheKey, setCache } from "./cache.service.js";
 
 const DEFAULT_SESSION_TTL_SECONDS = 24 * 60 * 60; // 24 hours
@@ -41,6 +43,17 @@ export async function createSession({ userId, role, email = "", userAgent = "", 
 
   await setCache(`${SESSION_PREFIX}${sid}`, session, ttl);
 
+  if (isDatabaseConnected()) {
+    try {
+      await Session.create({
+        ...session,
+        expiresAt: new Date(now + ttl * 1000)
+      });
+    } catch (err) {
+      console.warn("Session DB persist warning:", err.message);
+    }
+  }
+
   const userSessionsKey = `${USER_SESSIONS_PREFIX}${normalizedUserId}`;
   const existingSids = (await getCache(userSessionsKey)) || [];
   const nextSids = [...new Set([...existingSids, sid])].slice(-20);
@@ -51,8 +64,35 @@ export async function createSession({ userId, role, email = "", userAgent = "", 
 
 export async function getSessionById(sid) {
   if (!sid || typeof sid !== "string") return null;
-  const session = await getCache(`${SESSION_PREFIX}${sid}`);
-  return session || null;
+  const cached = await getCache(`${SESSION_PREFIX}${sid}`);
+  if (cached) return cached;
+
+  if (!isDatabaseConnected()) return null;
+
+  try {
+    const dbSession = await Session.findOne({
+      sid,
+      expiresAt: { $gt: new Date() }
+    }).lean();
+    if (!dbSession) return null;
+
+    const session = {
+      sid: dbSession.sid,
+      userId: dbSession.userId,
+      role: dbSession.role,
+      email: dbSession.email || "",
+      userAgent: dbSession.userAgent || "",
+      ip: dbSession.ip || "",
+      createdAt: dbSession.createdAt,
+      lastSeenAt: dbSession.lastSeenAt
+    };
+    const remainingTtl = Math.max(60, Math.floor((new Date(dbSession.expiresAt).getTime() - Date.now()) / 1000));
+    await setCache(`${SESSION_PREFIX}${sid}`, session, remainingTtl);
+    return session;
+  } catch (err) {
+    console.warn("Session DB lookup warning:", err.message);
+    return null;
+  }
 }
 
 export async function touchSession(sid, ttlSeconds) {
@@ -60,11 +100,23 @@ export async function touchSession(sid, ttlSeconds) {
   if (!session) return null;
 
   const ttl = Math.max(60, Number(ttlSeconds) || getSessionTtlSeconds());
+  const now = Date.now();
   const updated = {
     ...session,
-    lastSeenAt: Date.now()
+    lastSeenAt: now
   };
   await setCache(`${SESSION_PREFIX}${sid}`, updated, ttl);
+
+  if (isDatabaseConnected()) {
+    try {
+      await Session.updateOne(
+        { sid },
+        { $set: { lastSeenAt: now, expiresAt: new Date(now + ttl * 1000) } }
+      );
+    } catch (err) {
+      console.warn("Session DB touch warning:", err.message);
+    }
+  }
   return updated;
 }
 
@@ -72,6 +124,14 @@ export async function revokeSession(sid) {
   if (!sid || typeof sid !== "string") return false;
   const session = await getSessionById(sid);
   await invalidateCacheKey(`${SESSION_PREFIX}${sid}`);
+
+  if (isDatabaseConnected()) {
+    try {
+      await Session.deleteOne({ sid });
+    } catch (err) {
+      console.warn("Session DB revoke warning:", err.message);
+    }
+  }
 
   if (session?.userId) {
     const userSessionsKey = `${USER_SESSIONS_PREFIX}${session.userId}`;
@@ -97,5 +157,16 @@ export async function revokeAllUserSessions(userId) {
 
   await Promise.all(existingSids.map((sid) => invalidateCacheKey(`${SESSION_PREFIX}${sid}`)));
   await invalidateCacheKey(userSessionsKey);
-  return existingSids.length;
+
+  let dbDeletedCount = 0;
+  if (isDatabaseConnected()) {
+    try {
+      const result = await Session.deleteMany({ userId: normalizedUserId });
+      dbDeletedCount = result?.deletedCount || 0;
+    } catch (err) {
+      console.warn("Session DB revokeAll warning:", err.message);
+    }
+  }
+
+  return Math.max(existingSids.length, dbDeletedCount);
 }
