@@ -145,17 +145,19 @@ export function renderNavbarState() {
                 `;
             } else {
                 const userName = user.name || user.username || (user.email ? user.email.split('@')[0] : "User");
+                const userInitial = userName.trim().charAt(0).toUpperCase() || "U";
                 authContainer.innerHTML = `
                     <!-- Desktop View: Full Controls -->
-                    <div class="hidden md:flex items-center gap-2.5 text-sm font-medium text-black normal-case">
-                        <a href="./account.html" class="hover:text-[#A0522D] transition flex items-center gap-1">
-                            <span class="whitespace-nowrap">Hi, <b class="text-[#3B2418] font-bold uppercase">${userName}</b></span>
+                    <div class="hidden md:flex items-center gap-2 text-sm font-medium text-[#3B2418] normal-case">
+                        <a href="./account.html" class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#FAF7F2] border border-[#3B2418]/15 hover:border-[#3B2418]/40 transition whitespace-nowrap shadow-2xs">
+                            <span class="w-6 h-6 rounded-full bg-[#3B2418] text-[#F2EBDA] flex items-center justify-center text-[11px] font-bold uppercase shrink-0">${userInitial}</span>
+                            <span class="text-xs font-semibold text-[#3B2418] whitespace-nowrap">Hi, <b class="font-bold uppercase">${userName}</b></span>
                         </a>
-                        <a href="./account.html" class="bg-[#E3F1FF] hover:bg-[#E3F1FF] text-[#3B2418] text-[11px] px-2.5 py-1.5 rounded-lg transition uppercase tracking-wider font-extrabold shadow-xs flex items-center gap-1.5 border border-amber-300">
+                        <a href="./account.html" class="bg-[#3B2418] hover:bg-[#523322] text-[#F2EBDA] text-[11px] px-3.5 py-1.5 rounded-full transition uppercase tracking-wider font-bold shadow-xs flex items-center gap-1.5 whitespace-nowrap">
                             <i class="fa-solid fa-user-circle text-xs"></i> My Account
                         </a>
-                        <button type="button" class="logout-btn-trigger bg-black hover:bg-orange-600 text-white text-[10px] px-2.5 py-1.5 rounded-lg transition uppercase tracking-wider font-bold shadow-sm cursor-pointer">
-                            Logout
+                        <button type="button" class="logout-btn-trigger bg-white hover:bg-rose-50 text-[#3B2418] hover:text-rose-700 border border-[#3B2418]/25 hover:border-rose-300 text-[11px] px-3 py-1.5 rounded-full transition uppercase tracking-wider font-bold shadow-xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+                            <i class="fa-solid fa-right-from-bracket text-[10px]"></i> Logout
                         </button>
                     </div>
                     <!-- Mobile View: Compact Sleek User Profile Icon -->

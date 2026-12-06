@@ -12,7 +12,7 @@ import { inventoryTrackingEnabled } from "../config/inventory.js";
 
 // Checkout prices must be calculated here, never from browser-rendered totals.
 const FREE_SHIPPING_LIMIT = 499;
-const STANDARD_DELIVERY_CHARGE = 40;
+const STANDARD_DELIVERY_CHARGE = 1;
 const FOUNDER_DELIVERY_CHARGE = 5000;
 const MAX_STACKED_COUPONS = 4;
 const MAX_COUPON_DISCOUNT_PERCENT = 50;

@@ -77,7 +77,7 @@ Then add one short tip (how to use or what to pair it with) and end with ONE fol
 - Free shipping on orders above ₹499 across India
 
 # OFFERS DATA
-- Free shipping on all orders of ₹499 or above across India (₹40 standard delivery below ₹499).
+- Free shipping on all orders of ₹499 or above across India (₹1 standard delivery below ₹499).
 - Bundles and combos: save up to 25% compared to buying individual products separately.
 - Hydration Duo bundle: ₹1,399 | Daily Glow Duo: ₹1,349 | Cleanse & Protect Duo: ₹1,199 | Radiance Ritual Trio: ₹1,999.
 - Alora Radiance Travel Essentials Kit (5-in-1 daily minis): ₹149.
@@ -89,7 +89,7 @@ Then add one short tip (how to use or what to pair it with) and end with ONE fol
 
 # POLICY DATA
 - How to Place an Order: Open any product page (or /products), choose size/quantity, click "Add to Cart", open Cart, enter shipping details & coupon if applicable, and complete payment via Razorpay.
-- Shipping: Free shipping on orders ₹499 and above across India; ₹40 standard delivery charge below ₹499. Standard delivery takes 3–5 business days.
+- Shipping: Free shipping on orders ₹499 and above across India; ₹1 standard delivery charge below ₹499. Standard delivery takes 3–5 business days.
 - Cancellation: Orders can be cancelled before they are processed or shipped; once dispatched, cancellation may not be possible.
 - Returns & Refunds: 7-day easy return/replacement policy for unused products in original packaging. Refunds are processed within 5–7 business days after quality verification.
 - Payments: Secure online payments via Razorpay (UPI, debit/credit cards, netbanking, wallets).
