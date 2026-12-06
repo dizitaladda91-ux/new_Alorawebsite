@@ -156,10 +156,7 @@ document.addEventListener("DOMContentLoaded", () => {
             container.style.setProperty("height", `${activeHeight}px`, "important");
             return;
         }
-        const activeHeight = activeSlide.offsetHeight;
-        if (activeHeight > 0) {
-            container.style.setProperty("height", `${activeHeight}px`, "important");
-        }
+        container.style.removeProperty("height");
     };
 
     const updateSlider = () => {

@@ -692,10 +692,15 @@
         }
         @media (min-width: 768px) {
             .hero-slider-container {
-                aspect-ratio: auto !important;
+                aspect-ratio: 29 / 10 !important;
                 height: auto !important;
                 min-height: 0 !important;
                 max-height: none !important;
+            }
+            .hero-desk-img {
+                height: 100% !important;
+                object-fit: cover !important;
+                object-position: center !important;
             }
         }
         .hero-slide-link {
@@ -745,7 +750,7 @@
         }
         @media (min-width: 768px) {
             .hero-slide-link {
-                height: auto !important;
+                height: 100% !important;
             }
             .hero-desktop-only-slide {
                 display: flex !important;
@@ -1471,14 +1476,14 @@
 <div class="hero-slider-container flex w-full relative group shadow-xs overflow-hidden">
 
     <!-- Slider Track: Hero Carousel Banners -->
-    <div id="slider-track" class="flex items-stretch md:items-start w-full h-full md:h-auto transition-transform duration-700 ease-in-out">
+    <div id="slider-track" class="flex items-stretch w-full h-full transition-transform duration-700 ease-in-out">
         <a href="/product/daily-glow-duo" class="hero-slide-link relative w-full shrink-0 block bg-[#F2EBDA]">
             <img src="./static/Banner 1.webp" alt="Alora Radiance Winter Sale - Travel Essentials Kit" width="2461" height="768" fetchpriority="high" loading="eager" decoding="async" class="hero-desk-img">
-            <img src="./static/mobile-banner-duo.jpg" alt="Cleanse. Hydrate. Glow. Your Daily Skincare Duo" fetchpriority="high" loading="eager" decoding="async" class="hero-mob-img">
+            <img src="./static/Banner 1_mob.webp" alt="Alora Radiance Winter Sale - Travel Essentials Kit" width="1280" height="400" fetchpriority="high" loading="eager" decoding="async" class="hero-mob-img">
         </a>
         <a href="/product/face-cream-sunscreen-spf-30" class="hero-slide-link relative w-full shrink-0 block bg-[#F2EBDA]">
             <img src="./static/duojpg.jpg" alt="Alora Radiance Duo Combos" loading="eager" decoding="async" class="hero-desk-img">
-            <img src="./static/mobile-banner-cream.png" alt="One Cream, Two Benefits - Hydration & Sun Protection" loading="eager" decoding="async" class="hero-mob-img">
+            <img src="./static/duojpg.jpg" alt="Alora Radiance Duo Combos" loading="eager" decoding="async" class="hero-mob-img">
         </a>
         <a href="/products" class="hero-slide-link hero-desktop-only-slide relative w-full shrink-0 block bg-[#F2EBDA]">
             <img src="./static/sample%204.jpg.jpg" alt="Alora Radiance Sample Kit Offer" loading="eager" decoding="async" class="hero-desk-img">
@@ -1688,27 +1693,27 @@
           </div>
 
           <!-- Trust Points Bar Below Cards -->
-          <div class="mt-8 sm:mt-12 pt-6 border-t border-[#3B2418]/10 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-              <div class="flex items-center justify-center gap-2 text-xs sm:text-[13px] font-semibold text-[#0F172A]">
-                  <span class="flex items-center justify-center w-6 h-6 rounded-full bg-[#FBF1CC] text-[#205D96] text-xs">
+          <div class="mt-8 sm:mt-12 pt-6 border-t border-[#3B2418]/10 grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-3.5 sm:gap-4 px-1 sm:px-0">
+              <div class="flex items-center justify-start md:justify-center gap-2 text-left md:text-center text-xs sm:text-[13px] font-semibold text-[#0F172A]">
+                  <span class="flex items-center justify-center w-6 h-6 rounded-full bg-[#FBF1CC] text-[#205D96] text-xs shrink-0">
                       <i class="fa-solid fa-user-doctor"></i>
                   </span>
                   <span>48-Hr Patch Tested</span>
               </div>
-              <div class="flex items-center justify-center gap-2 text-xs sm:text-[13px] font-semibold text-[#0F172A]">
-                  <span class="flex items-center justify-center w-6 h-6 rounded-full bg-[#FBF1CC] text-[#205D96] text-xs">
+              <div class="flex items-center justify-start md:justify-center gap-2 text-left md:text-center text-xs sm:text-[13px] font-semibold text-[#0F172A]">
+                  <span class="flex items-center justify-center w-6 h-6 rounded-full bg-[#FBF1CC] text-[#205D96] text-xs shrink-0">
                       <i class="fa-solid fa-paw"></i>
                   </span>
                   <span>100% Cruelty Free</span>
               </div>
-              <div class="flex items-center justify-center gap-2 text-xs sm:text-[13px] font-semibold text-[#0F172A]">
-                  <span class="flex items-center justify-center w-6 h-6 rounded-full bg-[#FBF1CC] text-[#205D96] text-xs">
+              <div class="flex items-center justify-start md:justify-center gap-2 text-left md:text-center text-xs sm:text-[13px] font-semibold text-[#0F172A]">
+                  <span class="flex items-center justify-center w-6 h-6 rounded-full bg-[#FBF1CC] text-[#205D96] text-xs shrink-0">
                       <i class="fa-solid fa-truck-fast"></i>
                   </span>
                   <span>Free Shipping ₹499+</span>
               </div>
-              <div class="flex items-center justify-center gap-2 text-xs sm:text-[13px] font-semibold text-[#0F172A]">
-                  <span class="flex items-center justify-center w-6 h-6 rounded-full bg-[#FBF1CC] text-[#205D96] text-xs">
+              <div class="flex items-center justify-start md:justify-center gap-2 text-left md:text-center text-xs sm:text-[13px] font-semibold text-[#0F172A]">
+                  <span class="flex items-center justify-center w-6 h-6 rounded-full bg-[#FBF1CC] text-[#205D96] text-xs shrink-0">
                       <i class="fa-solid fa-leaf"></i>
                   </span>
                   <span>Clean Active Botanicals</span>
