@@ -245,6 +245,141 @@ export function renderNavbarState() {
 }
 window.renderNavbarState = renderNavbarState;
 
+function escapeAccountText(value = '') {
+    return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+}
+
+const accountIcons = {
+    user: '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>',
+    bag: '<path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>',
+    pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+    heart: '<path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/>',
+    logout: '<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>',
+    chevron: '<path d="m7 10 5 5 5-5"/>'
+};
+const accountIcon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${accountIcons[name]}</svg>`;
+
+function renderAccountControls() {
+    const authActions = document.getElementById('auth-actions');
+    if (!authActions || authActions.querySelector('.account-rendered')) return;
+    let user = null;
+    try { user = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || 'null'); } catch {}
+    const role = user?.role || sessionStorage.getItem('userRole') || localStorage.getItem('userRole');
+    if (user && (role === 'admin' || role === 'seoadmin')) return;
+
+    if (!user) {
+        authActions.innerHTML = `<div class="account-rendered account-desktop-auth"><a href="./login.html">Log in</a><a href="./register.html" class="account-signup">Sign up</a></div>`;
+        renderMobileAccount(null);
+        return;
+    }
+
+    const fullName = String(user.name || user.username || user.email?.split('@')[0] || 'User').trim();
+    const firstName = (fullName.split(/\s+/)[0] || 'User').toLocaleLowerCase().replace(/^./u, (letter) => letter.toLocaleUpperCase());
+    const safeName = escapeAccountText(fullName);
+    const safeFirstName = escapeAccountText(firstName);
+    const email = escapeAccountText(user.email || '');
+    const initial = escapeAccountText(firstName.charAt(0).toLocaleUpperCase() || 'U');
+    authActions.innerHTML = `<div class="account-rendered account-dropdown relative">
+      <button class="account-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="account-dropdown-menu" aria-label="Account menu for ${safeName}">
+        <span class="account-avatar" aria-hidden="true">${initial}</span><span class="account-first-name">${safeFirstName}</span>${accountIcon('chevron')}
+      </button>
+      <div id="account-dropdown-menu" class="account-menu" role="menu" hidden>
+        <div class="account-menu-header" role="presentation"><span class="account-avatar" aria-hidden="true">${initial}</span><span class="min-w-0"><span class="account-menu-name block">${safeName}</span><span class="account-menu-email block">${email}</span></span></div>
+        <a role="menuitem" class="account-menu-item" href="/account">${accountIcon('user')}<span>My account</span></a>
+        <a role="menuitem" class="account-menu-item" href="/account#orders">${accountIcon('bag')}<span>My orders</span></a>
+        <a role="menuitem" class="account-menu-item" href="/account#track">${accountIcon('pin')}<span>Track order</span></a>
+        <a role="menuitem" class="account-menu-item" href="/account#wishlist">${accountIcon('heart')}<span>Wishlist</span></a>
+        <hr class="account-menu-divider" role="separator">
+        <button role="menuitem" type="button" class="account-menu-item logout logout-btn-trigger">${accountIcon('logout')}<span>Log out</span></button>
+      </div>
+    </div>`;
+    renderMobileAccount({ fullName, email: user.email || '', initial });
+}
+
+function renderMobileAccount(user) {
+    const header = document.getElementById('mobile-account-header');
+    const actions = document.getElementById('mobile-drawer-account-actions');
+    if (!header || !actions) return;
+    if (!user) {
+        header.innerHTML = '';
+        actions.innerHTML = '<a href="./login.html">Log in</a><a class="account-signup" href="./register.html">Sign up</a>';
+        return;
+    }
+    const name = escapeAccountText(user.fullName);
+    const email = escapeAccountText(user.email);
+    const initial = user.initial;
+    header.innerHTML = `<div class="mobile-account-profile"><span class="account-avatar" aria-hidden="true">${initial}</span><span class="min-w-0"><span class="account-menu-name block">${name}</span><span class="account-menu-email block">${email}</span></span></div>`;
+    actions.innerHTML = `<a href="/account">${accountIcon('user')}<span>My account</span></a><a href="/account#orders">${accountIcon('bag')}<span>My orders</span></a><a href="/account#track">${accountIcon('pin')}<span>Track order</span></a><a href="/account#wishlist">${accountIcon('heart')}<span>Wishlist</span></a><button type="button" class="mobile-logout logout-btn-trigger">${accountIcon('logout')}<span>Log out</span></button>`;
+}
+
+document.addEventListener('click', async (event) => {
+    const trigger = event.target.closest('.account-trigger');
+    if (trigger) {
+        const menu = document.getElementById('account-dropdown-menu');
+        const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+        trigger.setAttribute('aria-expanded', String(!isOpen));
+        if (menu) {
+            window.clearTimeout(menu._closeTimer);
+            menu.classList.remove('is-closing');
+            menu.hidden = isOpen;
+        }
+        return;
+    }
+    const dropdown = document.querySelector('.account-dropdown');
+    if (dropdown && !dropdown.contains(event.target)) closeAccountDropdown();
+    if (event.target.closest('.account-menu a')) closeAccountDropdown();
+    if (event.target.closest('.logout-btn-trigger')) await handleLogout();
+});
+
+document.addEventListener('keydown', (event) => {
+    const trigger = document.querySelector('.account-trigger');
+    const menu = document.getElementById('account-dropdown-menu');
+    if (!trigger || !menu) return;
+    const items = [...menu.querySelectorAll('[role="menuitem"]')];
+    const current = items.indexOf(document.activeElement);
+    if (event.key === 'Escape') { closeAccountDropdown(); trigger.focus(); }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (menu.hidden) { menu.hidden = false; trigger.setAttribute('aria-expanded', 'true'); items[0]?.focus(); }
+        else if (current < 0) items[event.key === 'ArrowDown' ? 0 : items.length - 1]?.focus();
+        else items[(current + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
+    }
+});
+
+function closeAccountDropdown() {
+    const trigger = document.querySelector('.account-trigger');
+    const menu = document.getElementById('account-dropdown-menu');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    if (menu && !menu.hidden) {
+        menu.classList.add('is-closing');
+        window.clearTimeout(menu._closeTimer);
+        menu._closeTimer = window.setTimeout(() => {
+            menu.hidden = true;
+            menu.classList.remove('is-closing');
+        }, 150);
+    }
+}
+window.addEventListener('hashchange', closeAccountDropdown);
+window.addEventListener('popstate', closeAccountDropdown);
+
+const accountNavObserver = new MutationObserver(() => renderAccountControls());
+function observeAccountNav() {
+    const authActions = document.getElementById('auth-actions');
+    if (authActions && !authActions.dataset.accountObserver) {
+        authActions.dataset.accountObserver = 'true';
+        accountNavObserver.observe(authActions, { childList: true, subtree: true });
+        renderAccountControls();
+    }
+    const drawer = document.getElementById('mobile-account-header');
+    if (drawer && !drawer.dataset.accountObserver) {
+        drawer.dataset.accountObserver = 'true';
+        renderAccountControls();
+    }
+}
+new MutationObserver(observeAccountNav).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('DOMContentLoaded', observeAccountNav);
+window.addEventListener('load', observeAccountNav);
+
 function initSearchFeature() {
     const input = document.getElementById('search-input');
     const suggestions = document.getElementById('search-suggestions');

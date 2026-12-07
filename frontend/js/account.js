@@ -129,6 +129,13 @@ async function loadMyOrders() {
         if (!response.ok || !result.success) throw new Error(result.message || "Could not load your orders.");
 
         cachedOrders = result.data || [];
+        const orderCount = document.getElementById("account-orders-count");
+        const activeCount = document.getElementById("account-active-orders");
+        if (orderCount) orderCount.textContent = cachedOrders.length.toLocaleString();
+        if (activeCount) {
+            const activeStatuses = new Set(["delivered", "cancelled", "canceled", "failed", "refunded"]);
+            activeCount.textContent = cachedOrders.filter(order => !activeStatuses.has(String(order.orderStatus || order.status || "").toLowerCase())).length.toLocaleString();
+        }
         if (loader) loader.classList.add("hidden");
 
         renderFilteredOrders();
@@ -535,6 +542,8 @@ async function loadWishlistTab() {
 
     try {
         let list = await fetchUserWishlist();
+        const wishlistCount = document.getElementById("account-wishlist-count");
+        if (wishlistCount) wishlistCount.textContent = list.length.toLocaleString();
         if (loader) loader.classList.add("hidden");
 
         // If items are string IDs, enrich with product details from API
@@ -676,6 +685,9 @@ function updateSidebarUI(user = {}) {
     const displayName = rawName ? `${titlePrefix}${rawName}` : "Valued Member";
     const displayEmail = user.email || "";
     const avatarLetter = (rawName || user.email || "A").charAt(0).toUpperCase();
+
+    const rewardPoints = document.getElementById("account-reward-points");
+    if (rewardPoints) rewardPoints.textContent = Number(user.rewardPoints ?? user.points ?? 0).toLocaleString();
 
     if (sidebarName) sidebarName.innerText = displayName;
     if (sidebarEmail) sidebarEmail.innerText = displayEmail;
@@ -925,6 +937,12 @@ document.addEventListener("DOMContentLoaded", () => {
     // 2. Check initial tab from hash or default to orders
     const initialTab = (window.location.hash || "#orders").replace("#", "");
     switchAccountTab(initialTab);
+    // Populate the overview counts even when the account opens on another tab.
+    if (initialTab !== "orders") loadMyOrders();
+    fetchUserWishlist().then(items => {
+        const count = document.getElementById("account-wishlist-count");
+        if (count) count.textContent = items.length.toLocaleString();
+    }).catch(() => {});
 
     initProfileForm();
     initTrackOrderPanel();
