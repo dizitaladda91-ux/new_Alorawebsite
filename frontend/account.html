@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Account & Orders - Alora Radiance</title>
+    <title>My account - Alora Radiance</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="canonical" href="https://www.aloraradiance.com/account" />
     <meta name="description" content="Manage your Alora Radiance profile, orders, wishlist, and re-order skincare products.">
@@ -22,342 +20,502 @@
     <link rel="icon" type="image/x-icon" href="./static/favicon.ico">
     <link rel="stylesheet" href="./styles/tailwind.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-        <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&amp;family=Jost:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<style>
-        :root { color-scheme: light dark; --account-bg:#F3EDE0; --account-surface:#fff; --account-ink:#16233A; --account-muted:#6B6F78; --account-border:#ECE6D9; --account-blue:#1F4E8C; --account-soft:#E6EEF8; --account-gold:#B7791F; --account-gold-soft:#FBF0D9; --account-danger:#B42318; }
-        body { font-family: 'Jost', sans-serif; line-height: 1.6; background:var(--account-bg); color:var(--account-ink); }
-        @media (prefers-color-scheme: dark) { :root { --account-bg:#111827; --account-surface:#1F2937; --account-ink:#F3F4F6; --account-muted:#AAB2BF; --account-border:#374151; --account-soft:#26384F; --account-gold-soft:#45351D; } }
-        .account-shell { max-width:460px; }
-        .account-dashboard { background:var(--account-surface); border:1px solid var(--account-border); border-radius:20px; }
-        .account-menu-row { transition:background-color .16s ease, outline-color .16s ease; }
-        .account-menu-row:hover { background:var(--account-soft); }
-        .account-menu-row:focus-visible, .account-action:focus-visible, .account-back:focus-visible { outline:3px solid #4B86C5; outline-offset:2px; }
-        .account-icon-tile { width:42px;height:42px;border-radius:12px;background:var(--account-soft);color:var(--account-blue);display:grid;place-items:center;flex:none; }
-        .account-icon-tile svg { width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round; }
-        .account-icon-tile.gold { background:var(--account-gold-soft);color:var(--account-gold); }
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: light dark;
+            --account-bg: #F3EDE0;
+            --account-surface: #FFFFFF;
+            --account-ink: #16233A;
+            --account-muted: #6B6F78;
+            --account-border: #ECE6D9;
+            --account-blue: #1F4E8C;
+            --account-soft: #E6EEF8;
+            --account-gold: #B7791F;
+            --account-gold-soft: #FBF0D9;
+            --account-danger: #B42318;
+            --account-input-bg: #FAF7F0;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --account-bg: #111827;
+                --account-surface: #1F2937;
+                --account-ink: #F3F4F6;
+                --account-muted: #AAB2BF;
+                --account-border: #374151;
+                --account-soft: #26384F;
+                --account-gold-soft: #45351D;
+                --account-input-bg: #162030;
+            }
+        }
+        body {
+            font-family: 'Jost', sans-serif;
+            line-height: 1.5;
+            background: var(--account-bg);
+            color: var(--account-ink);
+        }
+        .account-shell {
+            max-width: 460px;
+        }
+        .account-dashboard,
+        .account-panel {
+            background: var(--account-surface);
+            border: 1px solid var(--account-border);
+            border-radius: 20px;
+        }
+        .account-menu-row,
+        .account-action,
+        .account-back,
+        .order-filter-btn,
+        .title-pill,
+        .gender-pill {
+            transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+        }
+        .account-menu-row:hover {
+            background: var(--account-soft);
+        }
+        .account-menu-row:focus-visible,
+        .account-action:focus-visible,
+        .account-back:focus-visible,
+        .order-filter-btn:focus-visible,
+        .title-pill:focus-visible,
+        .gender-pill:focus-visible {
+            outline: 2px solid var(--account-blue);
+            outline-offset: 2px;
+        }
+        .account-icon-tile {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--account-soft);
+            color: var(--account-blue);
+            display: grid;
+            place-items: center;
+            flex: none;
+        }
+        .account-icon-tile svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .account-icon-tile.gold {
+            background: var(--account-gold-soft);
+            color: var(--account-gold);
+        }
         .tab-btn.active {
             background-color: var(--account-soft);
             color: var(--account-ink);
         }
-        .tab-btn.active i {
-            color: var(--account-gold);
-        }
         .tab-btn:not(.active) {
-            color: var(--account-muted);
+            color: var(--account-ink);
             background-color: transparent;
         }
-        .tab-btn:not(.active):hover {
-            background-color: var(--account-soft);
-            color: var(--account-blue);
+        .account-input {
+            background: var(--account-input-bg);
+            border: 1px solid var(--account-border);
+            color: var(--account-ink);
         }
-        .title-pill.selected {
-            background-color: #F2EBDA;
-            color: #FFFFFF;
-            border-color: #D98E2B;
+        .account-input:focus {
+            outline: none;
+            border-color: var(--account-blue);
+            box-shadow: 0 0 0 3px rgba(31, 78, 140, 0.16);
         }
+        .account-pill {
+            background: var(--account-input-bg);
+            border: 1px solid var(--account-border);
+            color: var(--account-ink);
+        }
+        .account-pill:hover {
+            background: var(--account-soft);
+            border-color: var(--account-blue);
+        }
+        .title-pill.selected,
         .gender-pill.selected {
-            background-color: #F2EBDA;
+            background-color: var(--account-blue);
             color: #FFFFFF;
-            border-color: #D98E2B;
+            border-color: var(--account-blue);
+        }
+        .account-action-primary:hover {
+            opacity: 0.92;
+        }
+        .account-action-danger:hover {
+            background: rgba(180, 35, 24, 0.08);
         }
     </style>
     <link rel="stylesheet" href="./styles/typography.css">
 </head>
 <body class="min-h-screen flex flex-col antialiased">
-    <main class="account-shell flex-1 w-full mx-auto px-4 py-5 sm:py-8">
+    <main class="account-shell flex-1 w-full mx-auto px-4 py-6 sm:py-8">
+        <!-- Top bar -->
         <header class="flex items-center justify-between mb-6">
-            <a href="/" class="flex items-center gap-2 text-lg font-semibold tracking-tight" aria-label="Alora home"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 18 2-11 5 5 2-7 2 7 5-5 2 11H3Z"/><path d="M5 21h14"/></svg>Alora</a>
-            <a class="account-back text-sm font-medium" href="/" style="color:var(--account-blue)">Back to home</a>
+            <a href="/" class="account-back flex items-center gap-2 text-lg font-semibold tracking-tight rounded-lg px-1 -ml-1" aria-label="Alora home">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--account-gold)">
+                    <path d="m3 18 2-11 5 5 2-7 2 7 5-5 2 11H3Z"/>
+                    <path d="M5 21h14"/>
+                </svg>
+                <span>Alora</span>
+            </a>
+            <a class="account-back text-sm font-medium rounded-lg px-1 -mr-1" href="/" style="color: var(--account-blue)">Back to home</a>
         </header>
+
+        <!-- Page title -->
         <h1 class="text-[30px] leading-tight font-semibold mb-5">My account</h1>
+
+        <!-- Main account card -->
         <section class="account-dashboard p-5 sm:p-6 mb-6" aria-label="Account overview">
+            <!-- Profile header -->
             <div class="flex items-center gap-4 pb-5">
                 <div id="sidebar-avatar" class="w-[60px] h-[60px] rounded-full bg-gradient-to-br from-[#D7A94D] to-[#805316] text-white flex items-center justify-center text-2xl font-semibold shrink-0" aria-label="Profile initial">A</div>
-                <div class="min-w-0 flex-1"><p class="text-xs" style="color:var(--account-muted)">Welcome back</p><h2 id="sidebar-user-name" class="text-xl leading-7 font-semibold truncate">My Account</h2><p id="sidebar-user-email" class="text-[13px] truncate" style="color:var(--account-muted)"></p><div class="mt-1.5"><span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium" style="background:var(--account-gold-soft);color:var(--account-gold)">Alora member</span></div><span id="sidebar-verified-badge" class="hidden" aria-hidden="true"></span><div id="sidebar-verification-status" class="hidden"></div></div>
+                <div class="min-w-0 flex-1">
+                    <p class="text-xs font-medium" style="color: var(--account-muted)">Welcome back</p>
+                    <h2 id="sidebar-user-name" class="text-[20px] leading-7 font-semibold truncate">My account</h2>
+                    <p id="sidebar-user-email" class="text-[13px] truncate" style="color: var(--account-muted)"></p>
+                    <div class="mt-1.5">
+                        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium" style="background: var(--account-gold-soft); color: var(--account-gold)">Alora member</span>
+                    </div>
+                    <span id="sidebar-verified-badge" class="hidden" aria-hidden="true"></span>
+                    <div id="sidebar-verification-status" class="hidden"></div>
+                </div>
             </div>
-            <div class="grid grid-cols-3 border-y py-4 mb-3" style="border-color:var(--account-border)">
-                <div class="text-center"><div id="account-orders-count" class="text-xl font-semibold">—</div><div class="text-[12.5px]" style="color:var(--account-muted)">Orders</div></div>
-                <div class="text-center border-x" style="border-color:var(--account-border)"><div id="account-wishlist-count" class="text-xl font-semibold">—</div><div class="text-[12.5px]" style="color:var(--account-muted)">Wishlist</div></div>
-                <div class="text-center"><div id="account-reward-points" class="text-xl font-semibold">0</div><div class="text-[12.5px]" style="color:var(--account-muted)">Reward points</div></div>
+
+            <!-- Stats strip -->
+            <div class="grid grid-cols-3 border-y py-4 mb-3" style="border-color: var(--account-border)">
+                <div class="text-center px-1">
+                    <div id="account-orders-count" class="text-[20px] leading-tight font-semibold">—</div>
+                    <div class="text-[12.5px] mt-0.5" style="color: var(--account-muted)">Orders</div>
+                </div>
+                <div class="text-center px-1 border-x" style="border-color: var(--account-border)">
+                    <div id="account-wishlist-count" class="text-[20px] leading-tight font-semibold">—</div>
+                    <div class="text-[12.5px] mt-0.5" style="color: var(--account-muted)">Wishlist</div>
+                </div>
+                <div class="text-center px-1">
+                    <div id="account-reward-points" class="text-[20px] leading-tight font-semibold">0</div>
+                    <div class="text-[12.5px] mt-0.5" style="color: var(--account-muted)">Reward points</div>
+                </div>
             </div>
+
+            <!-- Menu list -->
             <nav class="space-y-1" aria-label="Account menu">
-                <button type="button" onclick="switchAccountTab('orders')" data-tab-target="orders" class="account-menu-row tab-btn active w-full text-left flex items-center gap-3 p-2.5 rounded-xl" aria-label="My orders: View and manage your purchases"><span class="account-icon-tile gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg></span><span class="min-w-0 flex-1"><span class="block font-semibold">My orders</span><span class="block text-xs font-normal" style="color:var(--account-muted)">View and manage your purchases</span></span><span class="text-xs px-2 py-0.5 rounded-full" style="background:var(--account-soft);color:var(--account-blue)"><span id="account-active-orders">0</span> active</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-                <button type="button" onclick="switchAccountTab('track')" data-tab-target="track" class="account-menu-row tab-btn w-full text-left flex items-center gap-3 p-2.5 rounded-xl" aria-label="Track order: See where your package is"><span class="account-icon-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="min-w-0 flex-1"><span class="block font-semibold">Track order</span><span class="block text-xs font-normal" style="color:var(--account-muted)">See where your package is</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-                <button type="button" onclick="switchAccountTab('buy-again')" data-tab-target="buy-again" class="account-menu-row tab-btn w-full text-left flex items-center gap-3 p-2.5 rounded-xl" aria-label="Buy again: Reorder items you liked"><span class="account-icon-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></span><span class="min-w-0 flex-1"><span class="block font-semibold">Buy again</span><span class="block text-xs font-normal" style="color:var(--account-muted)">Reorder items you liked</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-                <button type="button" onclick="switchAccountTab('wishlist')" data-tab-target="wishlist" class="account-menu-row tab-btn w-full text-left flex items-center gap-3 p-2.5 rounded-xl" aria-label="Wishlist: Saved for later"><span class="account-icon-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/></svg></span><span class="min-w-0 flex-1"><span class="block font-semibold">Wishlist</span><span class="block text-xs font-normal" style="color:var(--account-muted)">Saved for later</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-                <button type="button" onclick="switchAccountTab('profile')" data-tab-target="profile" class="account-menu-row tab-btn w-full text-left flex items-center gap-3 p-2.5 rounded-xl" aria-label="Profile details: Name, address and password"><span class="account-icon-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span><span class="min-w-0 flex-1"><span class="block font-semibold">Profile details</span><span class="block text-xs font-normal" style="color:var(--account-muted)">Name, address and password</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+                <button type="button" onclick="switchAccountTab('orders')" data-tab-target="orders" class="account-menu-row tab-btn active w-full text-left flex items-center gap-3.5 p-2.5 rounded-xl cursor-pointer" aria-label="My orders: View and manage your purchases">
+                    <span class="account-icon-tile gold">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                            <path d="M3 6h18"/>
+                            <path d="M16 10a4 4 0 0 1-8 0"/>
+                        </svg>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-[15px] font-semibold">My orders</span>
+                        <span class="block text-xs font-normal" style="color: var(--account-muted)">View and manage your purchases</span>
+                    </span>
+                    <span class="text-xs font-medium px-2.5 py-0.5 rounded-full shrink-0" style="background: var(--account-soft); color: var(--account-blue)">
+                        <span id="account-active-orders">0</span> active
+                    </span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" style="color: var(--account-muted)" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                </button>
+
+                <button type="button" onclick="switchAccountTab('track')" data-tab-target="track" class="account-menu-row tab-btn w-full text-left flex items-center gap-3.5 p-2.5 rounded-xl cursor-pointer" aria-label="Track order: See where your package is">
+                    <span class="account-icon-tile">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                            <circle cx="12" cy="10" r="2.5"/>
+                        </svg>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-[15px] font-semibold">Track order</span>
+                        <span class="block text-xs font-normal" style="color: var(--account-muted)">See where your package is</span>
+                    </span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" style="color: var(--account-muted)" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                </button>
+
+                <button type="button" onclick="switchAccountTab('buy-again')" data-tab-target="buy-again" class="account-menu-row tab-btn w-full text-left flex items-center gap-3.5 p-2.5 rounded-xl cursor-pointer" aria-label="Buy again: Reorder items you liked">
+                    <span class="account-icon-tile">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                            <path d="M3 3v5h5"/>
+                            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                            <path d="M16 16h5v5"/>
+                        </svg>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-[15px] font-semibold">Buy again</span>
+                        <span class="block text-xs font-normal" style="color: var(--account-muted)">Reorder items you liked</span>
+                    </span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" style="color: var(--account-muted)" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                </button>
+
+                <button type="button" onclick="switchAccountTab('wishlist')" data-tab-target="wishlist" class="account-menu-row tab-btn w-full text-left flex items-center gap-3.5 p-2.5 rounded-xl cursor-pointer" aria-label="Wishlist: Saved for later">
+                    <span class="account-icon-tile">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                        </svg>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-[15px] font-semibold">Wishlist</span>
+                        <span class="block text-xs font-normal" style="color: var(--account-muted)">Saved for later</span>
+                    </span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" style="color: var(--account-muted)" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                </button>
+
+                <button type="button" onclick="switchAccountTab('profile')" data-tab-target="profile" class="account-menu-row tab-btn w-full text-left flex items-center gap-3.5 p-2.5 rounded-xl cursor-pointer" aria-label="Profile details: Name, address and password">
+                    <span class="account-icon-tile">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M5 21a7 7 0 0 1 14 0"/>
+                        </svg>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-[15px] font-semibold">Profile details</span>
+                        <span class="block text-xs font-normal" style="color: var(--account-muted)">Name, address and password</span>
+                    </span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" style="color: var(--account-muted)" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                </button>
             </nav>
-            <div class="mt-4 pt-4 border-t space-y-2" style="border-color:var(--account-border)">
-                <a href="/products" class="account-action w-full h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold text-white" style="background:var(--account-blue)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>Explore shop</a>
-                <button type="button" id="sidebar-logout-btn" class="account-action w-full h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold border" style="color:var(--account-danger);border-color:var(--account-border)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>Log out</button>
+
+            <!-- Bottom actions -->
+            <div class="mt-4 pt-4 border-t space-y-2.5" style="border-color: var(--account-border)">
+                <a href="/products" class="account-action account-action-primary w-full h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold text-white" style="background: var(--account-blue)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                        <path d="M3 6h18"/>
+                        <path d="M16 10a4 4 0 0 1-8 0"/>
+                    </svg>
+                    <span>Explore shop</span>
+                </a>
+                <button type="button" id="sidebar-logout-btn" class="account-action account-action-danger w-full h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold border cursor-pointer" style="color: var(--account-danger); border-color: var(--account-border)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    <span>Log out</span>
+                </button>
             </div>
         </section>
-        <div class="space-y-6"><div class="flex-1 min-w-0 w-full space-y-6">
 
+        <!-- Detail panels -->
+        <div class="space-y-6">
+            <div class="flex-1 min-w-0 w-full space-y-6">
                 <!-- Toast / Notification Banner -->
-                <div id="account-toast" class="hidden rounded-2xl p-4 text-sm font-medium flex items-center justify-between gap-3 shadow-md transition-all duration-300">
+                <div id="account-toast" class="hidden rounded-2xl p-4 text-sm font-medium flex items-center justify-between gap-3 transition-all duration-150">
                     <span id="account-toast-text"></span>
-                    <button type="button" onclick="document.getElementById('account-toast').classList.add('hidden')" class="text-lg leading-none">&times;</button>
+                    <button type="button" onclick="document.getElementById('account-toast').classList.add('hidden')" class="text-lg leading-none" aria-label="Dismiss notification">&times;</button>
                 </div>
 
-                <!-- ==================================================== -->
-                <!-- 📦 TAB 1: MY ORDERS PANEL                           -->
-                <!-- ==================================================== -->
-                <section id="panel-orders" class="account-panel bg-white rounded-3xl border border-[#ECE4CE] p-5 sm:p-7 shadow-sm">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-100">
+                <!-- TAB 1: MY ORDERS PANEL -->
+                <section id="panel-orders" class="account-panel p-5 sm:p-6">
+                    <div class="flex flex-col gap-3 pb-4 border-b" style="border-color: var(--account-border)">
                         <div>
-                            <h2 class="text-xl sm:text-2xl font-fraunces font-bold text-slate-900">My Orders</h2>
-                            <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Track your packages, download receipts, and view live order progress.</p>
+                            <h2 class="text-xl font-semibold">My orders</h2>
+                            <p class="text-xs mt-0.5" style="color: var(--account-muted)">Track your packages, download receipts, and view order progress.</p>
                         </div>
-                        <!-- Order Filters -->
-                        <div class="flex items-center gap-1.5 bg-[#F2EBDA] p-1 rounded-xl border border-[#ECE4CE] text-xs font-bold overflow-x-auto scrollbar-none">
-                            <button type="button" onclick="filterOrders('all', this)" class="order-filter-btn px-3 py-1.5 rounded-lg bg-[#8EC5FF] text-[#3B2418]">All</button>
-                            <button type="button" onclick="filterOrders('active', this)" class="order-filter-btn px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900">In Progress</button>
-                            <button type="button" onclick="filterOrders('delivered', this)" class="order-filter-btn px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900">Delivered</button>
+                        <div class="flex items-center gap-1.5 p-1 rounded-xl border text-xs font-medium overflow-x-auto" style="background: var(--account-input-bg); border-color: var(--account-border)">
+                            <button type="button" onclick="filterOrders('all', this)" class="order-filter-btn px-3 py-1.5 rounded-lg text-white cursor-pointer" style="background: var(--account-blue)">All</button>
+                            <button type="button" onclick="filterOrders('active', this)" class="order-filter-btn px-3 py-1.5 rounded-lg cursor-pointer" style="color: var(--account-muted)">In progress</button>
+                            <button type="button" onclick="filterOrders('delivered', this)" class="order-filter-btn px-3 py-1.5 rounded-lg cursor-pointer" style="color: var(--account-muted)">Delivered</button>
                         </div>
                     </div>
 
-                    <!-- Orders Loader / Empty / Content List -->
-                    <div id="orders-loader" class="py-12 text-center text-stone-500">
-                        <i class="fa-solid fa-spinner fa-spin text-2xl text-[#205D96] mb-3"></i>
-                        <p class="text-sm font-semibold">Loading your order history...</p>
+                    <div id="orders-loader" class="py-10 text-center" style="color: var(--account-muted)">
+                        <i class="fa-solid fa-spinner fa-spin text-xl mb-2" style="color: var(--account-blue)"></i>
+                        <p class="text-sm font-medium">Loading your order history...</p>
                     </div>
 
-                    <div id="orders-empty-state" class="hidden py-12 text-center">
-                        <div class="w-16 h-16 rounded-full bg-amber-50 text-[#205D96] mx-auto flex items-center justify-center text-2xl mb-4 border border-amber-200">
-                            <i class="fa-solid fa-bag-shopping"></i>
+                    <div id="orders-empty-state" class="hidden py-10 text-center">
+                        <div class="account-icon-tile gold mx-auto mb-3">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                                <path d="M3 6h18"/>
+                                <path d="M16 10a4 4 0 0 1-8 0"/>
+                            </svg>
                         </div>
-                        <h3 class="text-lg font-fraunces font-bold text-slate-900">No orders placed yet</h3>
-                        <p class="text-xs sm:text-sm text-stone-500 max-w-sm mx-auto mt-1">Discover our clinically crafted luxury skincare rituals and place your first order today.</p>
-                        <a href="/products" class="inline-block mt-5 bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition shadow-md">
-                            Browse Collection
+                        <h3 class="text-base font-semibold">No orders placed yet</h3>
+                        <p class="text-xs max-w-xs mx-auto mt-1" style="color: var(--account-muted)">Discover our gentle skincare essentials and place your first order today.</p>
+                        <a href="/products" class="account-action inline-flex items-center justify-center mt-4 h-10 px-5 rounded-xl text-xs font-semibold text-white" style="background: var(--account-blue)">
+                            Browse collection
                         </a>
                     </div>
 
-                    <div id="orders-container" class="space-y-6 mt-6"></div>
+                    <div id="orders-container" class="space-y-5 mt-5"></div>
                 </section>
 
-
-                <!-- ==================================================== -->
-                <!-- 📍 TAB: TRACK ORDER PANEL                            -->
-                <!-- ==================================================== -->
-                <section id="panel-track" class="account-panel hidden bg-white rounded-3xl border border-[#ECE4CE] p-5 sm:p-7 shadow-sm space-y-6">
-                    <div class="pb-6 border-b border-stone-100">
-                        <div class="flex items-center gap-2 text-xs uppercase tracking-wider font-extrabold text-[#205D96] mb-1">
-                            <i class="fa-solid fa-truck-fast"></i> Real-Time Shipment Tracking
-                        </div>
-                        <h2 class="text-xl sm:text-2xl font-fraunces font-bold text-slate-900">Track Order Status</h2>
-                        <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Enter your Razorpay Order ID or Payment ID to view shipment status.</p>
+                <!-- TAB 2: TRACK ORDER PANEL -->
+                <section id="panel-track" class="account-panel hidden p-5 sm:p-6 space-y-5">
+                    <div class="pb-4 border-b" style="border-color: var(--account-border)">
+                        <h2 class="text-xl font-semibold">Track order</h2>
+                        <p class="text-xs mt-0.5" style="color: var(--account-muted)">Enter your Order ID, Payment ID, or AWB to view shipment status.</p>
                     </div>
 
-                    <!-- Search Box -->
-                    <form id="account-track-form" class="bg-gradient-to-br from-[#F2EBDA] to-[#FFFDF9] p-4 sm:p-6 rounded-2xl border border-[#ECE4CE] shadow-2xs space-y-3">
-                        <label for="account-track-input" class="block text-xs font-bold uppercase tracking-wider text-stone-700">
-                            Tracking ID / AWB / Order ID
-                        </label>
-                        <div class="flex flex-col sm:flex-row gap-3">
-                            <div class="relative flex-1">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
-                                    <i class="fa-solid fa-magnifying-glass text-sm"></i>
-                                </span>
-                                <input type="text" id="account-track-input" placeholder="e.g. AWB12345678, order_ABC123, or pay_..." required class="w-full bg-white border border-[#DCD3BA] rounded-xl pl-10 pr-4 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#D98E2B] focus:ring-2 focus:ring-[#D98E2B]/20 transition shadow-2xs">
-                            </div>
-                            <button type="submit" id="account-track-btn" class="bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] px-6 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer shrink-0">
-                                <i class="fa-solid fa-location-arrow"></i> Track Status
+                    <form id="account-track-form" class="p-4 rounded-2xl border space-y-3" style="background: var(--account-input-bg); border-color: var(--account-border)">
+                        <label for="account-track-input" class="block text-xs font-semibold">Tracking ID, AWB, or Order ID</label>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="text" id="account-track-input" placeholder="e.g. AWB12345678, order_ABC123, or pay_..." required class="account-input flex-1 rounded-xl px-3.5 py-2.5 text-sm font-medium">
+                            <button type="submit" id="account-track-btn" class="account-action h-11 px-5 rounded-xl text-sm font-semibold text-white cursor-pointer shrink-0" style="background: var(--account-blue)">
+                                Track status
                             </button>
                         </div>
-                        <p class="text-[11px] text-stone-400 font-medium flex items-center gap-1.5 pt-1">
-                            <i class="fa-solid fa-circle-info text-amber-600"></i> Admin will provide your Tracking ID via SMS/Email once the order is dispatched.
-                        </p>
+                        <p class="text-xs" style="color: var(--account-muted)">Your tracking ID is sent via SMS and email once your order is dispatched.</p>
                     </form>
 
-                    <!-- Dynamic Tracking Result Container -->
                     <div id="account-tracking-result" class="hidden"></div>
                 </section>
 
-
-                <!-- ==================================================== -->
-                <!-- 🔄 TAB 2: BUY AGAIN PANEL                           -->
-                <!-- ==================================================== -->
-                <section id="panel-buy-again" class="account-panel hidden bg-white rounded-3xl border border-[#ECE4CE] p-5 sm:p-7 shadow-sm">
-                    <div class="pb-6 border-b border-stone-100">
-                        <h2 class="text-xl sm:text-2xl font-fraunces font-bold text-slate-900">Buy Again</h2>
-                        <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Quickly re-order skincare products you previously loved.</p>
+                <!-- TAB 3: BUY AGAIN PANEL -->
+                <section id="panel-buy-again" class="account-panel hidden p-5 sm:p-6">
+                    <div class="pb-4 border-b" style="border-color: var(--account-border)">
+                        <h2 class="text-xl font-semibold">Buy again</h2>
+                        <p class="text-xs mt-0.5" style="color: var(--account-muted)">Quickly reorder skincare items you previously purchased.</p>
                     </div>
 
-                    <div id="buy-again-loader" class="py-12 text-center text-stone-500">
-                        <i class="fa-solid fa-spinner fa-spin text-2xl text-[#205D96] mb-3"></i>
-                        <p class="text-sm font-semibold">Finding your past favorites...</p>
+                    <div id="buy-again-loader" class="py-10 text-center" style="color: var(--account-muted)">
+                        <i class="fa-solid fa-spinner fa-spin text-xl mb-2" style="color: var(--account-blue)"></i>
+                        <p class="text-sm font-medium">Finding your past favorites...</p>
                     </div>
 
-                    <div id="buy-again-empty" class="hidden py-12 text-center">
-                        <div class="w-16 h-16 rounded-full bg-amber-50 text-[#205D96] mx-auto flex items-center justify-center text-2xl mb-4 border border-amber-200">
-                            <i class="fa-solid fa-arrow-rotate-right"></i>
+                    <div id="buy-again-empty" class="hidden py-10 text-center">
+                        <div class="account-icon-tile mx-auto mb-3">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                <path d="M3 3v5h5"/>
+                                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                                <path d="M16 16h5v5"/>
+                            </svg>
                         </div>
-                        <h3 class="text-lg font-fraunces font-bold text-slate-900">No repeat purchases available yet</h3>
-                        <p class="text-xs sm:text-sm text-stone-500 max-w-sm mx-auto mt-1">Once you complete an order, your purchased skincare products will appear here for 1-click re-ordering.</p>
-                        <a href="/products" class="inline-block mt-5 bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition shadow-md">
-                            Shop Products
+                        <h3 class="text-base font-semibold">No repeat purchases yet</h3>
+                        <p class="text-xs max-w-xs mx-auto mt-1" style="color: var(--account-muted)">Completed order items will appear here for quick reordering.</p>
+                        <a href="/products" class="account-action inline-flex items-center justify-center mt-4 h-10 px-5 rounded-xl text-xs font-semibold text-white" style="background: var(--account-blue)">
+                            Shop products
                         </a>
                     </div>
 
-                    <div id="buy-again-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-6"></div>
+                    <div id="buy-again-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5"></div>
                 </section>
 
-
-                <!-- ==================================================== -->
-                <!-- ❤️ TAB 3: WISHLIST PANEL                            -->
-                <!-- ==================================================== -->
-                <section id="panel-wishlist" class="account-panel hidden bg-white rounded-3xl border border-[#ECE4CE] p-5 sm:p-7 shadow-sm">
-                    <div class="flex items-center justify-between pb-6 border-b border-stone-100">
+                <!-- TAB 4: WISHLIST PANEL -->
+                <section id="panel-wishlist" class="account-panel hidden p-5 sm:p-6">
+                    <div class="flex items-center justify-between pb-4 border-b" style="border-color: var(--account-border)">
                         <div>
-                            <h2 class="text-xl sm:text-2xl font-fraunces font-bold text-slate-900">My Wishlist</h2>
-                            <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Your saved skincare treasures and personal beauty wishlist.</p>
+                            <h2 class="text-xl font-semibold">Wishlist</h2>
+                            <p class="text-xs mt-0.5" style="color: var(--account-muted)">Your saved skincare items for later.</p>
                         </div>
-                        <span id="wishlist-header-count" class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full border border-amber-200">
-                            0 Items
+                        <span id="wishlist-header-count" class="text-xs font-medium px-3 py-1 rounded-full" style="background: var(--account-gold-soft); color: var(--account-gold)">
+                            0 items
                         </span>
                     </div>
 
-                    <div id="wishlist-loader" class="py-12 text-center text-stone-500">
-                        <i class="fa-solid fa-spinner fa-spin text-2xl text-[#205D96] mb-3"></i>
-                        <p class="text-sm font-semibold">Loading your saved items...</p>
+                    <div id="wishlist-loader" class="py-10 text-center" style="color: var(--account-muted)">
+                        <i class="fa-solid fa-spinner fa-spin text-xl mb-2" style="color: var(--account-blue)"></i>
+                        <p class="text-sm font-medium">Loading your saved items...</p>
                     </div>
 
-                    <div id="wishlist-empty" class="hidden py-12 text-center">
-                        <div class="w-16 h-16 rounded-full bg-rose-50 text-rose-600 mx-auto flex items-center justify-center text-2xl mb-4 border border-rose-200">
-                            <i class="fa-regular fa-heart"></i>
+                    <div id="wishlist-empty" class="hidden py-10 text-center">
+                        <div class="account-icon-tile mx-auto mb-3">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                            </svg>
                         </div>
-                        <h3 class="text-lg font-fraunces font-bold text-slate-900">Your wishlist is empty</h3>
-                        <p class="text-xs sm:text-sm text-stone-500 max-w-sm mx-auto mt-1">Tap the heart icon on any product to save it to your wishlist and buy it whenever you're ready.</p>
-                        <a href="/products" class="inline-block mt-5 bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition shadow-md">
-                            Discover Products
+                        <h3 class="text-base font-semibold">Your wishlist is empty</h3>
+                        <p class="text-xs max-w-xs mx-auto mt-1" style="color: var(--account-muted)">Tap the heart icon on any product to save it for later.</p>
+                        <a href="/products" class="account-action inline-flex items-center justify-center mt-4 h-10 px-5 rounded-xl text-xs font-semibold text-white" style="background: var(--account-blue)">
+                            Discover products
                         </a>
                     </div>
 
-                    <div id="wishlist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-6"></div>
+                    <div id="wishlist-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5"></div>
                 </section>
 
-
-                <!-- ==================================================== -->
-                <!-- 👤 TAB 4: PROFILE MANAGEMENT PANEL                  -->
-                <!-- ==================================================== -->
-                <section id="panel-profile" class="account-panel hidden bg-white rounded-3xl border border-[#ECE4CE] p-5 sm:p-8 shadow-sm">
-                    <div class="pb-6 border-b border-stone-100">
-                        <h2 class="text-xl sm:text-2xl font-fraunces font-bold text-slate-900">Profile Details</h2>
-                        <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Keep your personal details, salutation, contact, and shipping address up to date.</p>
+                <!-- TAB 5: PROFILE DETAILS PANEL -->
+                <section id="panel-profile" class="account-panel hidden p-5 sm:p-6">
+                    <div class="pb-4 border-b" style="border-color: var(--account-border)">
+                        <h2 class="text-xl font-semibold">Profile details</h2>
+                        <p class="text-xs mt-0.5" style="color: var(--account-muted)">Manage your name, contact info, and default delivery address.</p>
                     </div>
 
-                    <form id="profile-form" class="mt-6 space-y-6">
-
-                        <!-- Salutation / Title (Mr / Ms / Mrs / Miss / Dr) -->
+                    <form id="profile-form" class="mt-5 space-y-5">
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">Title / Salutation</label>
-                            <div class="flex flex-wrap gap-2.5" id="title-pills-container">
-                                <button type="button" onclick="selectTitle('Mr.', this)" class="title-pill px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-[#E3F1FF] transition cursor-pointer">Mr.</button>
-                                <button type="button" onclick="selectTitle('Ms.', this)" class="title-pill px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-[#E3F1FF] transition cursor-pointer">Ms.</button>
-                                <button type="button" onclick="selectTitle('Mrs.', this)" class="title-pill px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-[#E3F1FF] transition cursor-pointer">Mrs.</button>
-                                <button type="button" onclick="selectTitle('Miss', this)" class="title-pill px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-[#E3F1FF] transition cursor-pointer">Miss</button>
-                                <button type="button" onclick="selectTitle('Dr.', this)" class="title-pill px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-[#E3F1FF] transition cursor-pointer">Dr.</button>
+                            <label class="block text-xs font-semibold mb-2">Title</label>
+                            <div class="flex flex-wrap gap-2" id="title-pills-container">
+                                <button type="button" onclick="selectTitle('Mr.', this)" class="title-pill account-pill px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer">Mr.</button>
+                                <button type="button" onclick="selectTitle('Ms.', this)" class="title-pill account-pill px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer">Ms.</button>
+                                <button type="button" onclick="selectTitle('Mrs.', this)" class="title-pill account-pill px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer">Mrs.</button>
+                                <button type="button" onclick="selectTitle('Miss', this)" class="title-pill account-pill px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer">Miss</button>
+                                <button type="button" onclick="selectTitle('Dr.', this)" class="title-pill account-pill px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer">Dr.</button>
                             </div>
                             <input type="hidden" id="prof-title" name="title" value="">
                         </div>
 
-                        <!-- Name & Phone Number Grid -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label for="prof-name" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                                    Full Name <span class="text-red-500">*</span>
-                                </label>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
-                                        <i class="fa-regular fa-user text-sm"></i>
-                                    </span>
-                                    <input type="text" id="prof-name" name="name" required placeholder="Your full name" class="w-full bg-[#F2EBDA]/60 border border-[#DCD3BA] rounded-xl pl-10 pr-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:border-[#D98E2B] focus:ring-2 focus:ring-[#D98E2B]/20 transition">
-                                </div>
+                                <label for="prof-name" class="block text-xs font-semibold mb-1.5">Full name <span style="color: var(--account-danger)">*</span></label>
+                                <input type="text" id="prof-name" name="name" required placeholder="Your full name" class="account-input w-full rounded-xl px-3.5 py-2.5 text-sm font-medium">
                             </div>
 
                             <div>
-                                <label for="prof-phone" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                                    Phone Number <span class="text-red-500">*</span>
-                                </label>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
-                                        <i class="fa-solid fa-phone text-sm"></i>
-                                    </span>
-                                    <input type="tel" id="prof-phone" name="phone" required maxlength="10" placeholder="10-digit mobile number" class="w-full bg-[#F2EBDA]/60 border border-[#DCD3BA] rounded-xl pl-10 pr-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:border-[#D98E2B] focus:ring-2 focus:ring-[#D98E2B]/20 transition">
-                                </div>
+                                <label for="prof-phone" class="block text-xs font-semibold mb-1.5">Phone number <span style="color: var(--account-danger)">*</span></label>
+                                <input type="tel" id="prof-phone" name="phone" required maxlength="10" placeholder="10-digit mobile number" class="account-input w-full rounded-xl px-3.5 py-2.5 text-sm font-medium">
                             </div>
                         </div>
 
-                        <!-- Email & Date of Birth Grid -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <div class="flex items-center justify-between mb-1.5">
-                                    <label for="prof-email" class="block text-xs font-bold uppercase tracking-wider text-stone-700">
-                                        Email Address <span class="text-stone-400 font-normal lowercase">(read-only)</span>
-                                    </label>
-                                    <span id="prof-email-badge" class="text-xs font-bold"></span>
+                                    <label for="prof-email" class="block text-xs font-semibold">Email address <span class="font-normal" style="color: var(--account-muted)">(read-only)</span></label>
+                                    <span id="prof-email-badge" class="text-xs font-medium"></span>
                                 </div>
                                 <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
-                                        <i class="fa-regular fa-envelope text-sm"></i>
-                                    </span>
-                                    <input type="email" id="prof-email" name="email" readonly disabled class="w-full bg-stone-100 border border-stone-200 rounded-xl pl-10 pr-12 py-3 text-sm font-mono text-stone-600 cursor-not-allowed">
-                                    <span id="prof-email-icon" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs font-bold"></span>
+                                    <input type="email" id="prof-email" name="email" readonly disabled class="account-input w-full rounded-xl pl-3.5 pr-10 py-2.5 text-sm opacity-75 cursor-not-allowed">
+                                    <span id="prof-email-icon" class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-semibold"></span>
                                 </div>
                                 <div id="prof-email-unverified-cta" class="mt-2.5 hidden">
-                                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                        <p class="text-xs text-amber-900 font-medium flex items-center gap-1.5">
-                                            <i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Email not verified.
-                                        </p>
-                                        <button type="button" onclick="triggerResendVerificationEmail()" id="btn-resend-verification" class="text-xs font-bold bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] px-3 py-1.5 rounded-lg transition shadow-xs cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5">
-                                            <i class="fa-solid fa-paper-plane text-[10px]"></i> Resend Verification Link
+                                    <div class="rounded-xl p-3 flex flex-col gap-2 border" style="background: var(--account-gold-soft); border-color: var(--account-border)">
+                                        <p class="text-xs font-medium" style="color: var(--account-gold)">Email not verified.</p>
+                                        <button type="button" onclick="triggerResendVerificationEmail()" id="btn-resend-verification" class="account-action text-xs font-semibold text-white px-3 py-1.5 rounded-lg cursor-pointer self-start" style="background: var(--account-blue)">
+                                            Resend verification link
                                         </button>
                                     </div>
                                 </div>
                             </div>
 
                             <div>
-                                <label for="prof-dob" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                                    Date of Birth (DOB)
-                                </label>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
-                                        <i class="fa-regular fa-calendar text-sm"></i>
-                                    </span>
-                                    <input type="date" id="prof-dob" name="dob" class="w-full bg-[#F2EBDA]/60 border border-[#DCD3BA] rounded-xl pl-10 pr-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:border-[#D98E2B] focus:ring-2 focus:ring-[#D98E2B]/20 transition">
-                                </div>
+                                <label for="prof-dob" class="block text-xs font-semibold mb-1.5">Date of birth</label>
+                                <input type="date" id="prof-dob" name="dob" class="account-input w-full rounded-xl px-3.5 py-2.5 text-sm font-medium">
                             </div>
                         </div>
 
-                        <!-- Gender Selector -->
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">Gender (Optional)</label>
-                            <div class="flex flex-wrap gap-2.5" id="gender-pills-container">
-                                <button type="button" onclick="selectGender('Female', this)" class="gender-pill px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-[#E3F1FF] transition cursor-pointer">Female</button>
-                                <button type="button" onclick="selectGender('Male', this)" class="gender-pill px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-[#E3F1FF] transition cursor-pointer">Male</button>
-                                <button type="button" onclick="selectGender('Prefer not to say', this)" class="gender-pill px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-[#E3F1FF] transition cursor-pointer">Prefer not to say</button>
+                            <label class="block text-xs font-semibold mb-2">Gender (optional)</label>
+                            <div class="flex flex-wrap gap-2" id="gender-pills-container">
+                                <button type="button" onclick="selectGender('Female', this)" class="gender-pill account-pill px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer">Female</button>
+                                <button type="button" onclick="selectGender('Male', this)" class="gender-pill account-pill px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer">Male</button>
+                                <button type="button" onclick="selectGender('Prefer not to say', this)" class="gender-pill account-pill px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer">Prefer not to say</button>
                             </div>
                             <input type="hidden" id="prof-gender" name="gender" value="">
                         </div>
 
-                        <!-- Delivery Address -->
                         <div>
-                            <label for="prof-address" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                                Default Shipping & Delivery Address
-                            </label>
-                            <div class="relative">
-                                <textarea id="prof-address" name="address" rows="3" placeholder="Enter your complete delivery address (House/Flat no, Street, Landmark, City, State, Pincode)" class="w-full bg-[#F2EBDA]/60 border border-[#DCD3BA] rounded-xl p-3.5 text-sm font-medium text-slate-900 focus:outline-none focus:border-[#D98E2B] focus:ring-2 focus:ring-[#D98E2B]/20 transition"></textarea>
-                            </div>
+                            <label for="prof-address" class="block text-xs font-semibold mb-1.5">Default delivery address</label>
+                            <textarea id="prof-address" name="address" rows="3" placeholder="House/flat no., street, landmark, city, state, pincode" class="account-input w-full rounded-xl p-3.5 text-sm font-medium"></textarea>
                         </div>
 
-                        <!-- Form Submit Button -->
-                        <div class="pt-2 flex items-center justify-end">
-                            <button type="submit" id="save-profile-btn" class="bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] px-8 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition shadow-md flex items-center gap-2 cursor-pointer">
-                                <i class="fa-solid fa-floppy-disk text-sm"></i> Save Changes
+                        <div class="pt-1">
+                            <button type="submit" id="save-profile-btn" class="account-action account-action-primary w-full h-12 rounded-xl text-sm font-semibold text-white cursor-pointer" style="background: var(--account-blue)">
+                                Save changes
                             </button>
                         </div>
                     </form>
