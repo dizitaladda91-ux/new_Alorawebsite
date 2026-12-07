@@ -3,10 +3,14 @@ import test from "node:test";
 import {
   buildCouponUsageQuery,
   calculateCheckoutTotals,
+  buildMetaPurchaseEventId,
+  buildMetaPurchaseEvent,
   findCheckoutVariant,
   getRequestedCouponCodes,
   isAlora15CouponEligible,
-  normalizeCheckoutItems
+  normalizeCheckoutItems,
+  normalizeCustomer,
+  isValidCustomer
 } from "../backend/controllers/payment.controllers.js";
 import { inventoryTrackingEnabled } from "../backend/config/inventory.js";
 
@@ -42,8 +46,34 @@ test("checkout totals are calculated on the server with delivery rules", () => {
   );
   assert.deepEqual(
     calculateCheckoutTotals({ subtotal: 600, discountPercent: 10, founderHandDelivery: true }),
-    { affiliateDiscount: 60, deliveryCharge: 0, founderDeliveryCharge: 5000, totalAmount: 5540 }
+    { affiliateDiscount: 60, deliveryCharge: 0, founderDeliveryCharge: 0, totalAmount: 540 }
   );
+});
+
+test("guest checkout validates separate Indian delivery address fields", () => {
+  const customer = normalizeCustomer({
+    name: "Guest Buyer", email: "guest@example.com", phone: "9876543210",
+    address: "12 Example Road", pincode: "110001", city: "New Delhi", state: "Delhi"
+  });
+  assert.equal(isValidCustomer(customer), true);
+  assert.equal(isValidCustomer({ ...customer, pincode: "11001" }), false);
+  assert.equal(isValidCustomer({ ...customer, city: "" }), false);
+});
+
+test("Meta browser and server purchase events can use one deduplication ID", () => {
+  const order = {
+    razorpayPaymentId: "pay_test_123", totalAmount: 499, currency: "INR",
+    customer: { email: "buyer@example.com", phone: "9876543210" },
+    items: [{ productId: "product-1", quantity: 1, unitPrice: 499 }]
+  };
+  const paymentAttempt = { marketingAttribution: { consent: true, fbp: "fb.1.test", clientIp: "203.0.113.1" } };
+  const event = buildMetaPurchaseEvent(order, paymentAttempt);
+  assert.equal(event.event_id, buildMetaPurchaseEventId("pay_test_123"));
+  assert.equal(event.event_name, "Purchase");
+  assert.equal(event.custom_data.value, 499);
+  assert.equal(event.user_data.em[0].length, 64);
+  assert.equal(event.user_data.fbp, "fb.1.test");
+  assert.equal(buildMetaPurchaseEvent(order, { marketingAttribution: { consent: false } }), null);
 });
 
 test("coupon codes are normalised, deduplicated, and validated", () => {

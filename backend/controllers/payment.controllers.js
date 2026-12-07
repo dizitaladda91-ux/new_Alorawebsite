@@ -13,7 +13,6 @@ import { inventoryTrackingEnabled } from "../config/inventory.js";
 // Checkout prices must be calculated here, never from browser-rendered totals.
 const FREE_SHIPPING_LIMIT = 499;
 const STANDARD_DELIVERY_CHARGE = 40;
-const FOUNDER_DELIVERY_CHARGE = 5000;
 const MAX_STACKED_COUPONS = 4;
 const MAX_COUPON_DISCOUNT_PERCENT = 50;
 
@@ -40,12 +39,12 @@ export const buildCouponUsageQuery = (customerEmail, candidateCode, userId = nul
     };
 };
 
-export const calculateCheckoutTotals = ({ subtotal, discountPercent, flatDiscount = 0, founderHandDelivery }) => {
+export const calculateCheckoutTotals = ({ subtotal, discountPercent, flatDiscount = 0 }) => {
     const percentDiscount = roundCurrency(subtotal * discountPercent / 100);
     const totalDiscount = Math.min(subtotal, roundCurrency(percentDiscount + flatDiscount));
     const deliveryCharge = subtotal >= FREE_SHIPPING_LIMIT ? 0 : STANDARD_DELIVERY_CHARGE;
-    const founderDeliveryCharge = founderHandDelivery ? FOUNDER_DELIVERY_CHARGE : 0;
-    const totalAmount = roundCurrency(Math.max(0, subtotal - totalDiscount + deliveryCharge + founderDeliveryCharge));
+    const founderDeliveryCharge = 0;
+    const totalAmount = roundCurrency(Math.max(0, subtotal - totalDiscount + deliveryCharge));
 
     return { affiliateDiscount: totalDiscount, deliveryCharge, founderDeliveryCharge, totalAmount };
 };
@@ -191,21 +190,25 @@ const buildOrderResponse = (order) => ({
     date: new Date(order.createdAt).toLocaleDateString("en-IN")
 });
 
-const normalizeCustomer = (customer = {}) => ({
+export const normalizeCustomer = (customer = {}) => ({
     name: String(customer.name || "").trim(),
     email: String(customer.email || "").trim().toLowerCase(),
     phone: String(customer.phone || "").trim(),
-    address: String(customer.address || "").trim()
+    address: String(customer.address || "").trim(),
+    pincode: String(customer.pincode || "").trim(),
+    city: String(customer.city || "").trim(),
+    state: String(customer.state || "").trim()
 });
 
-const isCompleteCustomer = (customer) => (
-    customer.name && customer.email && customer.phone && customer.address
+const isCompleteCustomer = (customer) => Boolean(
+    customer.name && customer.email && customer.phone && customer.address && customer.pincode && customer.city && customer.state
 );
 
-const isValidCustomer = (customer) => (
+export const isValidCustomer = (customer) => (
     isCompleteCustomer(customer)
     && /^\S+@\S+\.\S+$/.test(customer.email)
     && /^\d{10}$/.test(customer.phone)
+    && /^\d{6}$/.test(customer.pincode)
 );
 
 const sendOrderEmails = async ({ orderData, savedOrder, itemsList }) => {
@@ -314,6 +317,14 @@ const sendOrderSideEffects = async (savedOrder) => {
     }
 };
 
+const restoreStock = (items) => Promise.all(items.map((item) => SimpleProduct.updateOne(
+    { _id: item.productId, "variants.volume": item.variant },
+    {
+        $inc: { "variants.$.stock": item.quantity },
+        $set: { isAvailable: true }
+    }
+)));
+
 const hashMetaValue = (value) => crypto.createHash("sha256").update(String(value || "").trim().toLowerCase()).digest("hex");
 export const buildMetaPurchaseEventId = (paymentId) => `purchase_${String(paymentId || "").trim()}`;
 export const buildMetaPurchaseEvent = (order, paymentAttempt) => {
@@ -368,15 +379,6 @@ const sendMetaPurchase = async (order, paymentAttempt) => {
         console.warn("Meta CAPI purchase event could not be sent:", error.message);
     }
 };
-
-
-const restoreStock = (items) => Promise.all(items.map((item) => SimpleProduct.updateOne(
-    { _id: item.productId, "variants.volume": item.variant },
-    {
-        $inc: { "variants.$.stock": item.quantity },
-        $set: { isAvailable: true }
-    }
-)));
 
 // Used by both the signed browser callback and the signed Razorpay webhook.
 // The unique Razorpay payment ID makes concurrent delivery idempotent.
@@ -448,7 +450,7 @@ export const createOrder = async (req, res) => {
         let customerEmail = customer.email;
 
         if (!isValidCustomer(customer)) {
-            throw new Error("A valid name, email, 10-digit phone number, and delivery address are required.");
+            throw new Error("Enter your name, email, 10-digit mobile number, address, city, state, and a valid 6-digit Indian pincode.");
         }
 
         if (!customerEmail && req.user?.id && /^[0-9a-fA-F]{24}$/.test(req.user.id)) {
@@ -525,12 +527,10 @@ export const createOrder = async (req, res) => {
 
         discountPercent = Math.min(MAX_COUPON_DISCOUNT_PERCENT, discountPercent);
 
-        const founderHandDelivery = req.body.deliveryOption?.founderHandDelivery === true;
         const { affiliateDiscount, deliveryCharge, founderDeliveryCharge, totalAmount } = calculateCheckoutTotals({
             subtotal,
             discountPercent,
-            flatDiscount,
-            founderHandDelivery
+            flatDiscount
         });
 
         if (totalAmount <= 0) throw new Error("The payable amount must be greater than zero.");

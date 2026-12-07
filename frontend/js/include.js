@@ -219,7 +219,8 @@ async function loadAllPartials() {
 
         await loadPartial("#footer-placeholder", footerUrl);
 
-        if (!isAdminOrAuth) {
+        const isPurchaseFlow = /(?:cart|checkout|payment)(?:\.html)?\/?$/.test(pathname);
+        if (!isAdminOrAuth && !isPurchaseFlow) {
             let chatbotPlaceholder = document.getElementById("chatbot-placeholder");
             if (!chatbotPlaceholder) {
                 chatbotPlaceholder = document.createElement("div");
@@ -302,7 +303,6 @@ function initGoogleTagManager() {
         })
         .catch(() => {});
 }
-
 document.addEventListener("aloraAnalyticsConsentGranted", initGoogleTagManager);
 
 function showReferralBanner(code, discountPercent) {

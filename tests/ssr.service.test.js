@@ -29,6 +29,10 @@ test("product SSR replaces every crawlable loading placeholder", () => {
   assert.match(html, /Purifying Glow Face Wash/);
   assert.match(html, /₹ 499/);
   assert.match(html, /<span id="reviews-count">2<\/span>/);
+  assert.match(html, /property="og:title" content="Purifying Glow Face Wash"/);
+  assert.match(html, /name="twitter:title" content="Purifying Glow Face Wash"/);
+  assert.match(html, /property="product:price:amount" content="499"/);
+  assert.match(html, /property="product:availability" content="in stock"/);
   assert.match(html, /"reviewCount": "2"/);
   assert.match(html, /"ratingValue": "4.5"/);
   assert.match(html, /Saffron Extract, Salicylic Acid, Niacinamide/);
@@ -53,6 +57,17 @@ test("product SSR omits aggregate ratings when there are no customer reviews", (
 
   assert.match(html, /<span id="reviews-count">0<\/span>/);
   assert.doesNotMatch(html, /"@type": "AggregateRating"/);
+});
+
+test("product SSR exposes out-of-stock metadata from the catalog", () => {
+  const template = fs.readFileSync(path.join(projectRoot, "frontend", "product.html"), "utf8");
+  const html = renderProductSsr(template, {
+    _id: "507f1f77bcf86cd799439011", slug: "sold-out", name: "Sold Out Product",
+    description: "Product detail.", category: "face", imagepath: "/static/product.png",
+    isAvailable: false, variants: [{ volume: "100ml", price: 100, stock: 0 }]
+  });
+  assert.match(html, /property="product:availability" content="out of stock"/);
+  assert.match(html, /"availability": "https:\/\/schema.org\/OutOfStock"/);
 });
 
 test("product list SSR displays actual review summaries and labels products with no reviews", () => {

@@ -1,14 +1,14 @@
 import Review from '../models/review.models.js';
 import SimpleProduct from '../models/product.models.js';
 import User from '../models/userAuth.models.js';
-import { getSampleReviews, isLocalReviewPreview } from '../services/reviewSummary.service.js';
+import { getSampleReviews, isLocalReviewPreview, sampleStatsByProductId } from '../services/reviewSummary.service.js';
 import { CACHE_TTL, getOrSetCache, invalidateCachePrefix } from '../services/cache.service.js';
 
 export const createReview = async (req, res) => {
     try {
         const { productId, rating, comment } = req.body;
 
-        if (!productId || !rating || !comment || !req.user?.id) {
+        if (!productId || !rating || !String(comment || '').trim() || !req.user?.id) {
             return res.status(400).json({ success: false, message: 'Please provide all required fields' });
         }
 
@@ -71,11 +71,13 @@ export const getReviewsByProduct = async (req, res) => {
             }
 
             const uniqueCandidates = [...new Set(candidates)];
+            const sampleStats = sampleStatsByProductId.get(uniqueCandidates.find((id) => sampleStatsByProductId.has(String(id))));
             if (preview) {
                 const sampleReviews = await getSampleReviews(uniqueCandidates);
                 return {
                     success: true,
-                    count: sampleReviews.length,
+                    count: sampleStats?.count || sampleReviews.length,
+                    averageReviewRating: sampleStats?.rating || null,
                     data: sampleReviews,
                     isSample: true
                 };
@@ -88,14 +90,18 @@ export const getReviewsByProduct = async (req, res) => {
                 if (sampleReviews.length > 0) {
                     return {
                         success: true,
-                        count: sampleReviews.length,
+                        count: sampleStats?.count || sampleReviews.length,
+                        averageReviewRating: sampleStats?.rating || null,
                         data: sampleReviews,
                         isSample: true
                     };
                 }
             }
 
-            return { success: true, count: reviews.length, data: reviews };
+            const averageReviewRating = reviews.length
+                ? Math.round((reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / reviews.length) * 10) / 10
+                : null;
+            return { success: true, count: reviews.length, averageReviewRating, data: reviews };
         });
 
         res.setHeader('X-Cache', hit ? 'HIT' : 'MISS');

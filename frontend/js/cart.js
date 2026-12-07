@@ -2,7 +2,6 @@ const PRIMARY_CART_KEY = "glowCart";
 const LEGACY_CART_KEY = "glowRitualCartData";
 const FREE_SHIPPING_LIMIT = 499;
 const DELIVERY_FEE = 40;
-const FOUNDER_DELIVERY_CHARGE = 5000; 
 const APPLIED_COUPONS_KEY = "aloraAppliedCoupons";
 const MAX_STACKED_COUPONS = 4;
 let appliedCoupons = [];
@@ -388,7 +387,6 @@ function recalculateBill() {
     const shippingAlert = document.getElementById("shipping-alert");
     const shippingNeededEl = document.getElementById("shipping-needed");
     const appliedCouponName = document.getElementById("applied-coupon-name");
-    const founderCheckbox = document.getElementById("founder-delivery");
     if (!billSubtotalEl) return;
     const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
     if (billSubtotalEl) billSubtotalEl.innerText = `₹${subtotal}`;
@@ -428,11 +426,7 @@ function recalculateBill() {
         if (shippingAlert) shippingAlert.classList.remove("hidden");
         if (shippingNeededEl) shippingNeededEl.innerText = `₹${FREE_SHIPPING_LIMIT - subtotal}`;
     }
-    let extraFounderCharge = 0;
-    if (founderCheckbox && founderCheckbox.checked && subtotal > 0) {
-        extraFounderCharge = FOUNDER_DELIVERY_CHARGE;
-    }
-    const netFinalTotal = roundCurrency(Math.max(0, subtotal - discount + deliveryFee + extraFounderCharge));
+    const netFinalTotal = roundCurrency(Math.max(0, subtotal - discount + deliveryFee));
     if (billTotalEl) billTotalEl.innerText = `₹${netFinalTotal % 1 === 0 ? netFinalTotal : netFinalTotal.toFixed(2)}`;
 }
 function autoFillCoupon(code) {
@@ -620,7 +614,7 @@ async function loadCartMoreProducts() {
             const discountPercent = initialComparePrice > initialPrice ? Math.round(((initialComparePrice - initialPrice) / initialComparePrice) * 100) : 0;
             const fullImgUrl = resolveImgUrl(product.imagepath || product.imageUrl || (Array.isArray(product.galleryImages) && product.galleryImages[0]));
             const starsHTML = Array.from({ length: 5 }, (_, i) => {
-                const rating = Math.round(product.rating || 5);
+                const rating = Math.round(product.averageReviewRating || product.rating || 0);
                 if (i < rating) return `<i class="fa-solid fa-star text-amber-400"></i>`;
                 return `<i class="fa-regular fa-star text-slate-300"></i>`;
             }).join("");
@@ -663,7 +657,7 @@ async function loadCartMoreProducts() {
                     </div>
                     <div class="flex items-center justify-center gap-1 text-[11px] text-amber-500 font-bold">
                         <div class="flex gap-0.5 text-amber-500 text-[10px] sm:text-[11px]">${starsHTML}</div>
-                        <span class="text-[9px] text-slate-500 font-mono font-semibold">(${product.rating || '4.9'})</span>
+                        <span class="text-[9px] text-slate-500 font-mono font-semibold">${Number(product.averageReviewRating || product.rating || 0).toFixed(1)} (${Number(product.reviewsCount || product.totalReviews || 0)})</span>
                     </div>
                     <div class="flex justify-center items-center gap-1 flex-wrap">
                         ${sizeButtonsHTML}
@@ -710,12 +704,6 @@ document.addEventListener("DOMContentLoaded", () => {
     updateHeaderCartCount();
     renderCartPage(); 
     loadCartMoreProducts();
-    const founderCheckbox = document.getElementById("founder-delivery");
-    if (founderCheckbox) {
-        founderCheckbox.addEventListener("change", () => {
-            recalculateBill();
-        });
-    }
 });
 window.selectSize = selectSize;
 window.updateQty = updateQty;

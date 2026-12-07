@@ -41,6 +41,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const qtyPlusBtn = document.getElementById('qty-plus');
     if (qtyMinusBtn) qtyMinusBtn.addEventListener('click', () => updateQty(-1));
     if (qtyPlusBtn) qtyPlusBtn.addEventListener('click', () => updateQty(1));
+    document.getElementById('quantity')?.addEventListener('change', (event) => {
+        const input = event.currentTarget;
+        input.value = Math.min(99, Math.max(1, Number.parseInt(input.value, 10) || 1));
+    });
     initReviewsFeature();
 });
 async function loadProductDetails() {
@@ -56,6 +60,13 @@ async function loadProductDetails() {
         const product = await response.json();
         if (!response.ok) throw new Error(product.error || "Could not load product details.");
         currentProductData = product; 
+        window.trackMarketingEvent?.('ViewContent', {
+            content_ids: [String(product._id || product.id || product.slug)],
+            content_type: 'product',
+            content_name: product.name,
+            value: Number(product.variants?.[0]?.price ?? product.price ?? 0),
+            currency: 'INR'
+        });
         if (!pathMatch) window.history.replaceState({}, "", getProductUrl(product));
         console.log("Fetched Product Data:", product);
 
@@ -146,7 +157,7 @@ async function loadProductDetails() {
                     `;
                 } else {
                     // Video Thumbnail with Snapshot & Play Icon Overlay
-                    const poster = item.poster || '';
+                    const poster = item.poster || getImageUrl(currentProductData?.imagepath, '/static/placeholder.png');
                     return `
                         <button type="button" aria-label="Play Product Video" class="w-16 h-16 rounded-xl border ${idx === 0 ? 'border-2 border-amber-600 shadow-md ring-2 ring-amber-500/30' : 'border-[#E7DFC7]'} overflow-hidden bg-slate-900 shrink-0 transition-all cursor-pointer hover:border-amber-500/80 relative group" onclick="window.selectMediaIndex(${idx})" title="Play Product Video">
                             ${poster ? `<img src="${poster}" alt="Video preview" class="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition">` : `<video src="${getImageUrl(item.url, '')}#t=0.5" preload="metadata" class="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition"></video>`}
@@ -226,14 +237,25 @@ async function loadProductDetails() {
             canonicalTag.setAttribute('href', `https://www.aloraradiance.com/product/${encodeURIComponent(product.slug || product._id)}`);
         }
         const detailsEl = document.getElementById('product-details');
-        if (detailsEl) detailsEl.innerText = product.details || product.description || "Details not available.";
+        if (detailsEl) {
+            const details = String(product.details || "").trim();
+            const description = String(product.description || "").trim();
+            const overview = detailsEl.closest("details");
+            const isRepeated = details && description && details.replace(/\s+/g, " ").toLowerCase() === description.replace(/\s+/g, " ").toLowerCase();
+            if (!details || isRepeated) {
+                if (overview) overview.hidden = true;
+            } else {
+                detailsEl.innerText = details;
+                if (overview) overview.hidden = false;
+            }
+        }
         const benefitsEl = document.getElementById('product-benefits');
         if (benefitsEl) benefitsEl.innerText = product.benefits || 'Benefits information is not available.';
         const usageEl = document.getElementById('product-usage');
         if (usageEl) usageEl.innerText = product.usageInstructions || 'Usage instructions are not available.';
         const ingredientsEl = document.getElementById('product-ingredients');
         if (ingredientsEl) ingredientsEl.innerText = product.ingredients || "Ingredients info not specified.";
-        const ratingCount = Math.round(product.rating || 4);
+        const ratingCount = Math.round(product.averageReviewRating || product.rating || 0);
         const starsContainer = document.querySelector('.text-gold.text-sm');
         if (starsContainer) {
             let starsHTML = '';
@@ -307,7 +329,7 @@ function handleCartButtonClick(btnElement) {
         return;
     }
     const qtyInput = document.getElementById('quantity');
-    const quantity = qtyInput ? parseInt(qtyInput.value) || 1 : 1;
+    const quantity = qtyInput ? Math.min(99, Math.max(1, parseInt(qtyInput.value, 10) || 1)) : 1;
     let cart = [];
     try {
         const currentCart = JSON.parse(localStorage.getItem("glowCart") || 'null');
@@ -345,6 +367,13 @@ function handleCartButtonClick(btnElement) {
     }
     localStorage.setItem("glowCart", JSON.stringify(cart));
     localStorage.setItem("glowRitualCartData", JSON.stringify(cart));
+    window.trackMarketingEvent?.('AddToCart', {
+        content_ids: [String(productId)],
+        content_type: 'product',
+        contents: [{ id: String(productId), quantity, item_price: Number(currentSelectedVariant.price) || 0 }],
+        value: (Number(currentSelectedVariant.price) || 0) * quantity,
+        currency: 'INR'
+    }, `add_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`);
     document.dispatchEvent(new Event('cartUpdated'));
     console.log("Cart localstorage successfully synchronized:", cart);
     if (typeof window.updateHeaderCartCount === 'function') {
@@ -368,8 +397,7 @@ function updateQty(change) {
     const qtyInput = document.getElementById('quantity');
     if (!qtyInput) return;
     let currentQty = parseInt(qtyInput.value) || 1;
-    currentQty += change;
-    if (currentQty < 1) currentQty = 1;
+    currentQty = Math.min(99, Math.max(1, currentQty + change));
     qtyInput.value = currentQty;
 }
 function getProductIdFromURL() {
@@ -417,6 +445,11 @@ function initReviewsFeature() {
             }
             if (ratingValue === 0) {
                 window.showToast("Please select at least 1 star rating before submitting.", "warning");
+                return;
+            }
+            if (!commentInput?.value.trim()) {
+                window.showToast("Please write a comment before submitting your review.", "warning");
+                commentInput?.focus();
                 return;
             }
             const reviewPayload = {
@@ -469,9 +502,9 @@ async function fetchAndRenderReviews(productId) {
         if (reviewCount) reviewCount.textContent = String(result.count ?? result.data.length);
         const reviewSource = document.getElementById('product-review-source');
         if (reviewSource) reviewSource.textContent = '';
-        const averageRating = result.data.length
+        const averageRating = Number(result.averageReviewRating) || (result.data.length
             ? result.data.reduce((total, review) => total + Number(review.rating || 0), 0) / result.data.length
-            : 0;
+            : 0);
         const ratingStars = document.getElementById('product-review-stars');
         const ratingAverage = document.getElementById('product-review-average');
         if (ratingStars) {
@@ -484,10 +517,10 @@ async function fetchAndRenderReviews(productId) {
                         : 'fa-regular fa-star';
                 return `<i class="${icon}"></i>`;
             }).join('');
-            ratingStars.classList.toggle('hidden', result.data.length === 0);
+            ratingStars.classList.toggle('hidden', !result.count);
         }
         if (ratingAverage) {
-            ratingAverage.textContent = result.data.length ? averageRating.toFixed(1) : '';
+            ratingAverage.textContent = result.count ? averageRating.toFixed(1) : '';
         }
         if (result.data.length > 0) {
             if (noReviewsMsg) noReviewsMsg.style.display = 'none';

@@ -34,44 +34,31 @@ function clearAllCart() {
 const button = document.getElementById("payNow");
 let signedInCustomer = false;
 let savedCustomer = null;
-async function registerAndAuthenticate({ name, email, phone, address, password }) {
-    const registerResponse = await fetch(`${BASE_URL}/api/auth/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ name, email, phone, address, source: "checkout", password })
-    });
-    const registerData = await registerResponse.json();
-    if (!registerResponse.ok) {
-        throw new Error(registerData.message || "Account could not be created.");
-    }
-    // Unverified user has no active session; keep signedInCustomer = false until session confirmed
-    return registerData.user;
-}
 function fillSignedInCustomer(user) {
     document.getElementById("custName").value = user.name || "";
     document.getElementById("custEmail").value = user.email || "";
     document.getElementById("custPhone").value = user.phone || "";
     document.getElementById("custAddress").value = user.address || "";
+    const legacyPincode = String(user.address || "").match(/(?:^|\D)(\d{6})(?:\D|$)/)?.[1] || "";
+    document.getElementById("custPincode").value = user.pincode || legacyPincode;
+    document.getElementById("custCity").value = user.city || "";
+    document.getElementById("custState").value = user.state || "";
     savedCustomer = user;
     const hasSavedAddress = Boolean(String(user.address || "").trim());
     document.getElementById("checkout-name-field")?.classList.add("hidden");
     document.getElementById("checkout-phone-field")?.classList.add("hidden");
     document.getElementById("checkout-email-field")?.classList.add("hidden");
-    document.getElementById("checkout-address-field")?.classList.toggle("hidden", hasSavedAddress);
-    document.getElementById("custAddress")?.toggleAttribute("readonly", hasSavedAddress);
     document.getElementById("saved-customer-phone").textContent = user.phone || "—";
     document.getElementById("saved-customer-email").textContent = user.email || "—";
     document.getElementById("saved-customer-address").textContent = user.address || "Add your delivery address below.";
     document.getElementById("saved-customer-address-row")?.classList.toggle("hidden", !hasSavedAddress);
     document.getElementById("saved-customer-summary")?.classList.remove("hidden");
     document.getElementById("checkout-details-title").innerHTML = '<i class="fa-solid fa-truck text-clay"></i> Delivery Details';
-    document.getElementById("checkout-account-fields")?.classList.add("hidden");
     const signedInNote = document.getElementById("checkout-signed-in-note");
     signedInNote?.classList.remove("hidden");
     if (signedInNote) signedInNote.textContent = hasSavedAddress
-        ? "You are signed in. Your saved mobile number, email and delivery address are shown below."
-        : "You are signed in. Add your delivery address once to save it to your account.";
+        ? "Your contact details are filled in. Confirm your delivery pincode, city, state and address before payment."
+        : "Your contact details are filled in. Add your delivery details before payment.";
     signedInCustomer = true;
 }
 async function saveMissingDeliveryAddress(address) {
@@ -98,26 +85,56 @@ async function restoreSignedInCustomer() {
     }
 }
 restoreSignedInCustomer();
+const pincodeInput = document.getElementById("custPincode");
+pincodeInput?.addEventListener("input", async () => {
+    const pincode = pincodeInput.value.replace(/\D/g, "").slice(0, 6);
+    pincodeInput.value = pincode;
+    const status = document.getElementById("pincode-status");
+    if (pincode.length !== 6) {
+        if (status) status.textContent = "Enter a 6-digit Indian pincode.";
+        return;
+    }
+    if (status) status.textContent = "Looking up city and state…";
+    try {
+        const response = await fetch(`https://api.postalpincode.in/pincode/${pincode}`);
+        const result = await response.json();
+        const office = result?.[0]?.Status === "Success" ? result[0].PostOffice?.[0] : null;
+        if (!office) throw new Error("Pincode not found.");
+        document.getElementById("custCity").value = office.District || office.Block || "";
+        document.getElementById("custState").value = office.State || "";
+        if (status) status.textContent = "City and state filled from the pincode.";
+    } catch {
+        if (status) status.textContent = "Could not look up this pincode. Enter city and state manually.";
+    }
+});
 button?.addEventListener("click", async (e) => {
     e.preventDefault();
     const nameInput = document.getElementById("custName");
     const phoneInput = document.getElementById("custPhone");
     const emailInput = document.getElementById("custEmail");
     const addressInput = document.getElementById("custAddress");
-    const passwordInput = document.getElementById("custPassword");
-    const confirmPasswordInput = document.getElementById("custConfirmPassword");
     const name = nameInput?.value.trim();
     const phone = phoneInput?.value.trim();
     const email = emailInput?.value.trim().toLowerCase();
-    const address = addressInput?.value.trim();
-    const password = passwordInput?.value || "";
-    const confirmPassword = confirmPasswordInput?.value || "";
-    if (!name || !phone || !email || !address) {
-        window.showToast("Please fill in your delivery details (name, phone, email and address) first.", "warning");
+    const pincode = document.getElementById("custPincode")?.value.trim() || "";
+    const city = document.getElementById("custCity")?.value.trim() || "";
+    const state = document.getElementById("custState")?.value.trim() || "";
+    const streetAddress = addressInput?.value.trim() || "";
+    const address = [streetAddress, city, state, pincode].filter(Boolean).join(", ");
+    if (!name || !phone || !email || !streetAddress || !city || !state || !pincode) {
+        window.showToast("Please complete your name, contact and delivery details first.", "warning");
         if (!name && nameInput) nameInput.focus();
         else if (!phone && phoneInput) phoneInput.focus();
         else if (!email && emailInput) emailInput.focus();
-        else if (!address && addressInput) addressInput.focus();
+        else if (!pincode) document.getElementById("custPincode")?.focus();
+        else if (!city) document.getElementById("custCity")?.focus();
+        else if (!state) document.getElementById("custState")?.focus();
+        else if (!streetAddress && addressInput) addressInput.focus();
+        return;
+    }
+    if (!/^\d{6}$/.test(pincode)) {
+        window.showToast("Enter a valid 6-digit Indian pincode.", "warning");
+        document.getElementById("custPincode")?.focus();
         return;
     }
     if (phone.length !== 10 || isNaN(phone)) {
@@ -130,16 +147,6 @@ button?.addEventListener("click", async (e) => {
         emailInput.focus();
         return;
     }
-    if (!signedInCustomer && password.length < 6) {
-        window.showToast("Please create a password with at least 6 characters.", "warning");
-        passwordInput?.focus();
-        return;
-    }
-    if (!signedInCustomer && password !== confirmPassword) {
-        window.showToast("Password and confirm password must match.", "warning");
-        confirmPasswordInput?.focus();
-        return;
-    }
     const cartItems = getSafeCart();
     if (cartItems.length === 0) {
         window.showToast("Your cart is empty! Please add a product first.", "warning");
@@ -147,22 +154,6 @@ button?.addEventListener("click", async (e) => {
     }
     try {
         button.disabled = true;
-        if (!signedInCustomer && password) {
-            button.innerHTML = 'Creating account... <i class="fa-solid fa-spinner fa-spin text-xs"></i>';
-            try {
-                const registeredUser = await registerAndAuthenticate({ name, email, phone, address, password });
-                fillSignedInCustomer(registeredUser || { name, email, phone, address });
-                signedInCustomer = false; // Keep false until session is verified
-            } catch (regErr) {
-                if (/already exists|already registered/i.test(regErr.message)) {
-                    window.showToast('An account already exists with this email. Please sign in first: <a href="/login.html" class="underline font-bold text-amber-900 ml-1">Login Here</a>', "warning", 8000);
-                    button.disabled = false;
-                    button.innerHTML = 'Pay Now <i class="fa-solid fa-arrow-right text-xs"></i>';
-                    return;
-                }
-                console.warn("Registration during checkout failed, proceeding with guest checkout:", regErr.message);
-            }
-        }
         await saveMissingDeliveryAddress(address);
         let referral = null;
         let couponCode = null;
@@ -179,7 +170,6 @@ button?.addEventListener("click", async (e) => {
             console.warn("Referral data could not be read.", error);
         }
         const inputCoupon = document.getElementById("coupon-input")?.value?.trim()?.toUpperCase();
-        const founderHandDelivery = document.getElementById("founder-delivery")?.checked === true;
         let couponCodes = [];
         try {
             couponCodes = JSON.parse(sessionStorage.getItem("aloraAppliedCoupons") || "[]")
@@ -201,14 +191,14 @@ button?.addEventListener("click", async (e) => {
             credentials: "include",
             body: JSON.stringify({
                 cart: cartItems,
-                customer: { name, email, phone, address },
+                customer: { name, email, phone, address, pincode, city, state },
                 referral,
                 couponCode,
                 couponCodes,
                 marketingConsent: localStorage.getItem("alora_cookie_consent") === "granted",
                 fbp: readCookie("_fbp"),
                 fbc: readCookie("_fbc"),
-                deliveryOption: { founderHandDelivery }
+                deliveryOption: {}
             })
         });
         const orderData = await response.json();
@@ -256,7 +246,7 @@ button?.addEventListener("click", async (e) => {
                             razorpay_order_id: response.razorpay_order_id,
                             razorpay_payment_id: response.razorpay_payment_id,
                             razorpay_signature: response.razorpay_signature,
-                            customer: { name, email, phone, address }
+                            customer: { name, email, phone, address, pincode, city, state }
                         })
                     });
                     const verificationResult = await verifyResponse.json();

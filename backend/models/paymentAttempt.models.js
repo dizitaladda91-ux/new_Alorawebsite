@@ -21,7 +21,10 @@ const paymentAttemptSchema = new mongoose.Schema({
     name: { type: String, trim: true },
     email: { type: String, lowercase: true, trim: true },
     phone: { type: String, trim: true },
-    address: { type: String, trim: true }
+    address: { type: String, trim: true },
+    pincode: { type: String, trim: true },
+    city: { type: String, trim: true },
+    state: { type: String, trim: true }
   },
   marketingAttribution: {
     consent: { type: Boolean, default: false },

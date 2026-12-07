@@ -1,4 +1,19 @@
 <!-- ALORA CHATBOT WIDGET (BENÉ) -->
+<style>
+  #alora-chatbot-wrapper, #alora-chatbot-wrapper * { box-sizing: border-box; }
+  #alora-chatbot-wrapper .bene-lang-btn, #alora-chatbot-wrapper .bene-quick-chip,
+  #alora-chatbot-wrapper #alora-chat-send-btn, #alora-chatbot-wrapper #alora-chat-trigger { min-height: 44px; }
+  #alora-chatbot-wrapper .bene-quick-chip { display: inline-flex; align-items: center; }
+  #alora-chatbot-wrapper #alora-quick-suggestions { scrollbar-width: none; }
+  #alora-chatbot-wrapper #alora-quick-suggestions::-webkit-scrollbar { display: none; }
+  @media (max-width: 900px) {
+    #alora-chatbot-wrapper { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+    #alora-chat-modal { right: 0; bottom: 68px; width: min(400px, calc(100vw - 24px)); height: min(590px, calc(100dvh - 92px - env(safe-area-inset-top))); max-height: none; }
+  }
+  @media (max-width: 420px) {
+    #alora-chatbot-wrapper #alora-chat-modal { position: fixed; right: 12px; bottom: calc(68px + env(safe-area-inset-bottom)); width: calc(100vw - 24px); }
+  }
+</style>
 <div id="alora-chatbot-wrapper" class="fixed bottom-5 right-5 z-[9999] font-sans antialiased">
 
     <!-- Floating Trigger Button with BENÉ AI Avatar -->

@@ -458,6 +458,7 @@ export const renderProductSsr = (templateHtml, product, faqs = []) => {
     const firstVariant = (product.variants && product.variants.length > 0) ? product.variants[0] : null;
     const price = firstVariant ? firstVariant.price : (product.price || 0);
     const mrp = firstVariant ? firstVariant.comparePrice : (product.comparePrice || 0);
+    const availability = product.isAvailable === false ? 'out of stock' : 'in stock';
 
     // Head Metadata Replacements
     html = html.replace(/<title>.*?<\/title>/i, `<title>${cleanTitle} | Alora Radiance</title>`);
@@ -471,6 +472,11 @@ export const renderProductSsr = (templateHtml, product, faqs = []) => {
     html = html.replace(/<meta id="og-desc" property="og:description" content="[^"]*">/i, `<meta id="og-desc" property="og:description" content="${cleanDesc}">`);
     html = html.replace(/<meta id="og-image" property="og:image" content="[^"]*">/i, `<meta id="og-image" property="og:image" content="${mainImg}">`);
     html = html.replace(/<meta id="og-url" property="og:url" content="[^"]*">/i, `<meta id="og-url" property="og:url" content="${canonicalUrl}">`);
+    html = html.replace(/<meta id="twitter-title" name="twitter:title" content="[^"]*">/i, `<meta id="twitter-title" name="twitter:title" content="${cleanTitle}">`);
+    html = html.replace(/<meta id="twitter-desc" name="twitter:description" content="[^"]*">/i, `<meta id="twitter-desc" name="twitter:description" content="${cleanDesc}">`);
+    html = html.replace(/<meta id="twitter-image" name="twitter:image" content="[^"]*">/i, `<meta id="twitter-image" name="twitter:image" content="${mainImg}">`);
+    html = html.replace(/<meta id="product-price-amount" property="product:price:amount" content="[^"]*">/i, `<meta id="product-price-amount" property="product:price:amount" content="${Number(price) || 0}">`);
+    html = html.replace(/<meta id="product-availability" property="product:availability" content="[^"]*">/i, `<meta id="product-availability" property="product:availability" content="${availability}">`);
 
     // Schema.org Product JSON-LD
     const reviewsCount = Number(product.reviewsCount) || 0;
@@ -491,7 +497,7 @@ export const renderProductSsr = (templateHtml, product, faqs = []) => {
             "url": canonicalUrl,
             "priceCurrency": "INR",
             "price": String(price),
-            "availability": "https://schema.org/InStock",
+            "availability": product.isAvailable === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
             "seller": {
                 "@type": "Organization",
                 "name": "Alora Radiance"

@@ -51,7 +51,7 @@
         <div id="navbar-placeholder"></div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <a href="./product.html" class="flex items-center gap-2 text-ink font-sans font-semibold text-xl tracking-tight">
+            <a href="/" class="flex items-center gap-2 text-ink font-sans font-semibold text-xl tracking-tight">
                 Alora Radiance
             </a>
             <a href="/products" class="text-sm font-semibold text-ash hover:text-clay transition">
@@ -159,7 +159,7 @@
                 <!-- 🚀 DELIVERY DETAILS FORM -->
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-[#ECE4CE]">
                     <h3 id="checkout-details-title" class="text-xs font-bold text-ash uppercase tracking-[0.2em] mb-3 flex items-center gap-2">
-                        <i class="fa-solid fa-user-plus text-clay"></i> Create Account & Delivery Details
+                        <i class="fa-solid fa-truck text-clay"></i> Delivery details
                     </h3>
                     <div class="space-y-3">
                         <div id="checkout-name-field">
@@ -174,27 +174,11 @@
                             <label class="block text-[11px] font-semibold text-ash uppercase mb-1">Email Address</label>
                             <input type="email" id="custEmail" placeholder="you@example.com" class="w-full px-3 py-2 border border-[#DCD3BA] rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-clay" required>
                         </div>
-                        <div id="checkout-address-field">
-                            <label class="block text-[11px] font-semibold text-ash uppercase mb-1">Delivery Address</label>
-                            <textarea id="custAddress" placeholder="House/Flat No, Area, Landmark, Pincode" class="w-full px-3 py-2 border border-[#DCD3BA] rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-clay" rows="2" required></textarea>
-                        </div>
-                        <div id="checkout-account-fields" class="pt-2 border-t border-[#ECE4CE]">
-                            <p class="text-[11px] font-bold text-clay uppercase tracking-wide mb-2">Create your account to continue</p>
-                            <label class="block text-[11px] font-semibold text-ash uppercase mb-1">Create Password</label>
-                            <div class="relative mb-2">
-                                <input type="password" id="custPassword" minlength="6" placeholder="Minimum 6 characters" autocomplete="new-password" class="w-full px-3 py-2 pr-9 border border-[#DCD3BA] rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-clay" required>
-                                <button type="button" onclick="togglePasswordVisibility('custPassword', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs p-1 focus:outline-none" aria-label="Toggle password view">
-                                    <i class="fa-solid fa-eye"></i>
-                                </button>
-                            </div>
-                            <label class="block text-[11px] font-semibold text-ash uppercase mb-1">Confirm Password</label>
-                            <div class="relative mb-2">
-                                <input type="password" id="custConfirmPassword" minlength="6" placeholder="Re-enter password" autocomplete="new-password" class="w-full px-3 py-2 pr-9 border border-[#DCD3BA] rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-clay" required>
-                                <button type="button" onclick="togglePasswordVisibility('custConfirmPassword', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs p-1 focus:outline-none" aria-label="Toggle password view">
-                                    <i class="fa-solid fa-eye"></i>
-                                </button>
-                            </div>
-                            <p class="mt-1 text-[10px] text-ash">Already have an account? <a class="text-clay font-semibold underline" href="./login.html">Log in</a> first.</p>
+                        <div id="checkout-address-field" class="grid grid-cols-2 gap-3">
+                            <div><label for="custPincode" class="block text-[11px] font-semibold text-ash uppercase mb-1">Pincode</label><input type="text" inputmode="numeric" autocomplete="postal-code" id="custPincode" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit pincode" class="w-full px-3 py-2 border border-[#DCD3BA] rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-clay" required><p id="pincode-status" class="col-span-2 text-[10px] text-ash mt-1" aria-live="polite"></p></div>
+                            <div><label for="custCity" class="block text-[11px] font-semibold text-ash uppercase mb-1">City</label><input type="text" autocomplete="address-level2" id="custCity" placeholder="City" class="w-full px-3 py-2 border border-[#DCD3BA] rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-clay" required></div>
+                            <div><label for="custState" class="block text-[11px] font-semibold text-ash uppercase mb-1">State</label><input type="text" autocomplete="address-level1" id="custState" placeholder="State" class="w-full px-3 py-2 border border-[#DCD3BA] rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-clay" required></div>
+                            <div class="col-span-2"><label for="custAddress" class="block text-[11px] font-semibold text-ash uppercase mb-1">Address</label><textarea id="custAddress" autocomplete="street-address" placeholder="House/Flat No, street, area and landmark" class="w-full px-3 py-2 border border-[#DCD3BA] rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-clay" rows="2" required></textarea></div>
                         </div>
                         <p id="checkout-signed-in-note" class="hidden pt-2 text-xs font-semibold text-sage">You are signed in. Your saved mobile number, email and delivery address have been filled in.</p>
                         <div id="saved-customer-summary" class="hidden rounded-xl border border-[#DCD3BA] bg-[#FFFCF4] px-3 py-3 text-xs text-ink space-y-2">
@@ -273,11 +257,6 @@
                         </div>
 
                         <hr class="border-[#ECE4CE] my-4">
-                        <div class="gap-3 flex items-center">
-                            <input type="checkbox" class="w-5 h-5 accent-clay cursor-pointer shrink-0" id="founder-delivery">
-                            <label for="founder-delivery" class="text-red-600 text-xs font-semibold leading-tight cursor-pointer">Hand-Delivered by the Founder in Delhi NCR (+₹5,000 Service Charge)</label>
-                        </div>
-
                         <div class="flex justify-between items-baseline pt-2">
                             <span class="text-base font-sans font-semibold text-ink">Total Payable</span>
                             <span id="bill-total" class="text-2xl font-sans font-semibold text-clay">₹ 0</span>
