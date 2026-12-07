@@ -23,6 +23,14 @@ const paymentAttemptSchema = new mongoose.Schema({
     phone: { type: String, trim: true },
     address: { type: String, trim: true }
   },
+  marketingAttribution: {
+    consent: { type: Boolean, default: false },
+    fbp: { type: String, default: "", maxlength: 512 },
+    fbc: { type: String, default: "", maxlength: 512 },
+    clientIp: { type: String, default: "", maxlength: 128 },
+    clientUserAgent: { type: String, default: "", maxlength: 1000 },
+    eventSourceUrl: { type: String, default: "", maxlength: 2048 }
+  },
   items: { type: [paymentAttemptItemSchema], required: true },
   subtotal: { type: Number, required: true, min: 0 },
   affiliateDiscount: { type: Number, default: 0, min: 0 },

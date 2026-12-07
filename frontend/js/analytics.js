@@ -22,6 +22,57 @@ if (analyticsSafeUrl.searchParams.has('token')) {
     }
   };
 
+  const metaEventToGa4 = {
+    PageView: 'page_view', ViewContent: 'view_item', AddToCart: 'add_to_cart',
+    InitiateCheckout: 'begin_checkout', Purchase: 'purchase'
+  };
+  const pendingPixelEvents = [];
+  let pixelReady = false;
+  window.trackMarketingEvent = function (eventName, eventParams = {}, eventId = '') {
+    if (localStorage.getItem(CONSENT_KEY) !== 'granted') return;
+    const ga4EventName = metaEventToGa4[eventName];
+    if (ga4EventName && typeof window.gtag === 'function') {
+      const gaParams = { ...eventParams };
+      if (eventName === 'Purchase' && gaParams.razorpay_payment_id) {
+        gaParams.transaction_id = gaParams.razorpay_payment_id;
+        delete gaParams.razorpay_payment_id;
+      }
+      window.gtag('event', ga4EventName, gaParams);
+    }
+    if (pixelReady && typeof window.fbq === 'function') {
+      window.fbq('track', eventName, eventParams, eventId ? { eventID: eventId } : undefined);
+    } else if (pendingPixelEvents.length < 20) {
+      pendingPixelEvents.push({ eventName, eventParams, eventId });
+    }
+  };
+
+  function loadMetaPixel(pixelId) {
+    if (!pixelId || !/^\d{5,30}$/.test(String(pixelId))) return;
+    if (window._aloraMetaPixelId === pixelId) return;
+    window._aloraMetaPixelId = pixelId;
+    (function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)})(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('init', pixelId);
+    window.fbq('track', 'PageView');
+    pixelReady = true;
+    while (pendingPixelEvents.length) {
+      const event = pendingPixelEvents.shift();
+      window.fbq('track', event.eventName, event.eventParams, event.eventId ? { eventID: event.eventId } : undefined);
+    }
+  }
+
+  function startMeasurement(config = {}) {
+    if (config.gaMeasurementId) loadGa4(config.gaMeasurementId);
+    if (config.metaPixelId) loadMetaPixel(config.metaPixelId);
+    loadClarity(config.clarityProjectId);
+    window.dispatchEvent(new Event('aloraAnalyticsConsentGranted'));
+  }
+
+  function loadClarity(projectId) {
+    if (!projectId || !/^[a-z0-9]{6,20}$/i.test(projectId) || window._aloraClarityProjectId === projectId) return;
+    window._aloraClarityProjectId = projectId;
+    (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,'clarity','script',projectId);
+  }
+
   /**
    * Inject Google Analytics 4 script tag and configure measurement ID
    */
@@ -151,7 +202,7 @@ if (analyticsSafeUrl.searchParams.has('token')) {
           <span style="font-size: 18px; line-height: 1;">✨</span>
           <div>
             <strong style="display: block; font-size: 13px; color: #F2EBDA; margin-bottom: 2px;">Privacy & Analytics</strong>
-            <span style="color: #D3CEBF; font-size: 12px;">We use analytics cookies to improve your browsing experience and understand site traffic.</span>
+          <span style="color: #D3CEBF; font-size: 12px;">With your consent, we use GA4, Meta Pixel and Microsoft Clarity to understand site use and ad performance. You can decline optional tracking.</span>
           </div>
         </div>
         <div style="display: flex; gap: 10px; justify-content: flex-end; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
@@ -181,9 +232,11 @@ if (analyticsSafeUrl.searchParams.has('token')) {
       if (typeof onAccept === 'function') onAccept();
     });
 
+    const previouslyGranted = localStorage.getItem(CONSENT_KEY) === 'granted';
     document.getElementById('alora-cookie-decline')?.addEventListener('click', () => {
       localStorage.setItem(CONSENT_KEY, 'denied');
       removeBanner();
+      if (previouslyGranted) window.setTimeout(() => window.location.reload(), 420);
     });
   }
 
@@ -192,9 +245,12 @@ if (analyticsSafeUrl.searchParams.has('token')) {
    */
   async function initAnalytics() {
     // 1. Get Measurement ID (from window or backend config)
-    let measurementId = window.GA_MEASUREMENT_ID || '';
+    let measurementConfig = {
+      gaMeasurementId: window.GA_MEASUREMENT_ID || '',
+      metaPixelId: window.META_PIXEL_ID || ''
+    };
 
-    if (!measurementId) {
+    if (!measurementConfig.gaMeasurementId || !measurementConfig.metaPixelId) {
       const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:';
       const baseUrl = (window.BASE_URL !== undefined && window.BASE_URL !== null)
         ? window.BASE_URL
@@ -204,34 +260,37 @@ if (analyticsSafeUrl.searchParams.has('token')) {
         const res = await fetch(`${baseUrl}/api/config/gtm`);
         if (res.ok) {
           const data = await res.json();
-          measurementId = data.gaMeasurementId || '';
+          measurementConfig = { ...measurementConfig, ...data };
         }
       } catch (err) {
         // Silently fail if offline or config endpoint fails
       }
     }
 
-    if (!measurementId) return;
+    if (!measurementConfig.gaMeasurementId && !measurementConfig.metaPixelId && !measurementConfig.clarityProjectId) return;
 
     // 2. Check Cookie Consent
     const consent = localStorage.getItem(CONSENT_KEY);
 
     if (consent === 'granted') {
-      loadGa4(measurementId);
+      startMeasurement(measurementConfig);
     } else if (consent === 'denied') {
       // User declined cookies
       return;
     } else {
       // First-time visitor: Show banner, load GA4 upon acceptance
-      showCookieConsentBanner(() => {
-        loadGa4(measurementId);
-      });
+      showCookieConsentBanner(() => startMeasurement(measurementConfig));
     }
   }
 
   // Expose to window
   window.initAnalytics = initAnalytics;
   window.loadGa4 = loadGa4;
+  window.loadMetaPixel = loadMetaPixel;
+  window.openAloraCookieSettings = () => {
+    localStorage.removeItem(CONSENT_KEY);
+    initAnalytics();
+  };
 
   // Auto-init on page load or idle
   if (document.readyState === 'complete') {

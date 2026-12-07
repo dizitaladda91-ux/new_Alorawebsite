@@ -85,12 +85,12 @@ app.use(helmet({
       baseUri: ["'self'"],
       objectSrc: ["'none'"],
       frameAncestors: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "https://www.googletagmanager.com", "https://www.google-analytics.com", "https://checkout.razorpay.com", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "https://www.googletagmanager.com", "https://www.google-analytics.com", "https://connect.facebook.net", "https://checkout.razorpay.com", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
       scriptSrcAttr: ["'unsafe-inline'"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
-      imgSrc: ["'self'", "data:", "blob:", "https://res.cloudinary.com", "https://images.unsplash.com", "https://www.googletagmanager.com"],
+      imgSrc: ["'self'", "data:", "blob:", "https://res.cloudinary.com", "https://images.unsplash.com", "https://www.googletagmanager.com", "https://www.facebook.com", "https://*.facebook.com"],
       fontSrc: ["'self'", "data:", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com"],
-      connectSrc: ["'self'", "https://www.google-analytics.com", "https://analytics.google.com", "https://*.razorpay.com", "https://generativelanguage.googleapis.com"],
+      connectSrc: ["'self'", "https://www.google-analytics.com", "https://analytics.google.com", "https://graph.facebook.com", "https://*.razorpay.com", "https://generativelanguage.googleapis.com"],
       frameSrc: ["'self'", "https://checkout.razorpay.com", "https://www.youtube.com", "https://www.youtube-nocookie.com", "https://maps.google.com", "https://www.google.com"],
       mediaSrc: ["'self'", "blob:", "https://res.cloudinary.com"],
       formAction: ["'self'", "https://checkout.razorpay.com", "https://api.razorpay.com"],
@@ -158,7 +158,9 @@ app.get(['/api/config/gtm', '/api/config/analytics'], async (req, res) => {
   const { data, hit } = await getOrSetCache('config:analytics', CACHE_TTL.SITE_CONFIG, async () => ({
     success: true,
     gtmId: (process.env.GTM_ID || "").trim(),
-    gaMeasurementId: (process.env.GA_MEASUREMENT_ID || "").trim()
+    gaMeasurementId: (process.env.GA_MEASUREMENT_ID || "").trim(),
+    metaPixelId: (process.env.META_PIXEL_ID || "").trim(),
+    clarityProjectId: (process.env.CLARITY_PROJECT_ID || "").trim()
   }));
   res.setHeader('X-Cache', hit ? 'HIT' : 'MISS');
   return res.status(200).json(data);

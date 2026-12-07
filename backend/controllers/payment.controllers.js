@@ -181,6 +181,7 @@ const buildOrderResponse = (order) => ({
     payment_id: order.razorpayPaymentId,
     customer: order.customer,
     cart: order.items.map((item) => ({
+        productId: item.productId,
         name: item.name,
         size: item.variant,
         qty: item.quantity,
@@ -313,6 +314,62 @@ const sendOrderSideEffects = async (savedOrder) => {
     }
 };
 
+const hashMetaValue = (value) => crypto.createHash("sha256").update(String(value || "").trim().toLowerCase()).digest("hex");
+export const buildMetaPurchaseEventId = (paymentId) => `purchase_${String(paymentId || "").trim()}`;
+export const buildMetaPurchaseEvent = (order, paymentAttempt) => {
+    const attribution = paymentAttempt?.marketingAttribution;
+    if (!attribution?.consent) return null;
+    const phone = String(order.customer?.phone || "").replace(/\D/g, "");
+    const userData = {
+        em: [hashMetaValue(order.customer?.email)],
+        ph: [hashMetaValue(phone.startsWith("91") ? phone : `91${phone}`)]
+    };
+    if (attribution.fbp) userData.fbp = attribution.fbp;
+    if (attribution.fbc) userData.fbc = attribution.fbc;
+    if (attribution.clientIp) userData.client_ip_address = attribution.clientIp;
+    if (attribution.clientUserAgent) userData.client_user_agent = attribution.clientUserAgent;
+    return {
+        event_name: "Purchase",
+        event_time: Math.floor(new Date(order.createdAt || Date.now()).getTime() / 1000),
+        event_id: buildMetaPurchaseEventId(order.razorpayPaymentId),
+        action_source: "website",
+        event_source_url: attribution.eventSourceUrl || "https://www.aloraradiance.com/cart.html",
+        user_data: userData,
+        custom_data: {
+            currency: order.currency || "INR",
+            value: Number(order.totalAmount) || 0,
+            content_type: "product",
+            content_ids: (order.items || []).map((item) => String(item.productId || item.name)),
+            contents: (order.items || []).map((item) => ({ id: String(item.productId || item.name), quantity: Number(item.quantity) || 1, item_price: Number(item.unitPrice) || 0 })),
+            num_items: (order.items || []).reduce((total, item) => total + (Number(item.quantity) || 0), 0)
+        }
+    };
+};
+const sendMetaPurchase = async (order, paymentAttempt) => {
+    const event = buildMetaPurchaseEvent(order, paymentAttempt);
+    const pixelId = String(process.env.META_PIXEL_ID || "").trim();
+    const accessToken = String(process.env.META_CAPI_ACCESS_TOKEN || "").trim();
+    if (!event || !pixelId || !accessToken || typeof fetch !== "function") return;
+    const version = String(process.env.META_GRAPH_API_VERSION || "v25.0").trim();
+    const endpoint = new URL(`https://graph.facebook.com/${version}/${encodeURIComponent(pixelId)}/events`);
+    endpoint.searchParams.set("access_token", accessToken);
+    const testEventCode = String(process.env.META_TEST_EVENT_CODE || "").trim();
+    if (testEventCode) event.test_event_code = testEventCode;
+
+    try {
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ data: [event] }),
+            signal: AbortSignal.timeout(3000)
+        });
+        if (!response.ok) console.warn("Meta CAPI purchase event was rejected (HTTP %s).", response.status);
+    } catch (error) {
+        console.warn("Meta CAPI purchase event could not be sent:", error.message);
+    }
+};
+
+
 const restoreStock = (items) => Promise.all(items.map((item) => SimpleProduct.updateOne(
     { _id: item.productId, "variants.volume": item.variant },
     {
@@ -335,9 +392,15 @@ const finalizeCapturedPayment = async ({ razorpayOrderId, razorpayPaymentId, cus
 
     // Razorpay remains the source of truth for the amount actually charged.
     const razorpayOrder = await getRazorpay().orders.fetch(razorpayOrderId);
+    const razorpayPayment = await getRazorpay().payments.fetch(razorpayPaymentId);
     const totalAmount = Number(razorpayOrder.amount || 0) / 100;
     if (!Number.isFinite(totalAmount) || totalAmount !== paymentAttempt.totalAmount) {
         throw new Error("Paid amount does not match the secure checkout total.");
+    }
+    if (razorpayPayment.order_id !== razorpayOrderId || razorpayPayment.status !== "captured"
+        || Number(razorpayPayment.amount || 0) !== Number(razorpayOrder.amount || 0)
+        || String(razorpayPayment.currency || "").toUpperCase() !== String(razorpayOrder.currency || "INR").toUpperCase()) {
+        throw new Error("Razorpay does not confirm a captured payment for this order.");
     }
 
     await reservePaidOrderStock(paymentAttempt.items);
@@ -372,6 +435,7 @@ const finalizeCapturedPayment = async ({ razorpayOrderId, razorpayPaymentId, cus
 
     await PaymentAttempt.deleteOne({ _id: paymentAttempt._id });
     await sendOrderSideEffects(savedOrder);
+    await sendMetaPurchase(savedOrder, paymentAttempt);
     return { order: savedOrder, created: true };
 };
 
@@ -481,6 +545,14 @@ export const createOrder = async (req, res) => {
             userId: req.user?.id && /^[0-9a-fA-F]{24}$/.test(req.user.id) ? req.user.id : null,
             razorpayOrderId: order.id,
             customer,
+            marketingAttribution: {
+                consent: req.body.marketingConsent === true,
+                fbp: req.body.marketingConsent === true ? String(req.body.fbp || "").slice(0, 512) : "",
+                fbc: req.body.marketingConsent === true ? String(req.body.fbc || "").slice(0, 512) : "",
+                clientIp: req.body.marketingConsent === true ? String(req.ip || "").slice(0, 128) : "",
+                clientUserAgent: req.body.marketingConsent === true ? String(req.get("user-agent") || "").slice(0, 1000) : "",
+                eventSourceUrl: "https://www.aloraradiance.com/cart.html"
+            },
             items,
             subtotal,
             affiliateDiscount,

@@ -14,6 +14,11 @@ function getSafeCart() {
         return [];
     }
 }
+function readCookie(name) {
+    const prefix = `${name}=`;
+    const match = document.cookie.split(";").map((entry) => entry.trim()).find((entry) => entry.startsWith(prefix));
+    return match ? decodeURIComponent(match.slice(prefix.length)) : "";
+}
 function clearAllCart() {
     localStorage.removeItem("glowCart");
     localStorage.removeItem("glowRitualCartData");
@@ -200,6 +205,9 @@ button?.addEventListener("click", async (e) => {
                 referral,
                 couponCode,
                 couponCodes,
+                marketingConsent: localStorage.getItem("alora_cookie_consent") === "granted",
+                fbp: readCookie("_fbp"),
+                fbc: readCookie("_fbc"),
                 deliveryOption: { founderHandDelivery }
             })
         });
@@ -208,6 +216,13 @@ button?.addEventListener("click", async (e) => {
             window.showToast(orderData.error || "Order could not be created. Please try again.", "error");
             return;
         }
+        window.trackMarketingEvent?.('InitiateCheckout', {
+            value: Number(orderData.amount) || 0,
+            currency: 'INR',
+            content_type: 'product',
+            content_ids: cartItems.map((item) => String(item.productId || item.id || item._id || '')),
+            num_items: cartItems.reduce((sum, item) => sum + (Number(item.qty || item.quantity) || 0), 0)
+        });
         if (Array.isArray(orderData.skippedCoupons) && orderData.skippedCoupons.length > 0) {
             orderData.skippedCoupons.forEach((code) => {
                 window.showToast(`Coupon '${code}' could not be applied.`, "warning", 5000);
@@ -246,6 +261,15 @@ button?.addEventListener("click", async (e) => {
                     });
                     const verificationResult = await verifyResponse.json();
                     if (verificationResult.status === "success") {
+                        window.trackMarketingEvent?.('Purchase', {
+                            value: Number(verificationResult.orderData?.amount) || 0,
+                            currency: 'INR',
+                            content_type: 'product',
+                            content_ids: (verificationResult.orderData?.cart || []).map((item) => String(item.productId || item.name || '')),
+                            contents: (verificationResult.orderData?.cart || []).map((item) => ({ id: String(item.productId || item.name || ''), quantity: Number(item.qty) || 1, item_price: Number(item.price) || 0 })),
+                            num_items: (verificationResult.orderData?.cart || []).reduce((sum, item) => sum + (Number(item.qty) || 0), 0),
+                            razorpay_payment_id: response.razorpay_payment_id
+                        }, `purchase_${response.razorpay_payment_id}`);
                         clearAllCart();
                         showPaymentSuccessPopup(verificationResult.orderData);
                     } else {

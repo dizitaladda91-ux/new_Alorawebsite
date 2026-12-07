@@ -284,6 +284,7 @@ function loadGtmScript(gtmId) {
 }
 
 function initGoogleTagManager() {
+    if (localStorage.getItem("alora_cookie_consent") !== "granted") return;
     if (window.GTM_ID) {
         loadGtmScript(window.GTM_ID);
         return;
@@ -301,6 +302,8 @@ function initGoogleTagManager() {
         })
         .catch(() => {});
 }
+
+document.addEventListener("aloraAnalyticsConsentGranted", initGoogleTagManager);
 
 function showReferralBanner(code, discountPercent) {
     if (!code || window.self !== window.top) return;
