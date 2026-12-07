@@ -268,7 +268,7 @@ function renderAccountControls() {
     if (user && (role === 'admin' || role === 'seoadmin')) return;
 
     if (!user) {
-        authActions.innerHTML = `<div class="account-rendered account-desktop-auth"><a href="./login.html">Log in</a><a href="./register.html" class="account-signup">Sign up</a></div>`;
+        authActions.innerHTML = `<div class="account-rendered account-desktop-auth"><a href="./login.html" class="account-login">Log in</a><a href="./register.html" class="account-signup">Sign up</a></div>`;
         renderMobileAccount(null);
         return;
     }
@@ -302,7 +302,7 @@ function renderMobileAccount(user) {
     if (!header || !actions) return;
     if (!user) {
         header.innerHTML = '';
-        actions.innerHTML = '<a href="./login.html">Log in</a><a class="account-signup" href="./register.html">Sign up</a>';
+        actions.innerHTML = '<a class="account-login" href="./login.html">Log in</a><a class="account-signup" href="./register.html">Sign up</a>';
         return;
     }
     const name = escapeAccountText(user.fullName);

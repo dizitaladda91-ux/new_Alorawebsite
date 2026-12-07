@@ -25,8 +25,12 @@
     .account-menu-divider { border:0; border-top:1px solid var(--nav-border); margin:6px 0; }
     .account-menu-item.logout { color:var(--nav-danger); }
     .account-desktop-auth { display:flex; align-items:center; gap:8px; white-space:nowrap; }
-    .account-desktop-auth a { color:var(--nav-ink); font-size:14px; font-weight:500; }
-    .account-signup { border:1px solid var(--nav-blue); color:var(--nav-blue) !important; border-radius:8px; padding:7px 11px; }
+    .account-desktop-auth a { font-size:13px; font-weight:600; border-radius:8px; padding:7px 13px; line-height:1.2; transition:background-color .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease; text-decoration:none; }
+    .account-login { background:#FFFFFF; color:var(--nav-ink) !important; border:1px solid rgba(22,35,58,0.24); }
+    .account-login:hover { background:#E6EEF8; border-color:var(--nav-blue); color:var(--nav-blue) !important; }
+    .account-signup { background:var(--nav-blue); border:1px solid var(--nav-blue); color:#FFFFFF !important; }
+    .account-signup:hover { opacity:0.92; }
+    .mobile-account-actions .account-login, .mobile-account-actions .account-signup { justify-content:center; border-radius:10px; font-weight:600; }
     #mobile-account-header { margin-top:18px; }
     .mobile-account-profile { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid var(--nav-border); border-radius:12px; background:#fff; }
     .mobile-account-profile .account-avatar { width:40px; height:40px; }

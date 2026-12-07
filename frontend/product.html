@@ -170,21 +170,21 @@
                     </div>
 
                     <!-- QUANTITY & ADD TO CART ACTION BAR -->
-                    <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 pt-2">
                         <!-- QUANTITY SELECTOR -->
-                        <div class="flex items-center border border-[#DCD3BA] rounded-xl bg-white h-12 w-32 justify-between px-3">
-                            <button type="button" id="qty-minus" class="text-ash hover:text-clay font-bold text-base px-2">-</button>
+                        <div class="order-1 flex items-center border border-[#DCD3BA] rounded-xl bg-white h-12 w-32 justify-between px-3 shrink-0">
+                            <button type="button" id="qty-minus" class="text-ash hover:text-clay font-bold text-base px-2 cursor-pointer">-</button>
                             <input id="quantity" type="number" min="1" max="99" step="1" value="1" inputmode="numeric" aria-label="Quantity" class="w-10 border-0 p-0 text-center font-bold text-sm font-mono focus:outline-none">
-                            <button type="button" id="qty-plus" class="text-ash hover:text-clay font-bold text-base px-2">+</button>
+                            <button type="button" id="qty-plus" class="text-ash hover:text-clay font-bold text-base px-2 cursor-pointer">+</button>
                         </div>
 
                         <!-- ADD TO CART BUTTON -->
-                        <button type="button" id="cart-toggle-btn" class="flex-1 bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] font-bold text-sm uppercase tracking-wider h-12 rounded-xl shadow-md transition duration-300 flex items-center justify-center gap-2">
+                        <button type="button" id="cart-toggle-btn" class="order-3 sm:order-2 w-full sm:w-auto sm:flex-1 h-12 min-h-[48px] bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] font-bold text-sm uppercase tracking-wider rounded-xl shadow-md transition duration-300 flex items-center justify-center gap-2 cursor-pointer">
                             <i class="fa-solid fa-cart-shopping text-xs"></i> Add to Cart
                         </button>
 
                         <!-- WISHLIST BUTTON -->
-                        <button type="button" id="single-wishlist-btn" class="wishlist-toggle-btn h-12 w-12 rounded-xl bg-white hover:bg-rose-50 border border-[#DCD3BA] shadow-xs flex items-center justify-center transition-all cursor-pointer group/wish shrink-0" title="Add to Wishlist" aria-label="Add to Wishlist">
+                        <button type="button" id="single-wishlist-btn" class="order-2 sm:order-3 wishlist-toggle-btn h-12 w-12 rounded-xl bg-white hover:bg-rose-50 border border-[#DCD3BA] shadow-xs flex items-center justify-center transition-all cursor-pointer group/wish shrink-0" title="Add to Wishlist" aria-label="Add to Wishlist">
                             <i class="fa-regular fa-heart text-base text-stone-400 group-hover/wish:text-rose-600 transition-colors"></i>
                         </button>
                     </div>
