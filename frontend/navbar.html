@@ -35,9 +35,9 @@
     .mobile-account-profile { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid var(--nav-border); border-radius:12px; background:#fff; }
     .mobile-account-profile .account-avatar { width:40px; height:40px; }
     .mobile-account-actions { display:grid; gap:5px; }
-    .mobile-account-actions a, .mobile-account-actions button { min-height:40px; display:flex; align-items:center; gap:12px; width:100%; border-radius:10px; padding:0 10px; color:var(--nav-ink); font-size:14px; font-weight:500; text-align:left; }
+    .mobile-account-actions > a, .mobile-account-actions > button { min-height:44px; display:flex; align-items:center; gap:12px; width:100%; border-radius:10px; padding:0 10px; color:var(--nav-ink); font-size:14px; font-weight:500; text-align:left; }
     #mobile-menu-drawer a, #mobile-menu-drawer button { min-height:44px; }
-    .mobile-account-actions a:hover { background:#E8DEC8; }
+    .mobile-account-actions > a:hover { background:#E8DEC8; }
     .mobile-account-actions svg { width:20px; height:20px; flex:none; stroke:currentColor; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round; }
     .mobile-account-actions .mobile-logout { justify-content:center; border:1px solid var(--nav-danger); color:var(--nav-danger); margin-top:8px; }
     @media (max-width:899px) { .account-dropdown { display:none !important; } #auth-actions .account-desktop-auth { display:none; } }
@@ -363,51 +363,51 @@
 
         <div id="mobile-account-header"></div>
 
-        <ul class="mt-6 space-y-2.5 text-base font-semibold uppercase tracking-wide text-[#3B2418]">
-          <li><a href="/" class="block py-1 hover:text-[#A0522D]">Home</a></li>
-          <li><a href="/products" class="block py-1 hover:text-[#A0522D]">Products</a></li>
+        <ul class="mt-4 divide-y divide-[#3B2418]/10 text-sm font-semibold uppercase tracking-wide text-[#3B2418]">
+          <li><a href="/" class="flex items-center min-h-[44px] py-2 hover:text-[#A0522D]">Home</a></li>
+          <li><a href="/products" class="flex items-center min-h-[44px] py-2 hover:text-[#A0522D]">Products</a></li>
 
           <!-- Mobile Skin Type Accordion -->
-          <li class="border-y border-[#3B2418]/10 py-1.5">
-            <button type="button" onclick="window.toggleMobileAccordion('mobile-skintype-submenu', this)" class="w-full flex items-center justify-between py-1 text-left uppercase hover:text-[#A0522D] cursor-pointer">
+          <li>
+            <button type="button" onclick="window.toggleMobileAccordion('mobile-skintype-submenu', this)" class="w-full flex items-center justify-between min-h-[44px] py-2 text-left uppercase hover:text-[#A0522D] cursor-pointer">
               <span>Skin Type</span>
-              <svg class="w-4 h-4 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+              <svg class="w-4 h-4 transition-transform duration-200 shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
             </button>
-            <ul id="mobile-skintype-submenu" class="hidden pl-3 pt-2 pb-1 space-y-2 text-sm normal-case font-medium text-[#3B2418]/90">
-              <li><a href="/products?skinType=oily" class="block py-0.5 hover:text-[#A0522D]">Oily Skin</a></li>
-              <li><a href="/products?skinType=dry" class="block py-0.5 hover:text-[#A0522D]">Dry Skin</a></li>
-              <li><a href="/products?skinType=combination" class="block py-0.5 hover:text-[#A0522D]">Combination Skin</a></li>
-              <li><a href="/products?skinType=sensitive" class="block py-0.5 hover:text-[#A0522D]">Sensitive Skin</a></li>
-              <li><a href="/products?skinType=normal" class="block py-0.5 hover:text-[#A0522D]">Normal Skin</a></li>
-              <li><a href="/products?skinType=all" class="block py-0.5 font-bold text-[#3B2418] hover:text-[#A0522D]">All Skin Types &rarr;</a></li>
+            <ul id="mobile-skintype-submenu" class="hidden pl-3 pb-2.5 space-y-1 text-sm normal-case font-medium text-[#3B2418]/90">
+              <li><a href="/products?skinType=oily" class="flex items-center py-1 hover:text-[#A0522D]">Oily Skin</a></li>
+              <li><a href="/products?skinType=dry" class="flex items-center py-1 hover:text-[#A0522D]">Dry Skin</a></li>
+              <li><a href="/products?skinType=combination" class="flex items-center py-1 hover:text-[#A0522D]">Combination Skin</a></li>
+              <li><a href="/products?skinType=sensitive" class="flex items-center py-1 hover:text-[#A0522D]">Sensitive Skin</a></li>
+              <li><a href="/products?skinType=normal" class="flex items-center py-1 hover:text-[#A0522D]">Normal Skin</a></li>
+              <li><a href="/products?skinType=all" class="flex items-center py-1 font-bold text-[#3B2418] hover:text-[#A0522D]">All Skin Types &rarr;</a></li>
             </ul>
           </li>
 
           <!-- Mobile Concerns Accordion -->
-          <li class="border-b border-[#3B2418]/10 pb-1.5">
-            <button type="button" onclick="window.toggleMobileAccordion('mobile-concern-submenu', this)" class="w-full flex items-center justify-between py-1 text-left uppercase hover:text-[#A0522D] cursor-pointer">
+          <li>
+            <button type="button" onclick="window.toggleMobileAccordion('mobile-concern-submenu', this)" class="w-full flex items-center justify-between min-h-[44px] py-2 text-left uppercase hover:text-[#A0522D] cursor-pointer">
               <span>Concerns</span>
-              <svg class="w-4 h-4 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+              <svg class="w-4 h-4 transition-transform duration-200 shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
             </button>
-            <ul id="mobile-concern-submenu" class="hidden pl-3 pt-2 pb-1 space-y-2 text-sm normal-case font-medium text-[#3B2418]/90">
-              <li><a href="/products?concern=acne" class="block py-0.5 hover:text-[#A0522D]">Acne &amp; Blemishes</a></li>
-              <li><a href="/products?concern=pigmentation" class="block py-0.5 hover:text-[#A0522D]">Pigmentation</a></li>
-              <li><a href="/products?concern=dark-spots" class="block py-0.5 hover:text-[#A0522D]">Dark Spots</a></li>
-              <li><a href="/products?concern=tan" class="block py-0.5 hover:text-[#A0522D]">Tan Removal</a></li>
-              <li><a href="/products?concern=dullness" class="block py-0.5 hover:text-[#A0522D]">Dullness</a></li>
-              <li><a href="/products?concern=anti-ageing" class="block py-0.5 hover:text-[#A0522D]">Anti-Ageing</a></li>
-              <li><a href="/products?concern=dryness" class="block py-0.5 hover:text-[#A0522D]">Dryness</a></li>
-              <li><a href="/products?concern=open-pores" class="block py-0.5 hover:text-[#A0522D]">Open Pores</a></li>
+            <ul id="mobile-concern-submenu" class="hidden pl-3 pb-2.5 space-y-1 text-sm normal-case font-medium text-[#3B2418]/90">
+              <li><a href="/products?concern=acne" class="flex items-center py-1 hover:text-[#A0522D]">Acne &amp; Blemishes</a></li>
+              <li><a href="/products?concern=pigmentation" class="flex items-center py-1 hover:text-[#A0522D]">Pigmentation</a></li>
+              <li><a href="/products?concern=dark-spots" class="flex items-center py-1 hover:text-[#A0522D]">Dark Spots</a></li>
+              <li><a href="/products?concern=tan" class="flex items-center py-1 hover:text-[#A0522D]">Tan Removal</a></li>
+              <li><a href="/products?concern=dullness" class="flex items-center py-1 hover:text-[#A0522D]">Dullness</a></li>
+              <li><a href="/products?concern=anti-ageing" class="flex items-center py-1 hover:text-[#A0522D]">Anti-Ageing</a></li>
+              <li><a href="/products?concern=dryness" class="flex items-center py-1 hover:text-[#A0522D]">Dryness</a></li>
+              <li><a href="/products?concern=open-pores" class="flex items-center py-1 hover:text-[#A0522D]">Open Pores</a></li>
             </ul>
           </li>
 
-          <li><a href="/about" class="block py-1 hover:text-[#A0522D]">Why Us</a></li>
-          <li><a href="/#how-we-make" class="block py-1 hover:text-[#A0522D]">How We Make</a></li>
-          <li><a href="/#ingredients-discovery" class="block py-1 hover:text-[#A0522D]">Ingredients</a></li>
-          <li><a href="/#reviews" class="block py-1 hover:text-[#A0522D]">Reviews</a></li>
-          <li><a href="/#offers" class="block py-1 hover:text-[#A0522D]">Offers</a></li>
-          <li><a href="/cart.html" class="block py-1 hover:text-[#A0522D]">Cart</a></li>
-          <li><a href="/blog" class="block py-1 hover:text-[#A0522D]">Blogs</a></li>
+          <li><a href="/about" class="flex items-center min-h-[44px] py-2 hover:text-[#A0522D]">Why Us</a></li>
+          <li><a href="/#how-we-make" class="flex items-center min-h-[44px] py-2 hover:text-[#A0522D]">How We Make</a></li>
+          <li><a href="/#ingredients-discovery" class="flex items-center min-h-[44px] py-2 hover:text-[#A0522D]">Ingredients</a></li>
+          <li><a href="/#reviews" class="flex items-center min-h-[44px] py-2 hover:text-[#A0522D]">Reviews</a></li>
+          <li><a href="/#offers" class="flex items-center min-h-[44px] py-2 hover:text-[#A0522D]">Offers</a></li>
+          <li><a href="/cart" class="flex items-center min-h-[44px] py-2 hover:text-[#A0522D]">Cart</a></li>
+          <li><a href="/blog" class="flex items-center min-h-[44px] py-2 hover:text-[#A0522D]">Blogs</a></li>
         </ul>
       </div>
 

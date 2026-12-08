@@ -337,16 +337,16 @@
     <div id="navbar-placeholder"></div>
 
     <!-- SUB-BAR -->
-    <div class="bg-gradient-to-r from-[#FBF8F3] via-white to-[#FBF8F3] border-b border-[#ECE4CE] shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div>
-                <span class="text-[10px] font-extrabold tracking-[0.25em] uppercase text-[#205D96] font-mono">The Skincare Collection</span>
-                <h1 class="text-lg font-fraunces font-bold text-slate-900 leading-tight">Shop Face Serum, Body Lotion &amp; Exfoliating Scrubs</h1>
+    <div class="bg-[#FAF7F2] border-b border-[#ECE6D9]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5">
+            <div class="space-y-1">
+                <span class="inline-block text-[10px] font-bold tracking-[0.22em] uppercase text-[#1F4E8C] font-mono">The Skincare Collection</span>
+                <h1 class="text-xl sm:text-2xl font-fraunces font-bold text-[#3B2418] leading-snug">Shop Face Serum, Body Lotion &amp; Exfoliating Scrubs</h1>
             </div>
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar w-full sm:w-auto pb-1 sm:pb-0">
-                <button onclick="applyQuickFilter('all', event)" class="quick-filter-btn text-xs font-extrabold uppercase tracking-wider text-slate-700 hover:text-slate-900 bg-white hover:bg-[#E3F1FF] px-3.5 py-1.5 rounded-full border border-amber-900/15 shadow-xs transition shrink-0">View All</button>
-                <button onclick="applyQuickFilter('bestseller', event)" class="quick-filter-btn text-xs font-extrabold uppercase tracking-wider text-amber-800 hover:text-amber-900 bg-[#E3F1FF] hover:bg-[#E3F1FF] px-3.5 py-1.5 rounded-full border border-amber-300 shadow-xs transition shrink-0 flex items-center gap-1.5">
-                    <i class="fa-solid fa-fire text-amber-600 text-xs"></i> Bestsellers
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar w-full sm:w-auto">
+                <button onclick="applyQuickFilter('all', event)" class="quick-filter-btn text-xs font-bold tracking-wide text-[#3B2418] hover:text-[#1F4E8C] bg-white hover:bg-[#E6EEF8] px-4 py-2 rounded-xl border border-[#3B2418]/20 shadow-2xs transition shrink-0 cursor-pointer">View All</button>
+                <button onclick="applyQuickFilter('bestseller', event)" class="quick-filter-btn text-xs font-bold tracking-wide text-[#1F4E8C] bg-[#E6EEF8] hover:bg-[#D7E6F6] px-4 py-2 rounded-xl border border-[#1F4E8C]/25 shadow-2xs transition shrink-0 flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-fire text-[#B7791F] text-xs"></i> Bestsellers
                 </button>
             </div>
         </div>
@@ -355,12 +355,12 @@
     <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 flex-grow">
 
         <!-- Mobile Filter Toggle Bar -->
-        <div class="lg:hidden flex items-center justify-between mb-4 bg-white border border-amber-900/15 p-3.5 rounded-2xl shadow-sm">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-2 font-sans">
-                <i class="fa-solid fa-sliders text-[#205D96]"></i> Filter &amp; Sort
+        <div class="lg:hidden flex items-center justify-between gap-3 mb-3 bg-white border border-[#ECE6D9] px-3.5 py-2.5 rounded-2xl shadow-2xs">
+            <span class="text-xs font-bold tracking-wide text-[#3B2418] flex items-center gap-2 font-sans">
+                <i class="fa-solid fa-sliders text-[#1F4E8C]"></i> Filter &amp; Sort
             </span>
-            <button id="toggle-filter-btn" type="button" class="bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] text-xs font-extrabold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition active:scale-95">
-                <i class="fa-solid fa-filter text-xs"></i> <span>Filter Options</span>
+            <button id="toggle-filter-btn" type="button" class="bg-[#3B2418] hover:bg-[#523322] text-[#F2EBDA] text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-2xs transition active:scale-95 cursor-pointer">
+                <i class="fa-solid fa-filter text-[11px]"></i> <span>Filter Options</span>
             </button>
         </div>
 
@@ -534,13 +534,13 @@
 
             <!-- Product Grid Area (First on mobile via order-1) -->
             <section class="flex-1 order-1 lg:order-2">
-                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6 bg-white border border-[#ECE4CE] p-4 rounded-2xl shadow-sm">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 mb-5 bg-white/95 border border-[#ECE6D9] px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl shadow-2xs">
                     <div class="flex items-center flex-wrap gap-2">
-                        <span id="results-count" class="text-sm font-semibold text-slate-800">Showing all products</span>
-                        <div id="active-filter-chips" class="flex items-center flex-wrap gap-2"></div>
+                        <span id="results-count" class="text-xs sm:text-sm font-semibold text-[#3B2418]">Showing all products</span>
+                        <div id="active-filter-chips" class="flex items-center flex-wrap gap-1.5"></div>
                     </div>
                     <div class="flex gap-2 text-xs">
-                        <span id="badge-bestseller" class="hidden bg-[#FAF7F2] text-amber-800 border border-amber-300 font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5"><i class="fa-solid fa-fire text-amber-600"></i>Bestseller Filter Active</span>
+                        <span id="badge-bestseller" class="hidden bg-[#FBF0D9] text-[#B7791F] border border-[#B7791F]/25 font-bold px-3 py-1 rounded-full flex items-center gap-1.5"><i class="fa-solid fa-fire text-[#B7791F]"></i>Bestseller Filter Active</span>
                     </div>
                 </div>
 

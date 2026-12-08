@@ -390,11 +390,10 @@ function renderProductCatalog(products) {
         `;
         const skinType = product.category ? (product.category.toLowerCase().includes('sun') || product.category.toLowerCase().includes('spf') ? 'All Skin Types' : product.category.toLowerCase().includes('body') ? 'Deep Hydration' : 'All Skin Types') : 'All Skin Types';
         const reviewSummary = product.reviewsCount > 0
-            ? `<span class="font-bold text-amber-700 text-xs">${product.averageReviewRating.toFixed(1)}</span>
-                <div class="flex gap-0.5 text-xs">${starsHTML}</div>
-                <svg class="w-3 h-3 text-stone-400 inline" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                <span class="text-stone-500 text-[11px] font-medium font-sans">(${product.reviewsCount})</span>`
-            : '<span class="text-stone-500 text-[11px] font-medium font-sans">No reviews</span>';
+            ? `<span class="font-bold text-amber-700 text-[11px] sm:text-xs">${product.averageReviewRating.toFixed(1)}</span>
+                <div class="flex gap-0.5 text-[10px] sm:text-xs text-amber-500">${starsHTML}</div>
+                <span class="text-stone-500 text-[10px] sm:text-[11px] font-medium font-sans">(${product.reviewsCount})</span>`
+            : '<span class="text-stone-500 text-[10px] sm:text-[11px] font-medium font-sans">No reviews</span>';
 
         const pct = (initialSize.mrp && Number(initialSize.mrp) > Number(initialSize.price))
             ? Math.round(((Number(initialSize.mrp) - Number(initialSize.price)) / Number(initialSize.mrp)) * 100)
@@ -418,34 +417,34 @@ function renderProductCatalog(products) {
                     </button>
                 </div>
 
-                <!-- Product Info Section (Amazon Card Style from Image) -->
-                <div class="px-3.5 sm:px-4 pt-3 pb-2 flex flex-col text-left">
+                <!-- Product Info Section -->
+                <div class="px-2.5 sm:px-4 pt-2.5 sm:pt-3 pb-2 flex flex-col text-left">
                     <!-- Title -->
-                    <h3 class="text-sm sm:text-[15px] font-sans font-bold text-[#3B2418] leading-snug line-clamp-2 hover:text-[#205D96] transition-colors mb-1.5 product-name">
+                    <h3 class="text-[13px] sm:text-[15px] font-sans font-bold text-[#3B2418] leading-snug line-clamp-2 hover:text-[#205D96] transition-colors mb-1 product-name">
                         <a href="${product.productUrl}">${product.name}</a>
                     </h3>
 
                     <!-- Rating Stars & Review Count -->
-                    <div class="flex items-center gap-1.5 text-xs text-[#3B2418] mb-2">
+                    <div class="flex items-center flex-wrap gap-1 text-xs text-[#3B2418] mb-1.5">
                         ${reviewSummary}
                     </div>
 
                     <!-- Deal / Promo Badge -->
-                    <div class="mb-2">
-                        <span class="inline-block bg-[#C43826] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-xs">
+                    <div class="mb-1.5">
+                        <span class="inline-block whitespace-nowrap bg-[#C43826] text-white text-[9px] sm:text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md">
                             ${product.isBestseller ? 'Bestseller Deal' : (pct > 0 ? `${pct}% OFF DEAL` : 'Special Offer')}
                         </span>
                     </div>
 
                     <!-- Price Row -->
                     <div class="flex items-baseline flex-wrap gap-1 mb-0.5">
-                        <span class="text-xs font-semibold text-[#3B2418] align-super">₹</span>
-                        <span class="product-price text-2xl font-bold text-[#3B2418] tracking-tight leading-none">${initialSize.price}</span>
-                        ${sizeDisplay ? `<span class="unit-size-text text-[11px] text-stone-500 font-normal">${sizeDisplay}</span>` : ''}
+                        <span class="text-[11px] sm:text-xs font-semibold text-[#3B2418] align-super">₹</span>
+                        <span class="product-price text-xl sm:text-2xl font-bold text-[#3B2418] tracking-tight leading-none">${initialSize.price}</span>
+                        ${sizeDisplay ? `<span class="unit-size-text text-[10px] sm:text-[11px] text-stone-500 font-normal">${sizeDisplay}</span>` : ''}
                     </div>
 
                     <!-- MRP & Discount Row -->
-                    <div class="text-xs text-stone-600 mb-1.5">
+                    <div class="text-[11px] sm:text-xs text-stone-600 mb-1.5">
                         ${initialSize.mrp ? `M.R.P.: <span class="product-mrp line-through text-stone-400 font-mono">₹${initialSize.mrp}</span> <span class="discount-badge text-emerald-800 font-bold">(${pct}% off)</span>` : ''}
                     </div>
 
@@ -457,9 +456,9 @@ function renderProductCatalog(products) {
             </div>
 
             <!-- Add to Cart Action Bar -->
-            <div class="px-3.5 sm:px-4 pb-3.5 sm:pb-4 pt-1">
-                <button type="button" onclick="handleCartButtonClick('${product.id}', this)" class="w-full bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] font-bold py-2.5 sm:py-3 rounded-lg text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-xs active:scale-95 cursor-pointer">
-                    <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+            <div class="px-2.5 sm:px-4 pb-3 sm:pb-4 pt-1">
+                <button type="button" onclick="handleCartButtonClick('${product.id}', this)" class="w-full bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] font-bold py-2.5 sm:py-3 px-2 rounded-xl text-[11px] sm:text-xs uppercase tracking-wide whitespace-nowrap transition-all flex items-center justify-center gap-1.5 shadow-xs active:scale-95 cursor-pointer">
+                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
                     <span>Add to Cart</span>
                 </button>
             </div>

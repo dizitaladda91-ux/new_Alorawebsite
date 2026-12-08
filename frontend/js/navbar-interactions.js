@@ -302,7 +302,18 @@ function renderMobileAccount(user) {
     if (!header || !actions) return;
     if (!user) {
         header.innerHTML = '';
-        actions.innerHTML = '<a class="account-login" href="./login.html">Log in</a><a class="account-signup" href="./register.html">Sign up</a>';
+        actions.innerHTML = `
+            <div class="grid grid-cols-2 gap-2.5 w-full">
+                <a href="./login.html" class="flex items-center justify-center gap-1.5 w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-white border border-[#3B2418]/25 text-[#3B2418] text-xs font-bold shadow-2xs hover:bg-[#E6EEF8] transition no-underline">
+                    <i class="fa-regular fa-user text-xs"></i>
+                    <span>Log in</span>
+                </a>
+                <a href="./register.html" class="flex items-center justify-center gap-1.5 w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-[#1F4E8C] border border-[#1F4E8C] text-white text-xs font-bold shadow-xs hover:opacity-90 transition no-underline">
+                    <i class="fa-solid fa-user-plus text-xs"></i>
+                    <span>Sign up</span>
+                </a>
+            </div>
+        `;
         return;
     }
     const name = escapeAccountText(user.fullName);
