@@ -456,7 +456,7 @@ function renderProductCatalog(products) {
             </div>
 
             <!-- Add to Cart Action Bar -->
-            <div class="px-2.5 sm:px-4 pb-3 sm:pb-4 pt-1">
+            <div class="catalog-cart-control px-2.5 sm:px-4 pb-3 sm:pb-4 pt-1">
                 <button type="button" onclick="handleCartButtonClick('${product.id}', this)" class="w-full bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] font-bold py-2.5 sm:py-3 px-2 rounded-xl text-[11px] sm:text-xs uppercase tracking-wide whitespace-nowrap transition-all flex items-center justify-center gap-1.5 shadow-xs active:scale-95 cursor-pointer">
                     <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
                     <span>Add to Cart</span>
@@ -465,6 +465,7 @@ function renderProductCatalog(products) {
         </div>`;
     }).join('');
 
+    syncCatalogCartCards();
     if (window.syncWishlistHeartsOnPage) {
         window.syncWishlistHeartsOnPage();
     }
@@ -511,6 +512,7 @@ function changeCardSize(sizeLabel, exactPrice, exactMrp, element) {
         btn.className = "size-btn text-[11px] px-2.5 py-1 rounded-full border border-[#DCD3BA] text-ash hover:border-ink transition";
     });
     element.className = "size-btn text-[11px] px-2.5 py-1 rounded-full border border-ink bg-ink text-parchment font-semibold transition";
+    renderCatalogCardControl(currentCard);
 }
 function updateQty(change, element) {
     const parentQtyWrapper = element.closest('.qty-container');
@@ -771,6 +773,82 @@ async function fetchAndShowSuggestions(query) {
         console.error("Error fetching suggestions:", err);
     }
 }
+function getCatalogCart() {
+    try {
+        const currentCart = JSON.parse(localStorage.getItem('glowCart') || 'null');
+        const legacyCart = JSON.parse(localStorage.getItem('glowRitualCartData') || 'null');
+        return Array.isArray(currentCart) ? currentCart : (Array.isArray(legacyCart) ? legacyCart : []);
+    } catch {
+        return [];
+    }
+}
+
+function renderCatalogCardControl(card) {
+    const control = card?.querySelector('.catalog-cart-control');
+    if (!control) return;
+    const productId = card.dataset.productId || '';
+    const activeSizeBtn = card.querySelector('.size-btn-container .bg-ink') || card.querySelector('.size-btn');
+    const sizeText = activeSizeBtn ? activeSizeBtn.innerText.trim() : 'Standard';
+    const itemId = `${productId}__${sizeText}`;
+    const item = getCatalogCart().find((cartItem) => cartItem.id === itemId || cartItem.uniqueCartItemKeyId === itemId);
+    const quantity = Math.max(0, Number(item?.qty || item?.qtyCountOrderMetric || 0));
+
+    if (quantity > 0) {
+        control.innerHTML = `
+            <div class="flex flex-col gap-1.5">
+                <div class="flex w-full items-center justify-between rounded-xl bg-[#E8A33D] px-2.5 py-1.5 text-[#2B1E16] shadow-xs">
+                    <button type="button" onclick="changeCatalogCartQuantity(this, -1)" aria-label="Decrease quantity" class="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-sm font-bold text-[#2B1E16] shadow-xs hover:bg-[#FAF7F2] cursor-pointer">−</button>
+                    <span class="text-xs font-bold font-sans" aria-live="polite">Qty: ${quantity}</span>
+                    <button type="button" onclick="changeCatalogCartQuantity(this, 1)" aria-label="Increase quantity" class="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-sm font-bold text-[#2B1E16] shadow-xs hover:bg-[#FAF7F2] cursor-pointer">+</button>
+                </div>
+                <a href="/cart" class="inline-flex w-full items-center justify-center rounded-xl border border-[#3B2418]/20 bg-white px-2 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#3B2418] hover:bg-[#FAF7F2] transition">Go to Cart</a>
+            </div>
+        `;
+        return;
+    }
+
+    control.innerHTML = `
+        <button type="button" onclick="handleCartButtonClick('${productId}', this)" class="w-full bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] font-bold py-2.5 sm:py-3 px-2 rounded-xl text-[11px] sm:text-xs uppercase tracking-wide whitespace-nowrap transition-all flex items-center justify-center gap-1.5 shadow-xs active:scale-95 cursor-pointer">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+            <span>Add to Cart</span>
+        </button>
+    `;
+}
+
+function syncCatalogCartCards() {
+    document.querySelectorAll('#product-grid .product-card').forEach(renderCatalogCardControl);
+}
+
+function changeCatalogCartQuantity(button, delta) {
+    const card = button.closest('.product-card');
+    if (!card) return;
+    const productId = card.dataset.productId || '';
+    const activeSizeBtn = card.querySelector('.size-btn-container .bg-ink') || card.querySelector('.size-btn');
+    const sizeText = activeSizeBtn ? activeSizeBtn.innerText.trim() : 'Standard';
+    const itemId = `${productId}__${sizeText}`;
+    let cart = getCatalogCart();
+    const index = cart.findIndex((item) => item.id === itemId || item.uniqueCartItemKeyId === itemId);
+    if (index === -1) {
+        if (delta > 0) handleCartButtonClick(productId, button);
+        return;
+    }
+    const nextQty = Math.max(0, Number(cart[index].qty || cart[index].qtyCountOrderMetric || 1) + delta);
+    if (nextQty === 0) {
+        cart.splice(index, 1);
+    } else {
+        cart[index].qty = nextQty;
+        cart[index].qtyCountOrderMetric = nextQty;
+    }
+    localStorage.setItem('glowCart', JSON.stringify(cart));
+    localStorage.setItem('glowRitualCartData', JSON.stringify(cart));
+    document.dispatchEvent(new Event('cartUpdated'));
+    syncCartCounterIcon();
+    if (typeof window.updateHeaderCartCount === 'function') {
+        window.updateHeaderCartCount();
+    }
+    renderCatalogCardControl(card);
+}
+
 function handleCartButtonClick(productId, buttonElement) {
     commitProductToCart(productId, buttonElement);
 }
@@ -834,16 +912,8 @@ function commitProductToCart(productId, actionBtnElement) {
     } else if (typeof window.updateHeaderCartCount === 'function') {
         window.updateHeaderCartCount();
     }
-    const backupText = actionBtnElement.innerHTML;
-    actionBtnElement.innerHTML = `<i class="fa-solid fa-circle-check text-xs"></i> Item Added!`;
-    actionBtnElement.classList.replace('bg-[#A0522D]', 'bg-green-600');
     showCartAddedToast(`Added '${targetNameText.trim()}' to your cart.`);
-    setTimeout(() => {
-        actionBtnElement.innerHTML = backupText;
-        actionBtnElement.classList.replace('bg-green-600', 'bg-[#A0522D]');
-        const inputQty = cardElement.querySelector('.quantity');
-        if (inputQty) inputQty.value = 1;
-    }, 1200);
+    renderCatalogCardControl(cardElement);
 }
 function syncCartCounterIcon() {
     const countDisplay = document.getElementById('cart-count');
@@ -867,6 +937,7 @@ function syncCartCounterIcon() {
 }
 document.addEventListener('cartUpdated', () => {
     try { syncCartCounterIcon(); } catch (e) { console.warn('cartUpdated handler failed', e); }
+    try { syncCatalogCartCards(); } catch (e) { console.warn('syncCatalogCartCards failed', e); }
 });
 function setupMobileMenu() {
     document.addEventListener("click", (e) => {
@@ -973,6 +1044,7 @@ window.applyQuickFilter = applyQuickFilter;
 window.resetFilters = resetFilters;
 window.commitProductToCart = commitProductToCart;
 window.handleCartButtonClick = handleCartButtonClick;
+window.changeCatalogCartQuantity = changeCatalogCartQuantity;
 document.addEventListener('partialsLoaded', () => {
     try { syncCartCounterIcon(); } catch (e) { console.warn('partialsLoaded sync failed', e); }
     if (typeof window.updateHeaderCartCount === 'function') {
