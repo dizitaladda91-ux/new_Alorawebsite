@@ -368,19 +368,20 @@
             <!-- Mobile Filter Backdrop -->
             <div id="filter-backdrop" class="fixed inset-0 bg-[#3B2418]/60 z-[9998] hidden opacity-0 transition-opacity duration-300 lg:hidden"></div>
             <!-- Sidebar Filters (Slide-over sidebar on mobile, sticky sidebar on desktop) -->
-            <aside id="filter-sidebar" class="fixed inset-y-0 left-0 z-[9999] w-[85vw] max-w-xs h-full overflow-y-auto bg-[#FFFDF9] p-5 shadow-2xl border-r border-amber-900/20 -translate-x-full transition-transform duration-300 ease-out hidden lg:block lg:static lg:z-auto lg:rounded-3xl lg:max-h-none lg:overflow-visible lg:border lg:translate-x-0 lg:w-64 lg:flex-shrink-0 lg:shadow-xl lg:h-fit lg:p-6">
+            <aside id="filter-sidebar" class="fixed inset-y-0 left-0 z-[9999] w-[88vw] max-w-sm h-full overflow-y-auto bg-[#FFFDF9] px-5 pb-0 pt-0 shadow-2xl border-r border-[#ECE6D9] -translate-x-full transition-transform duration-300 ease-out hidden lg:block lg:static lg:z-auto lg:rounded-3xl lg:max-h-none lg:overflow-visible lg:border lg:translate-x-0 lg:w-64 lg:flex-shrink-0 lg:shadow-xl lg:h-fit lg:p-6">
                 <!-- Filter Content -->
-                <div id="filter-content" class="space-y-6">
+                <div id="filter-content" class="space-y-5">
 
-                    <div class="flex items-center justify-between border-b border-amber-900/10 pb-3.5">
-                        <h2 class="font-fraunces font-bold text-slate-900 tracking-wide text-sm flex items-center gap-2">
-                            <i class="fa-solid fa-sliders text-[#205D96] text-sm"></i> Filter Skincare by Skin Type &amp; Concern
+                    <div class="sticky top-0 z-10 -mx-5 px-5 pt-4 pb-3.5 bg-[#FFFDF9] border-b border-[#ECE6D9] flex items-center justify-between gap-2 lg:static lg:mx-0 lg:px-0 lg:pt-0">
+                        <h2 class="font-sans font-bold text-[#3B2418] text-sm flex items-center gap-2 whitespace-nowrap">
+                            <i class="fa-solid fa-sliders text-[#1F4E8C] text-sm"></i>
+                            <span>Filters &amp; Sort</span>
                         </h2>
-                        <div class="flex items-center gap-2">
-                            <button onclick="resetFilters()" class="text-[11px] font-extrabold text-[#2B1E16] bg-[#E3F1FF] hover:bg-[#E8A33D] hover:text-[#2B1E16] px-2.5 py-1 rounded-full transition shadow-xs">
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="resetFilters()" class="whitespace-nowrap text-[11px] font-bold text-[#1F4E8C] bg-[#E6EEF8] hover:bg-[#D7E6F6] px-3 py-1.5 rounded-lg transition cursor-pointer">
                                 Clear All
                             </button>
-                            <button id="close-filter-btn" type="button" class="lg:hidden text-slate-500 hover:text-slate-900 text-xl font-bold p-1">
+                            <button id="close-filter-btn" type="button" aria-label="Close filters" class="lg:hidden w-8 h-8 rounded-lg border border-[#ECE6D9] bg-white text-[#3B2418] hover:bg-stone-100 flex items-center justify-center text-lg font-bold cursor-pointer">
                                 &times;
                             </button>
                         </div>
@@ -397,62 +398,62 @@
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-extrabold text-slate-700 uppercase tracking-widest mb-2 font-mono">Product Categories</label>
-                        <div class="space-y-1.5">
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="checkbox" name="category" value="face-wash" onchange="filterProducts()" class="rounded border-slate-300 text-[#205D96] focus:ring-amber-500 mr-2.5 w-4 h-4">
-                                Face Wash
+                        <label class="block text-[11px] font-extrabold text-[#3B2418]/80 uppercase tracking-widest mb-2 font-mono">Product Categories</label>
+                        <div class="grid grid-cols-2 lg:grid-cols-1 gap-2">
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="checkbox" name="category" value="face-wash" onchange="filterProducts()" class="rounded border-slate-300 text-[#1F4E8C] focus:ring-amber-500 mr-2 w-3.5 h-3.5 shrink-0">
+                                <span class="truncate">Face Wash</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="checkbox" name="category" value="serum" onchange="filterProducts()" class="rounded border-slate-300 text-[#205D96] focus:ring-amber-500 mr-2.5 w-4 h-4">
-                                Face Serum
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="checkbox" name="category" value="serum" onchange="filterProducts()" class="rounded border-slate-300 text-[#1F4E8C] focus:ring-amber-500 mr-2 w-3.5 h-3.5 shrink-0">
+                                <span class="truncate">Face Serum</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="checkbox" name="category" value="cream" onchange="filterProducts()" class="rounded border-slate-300 text-[#205D96] focus:ring-amber-500 mr-2.5 w-4 h-4">
-                                Face Cream &amp; SPF
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="checkbox" name="category" value="cream" onchange="filterProducts()" class="rounded border-slate-300 text-[#1F4E8C] focus:ring-amber-500 mr-2 w-3.5 h-3.5 shrink-0">
+                                <span class="truncate">Face Cream &amp; SPF</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="checkbox" name="category" value="scrub" onchange="filterProducts()" class="rounded border-slate-300 text-[#205D96] focus:ring-amber-500 mr-2.5 w-4 h-4">
-                                Face Scrub
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="checkbox" name="category" value="scrub" onchange="filterProducts()" class="rounded border-slate-300 text-[#1F4E8C] focus:ring-amber-500 mr-2 w-3.5 h-3.5 shrink-0">
+                                <span class="truncate">Face Scrub</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="checkbox" name="category" value="lotion" onchange="filterProducts()" class="rounded border-slate-300 text-[#205D96] focus:ring-amber-500 mr-2.5 w-4 h-4">
-                                Body Lotion
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="checkbox" name="category" value="lotion" onchange="filterProducts()" class="rounded border-slate-300 text-[#1F4E8C] focus:ring-amber-500 mr-2 w-3.5 h-3.5 shrink-0">
+                                <span class="truncate">Body Lotion</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="checkbox" name="category" value="combo" onchange="filterProducts()" class="rounded border-slate-300 text-[#205D96] focus:ring-amber-500 mr-2.5 w-4 h-4">
-                                Combos &amp; Kits
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="checkbox" name="category" value="combo" onchange="filterProducts()" class="rounded border-slate-300 text-[#1F4E8C] focus:ring-amber-500 mr-2 w-3.5 h-3.5 shrink-0">
+                                <span class="truncate">Combos &amp; Kits</span>
                             </label>
                         </div>
                     </div>
 
                     <!-- Skin Type Filter Section -->
                     <div>
-                        <label class="block text-[11px] font-extrabold text-slate-700 uppercase tracking-widest mb-2 font-mono">Skin Type</label>
-                        <div class="space-y-1.5">
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="radio" name="skinType" value="all" checked onchange="filterProducts()" class="text-[#205D96] focus:ring-amber-500 mr-2.5">
-                                <span>All Skin Types</span>
+                        <label class="block text-[11px] font-extrabold text-[#3B2418]/80 uppercase tracking-widest mb-2 font-mono">Skin Type</label>
+                        <div class="grid grid-cols-2 lg:grid-cols-1 gap-2">
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="radio" name="skinType" value="all" checked onchange="filterProducts()" class="text-[#1F4E8C] focus:ring-amber-500 mr-2 shrink-0">
+                                <span class="truncate">All Skin Types</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="radio" name="skinType" value="oily" onchange="filterProducts()" class="text-[#205D96] focus:ring-amber-500 mr-2.5">
-                                <span>Oily Skin</span>
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="radio" name="skinType" value="oily" onchange="filterProducts()" class="text-[#1F4E8C] focus:ring-amber-500 mr-2 shrink-0">
+                                <span class="truncate">Oily Skin</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="radio" name="skinType" value="dry" onchange="filterProducts()" class="text-[#205D96] focus:ring-amber-500 mr-2.5">
-                                <span>Dry Skin</span>
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="radio" name="skinType" value="dry" onchange="filterProducts()" class="text-[#1F4E8C] focus:ring-amber-500 mr-2 shrink-0">
+                                <span class="truncate">Dry Skin</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="radio" name="skinType" value="combination" onchange="filterProducts()" class="text-[#205D96] focus:ring-amber-500 mr-2.5">
-                                <span>Combination Skin</span>
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="radio" name="skinType" value="combination" onchange="filterProducts()" class="text-[#1F4E8C] focus:ring-amber-500 mr-2 shrink-0">
+                                <span class="truncate">Combination</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="radio" name="skinType" value="sensitive" onchange="filterProducts()" class="text-[#205D96] focus:ring-amber-500 mr-2.5">
-                                <span>Sensitive Skin</span>
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="radio" name="skinType" value="sensitive" onchange="filterProducts()" class="text-[#1F4E8C] focus:ring-amber-500 mr-2 shrink-0">
+                                <span class="truncate">Sensitive</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="radio" name="skinType" value="normal" onchange="filterProducts()" class="text-[#205D96] focus:ring-amber-500 mr-2.5">
-                                <span>Normal Skin</span>
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="radio" name="skinType" value="normal" onchange="filterProducts()" class="text-[#1F4E8C] focus:ring-amber-500 mr-2 shrink-0">
+                                <span class="truncate">Normal Skin</span>
                             </label>
                         </div>
                     </div>
@@ -460,41 +461,41 @@
                     <!-- Skin Concerns Filter Section -->
                     <div>
                         <div class="flex items-center justify-between mb-2">
-                            <label class="text-[11px] font-extrabold text-slate-700 uppercase tracking-widest font-mono">Skin Concerns</label>
+                            <label class="text-[11px] font-extrabold text-[#3B2418]/80 uppercase tracking-widest font-mono">Skin Concerns</label>
                             <span class="text-[10px] text-stone-400 font-mono">8 Options</span>
                         </div>
-                        <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="checkbox" name="concern" value="acne" onchange="filterProducts()" class="rounded border-slate-300 text-[#205D96] focus:ring-amber-500 mr-2.5 w-3.5 h-3.5">
-                                <span>Acne &amp; Blemishes</span>
+                        <div class="grid grid-cols-2 lg:grid-cols-1 gap-2 lg:max-h-56 lg:overflow-y-auto lg:pr-1">
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="checkbox" name="concern" value="acne" onchange="filterProducts()" class="rounded border-slate-300 text-[#1F4E8C] focus:ring-amber-500 mr-2 w-3.5 h-3.5 shrink-0">
+                                <span class="truncate">Acne &amp; Blemishes</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="checkbox" name="concern" value="pigmentation" onchange="filterProducts()" class="rounded border-slate-300 text-[#205D96] focus:ring-amber-500 mr-2.5 w-3.5 h-3.5">
-                                <span>Pigmentation</span>
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="checkbox" name="concern" value="pigmentation" onchange="filterProducts()" class="rounded border-slate-300 text-[#1F4E8C] focus:ring-amber-500 mr-2 w-3.5 h-3.5 shrink-0">
+                                <span class="truncate">Pigmentation</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="checkbox" name="concern" value="dark-spots" onchange="filterProducts()" class="rounded border-slate-300 text-[#205D96] focus:ring-amber-500 mr-2.5 w-3.5 h-3.5">
-                                <span>Dark Spots</span>
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="checkbox" name="concern" value="dark-spots" onchange="filterProducts()" class="rounded border-slate-300 text-[#1F4E8C] focus:ring-amber-500 mr-2 w-3.5 h-3.5 shrink-0">
+                                <span class="truncate">Dark Spots</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="checkbox" name="concern" value="tan" onchange="filterProducts()" class="rounded border-slate-300 text-[#205D96] focus:ring-amber-500 mr-2.5 w-3.5 h-3.5">
-                                <span>Tan Removal</span>
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="checkbox" name="concern" value="tan" onchange="filterProducts()" class="rounded border-slate-300 text-[#1F4E8C] focus:ring-amber-500 mr-2 w-3.5 h-3.5 shrink-0">
+                                <span class="truncate">Tan Removal</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="checkbox" name="concern" value="dullness" onchange="filterProducts()" class="rounded border-slate-300 text-[#205D96] focus:ring-amber-500 mr-2.5 w-3.5 h-3.5">
-                                <span>Dullness</span>
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="checkbox" name="concern" value="dullness" onchange="filterProducts()" class="rounded border-slate-300 text-[#1F4E8C] focus:ring-amber-500 mr-2 w-3.5 h-3.5 shrink-0">
+                                <span class="truncate">Dullness</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="checkbox" name="concern" value="anti-ageing" onchange="filterProducts()" class="rounded border-slate-300 text-[#205D96] focus:ring-amber-500 mr-2.5 w-3.5 h-3.5">
-                                <span>Anti-Ageing</span>
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="checkbox" name="concern" value="anti-ageing" onchange="filterProducts()" class="rounded border-slate-300 text-[#1F4E8C] focus:ring-amber-500 mr-2 w-3.5 h-3.5 shrink-0">
+                                <span class="truncate">Anti-Ageing</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="checkbox" name="concern" value="dryness" onchange="filterProducts()" class="rounded border-slate-300 text-[#205D96] focus:ring-amber-500 mr-2.5 w-3.5 h-3.5">
-                                <span>Dryness</span>
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="checkbox" name="concern" value="dryness" onchange="filterProducts()" class="rounded border-slate-300 text-[#1F4E8C] focus:ring-amber-500 mr-2 w-3.5 h-3.5 shrink-0">
+                                <span class="truncate">Dryness</span>
                             </label>
-                            <label class="flex items-center p-2 rounded-xl border border-amber-900/10 hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-xs font-semibold text-slate-800">
-                                <input type="checkbox" name="concern" value="open-pores" onchange="filterProducts()" class="rounded border-slate-300 text-[#205D96] focus:ring-amber-500 mr-2.5 w-3.5 h-3.5">
-                                <span>Open Pores</span>
+                            <label class="flex items-center px-2.5 py-2 rounded-xl border border-[#ECE6D9] hover:border-[#E8A33D] bg-white hover:bg-[#FAF7F2] transition cursor-pointer text-[11px] sm:text-xs font-semibold text-[#3B2418]">
+                                <input type="checkbox" name="concern" value="open-pores" onchange="filterProducts()" class="rounded border-slate-300 text-[#1F4E8C] focus:ring-amber-500 mr-2 w-3.5 h-3.5 shrink-0">
+                                <span class="truncate">Open Pores</span>
                             </label>
                         </div>
                     </div>
@@ -531,6 +532,12 @@
                         </div>
                     </div>
 
+                </div>
+                <!-- Mobile Sticky Apply CTA -->
+                <div class="lg:hidden sticky bottom-0 -mx-5 px-5 py-3.5 mt-5 bg-[#FFFDF9] border-t border-[#ECE6D9]">
+                    <button type="button" onclick="document.getElementById('close-filter-btn')?.click()" class="w-full h-11 rounded-xl bg-[#3B2418] hover:bg-[#523322] text-[#F2EBDA] text-xs font-bold uppercase tracking-wider shadow-sm cursor-pointer transition">
+                        Apply &amp; View Products
+                    </button>
                 </div>
             </aside>
 
