@@ -268,7 +268,7 @@ function renderAccountControls() {
     if (user && (role === 'admin' || role === 'seoadmin')) return;
 
     if (!user) {
-        authActions.innerHTML = `<div class="account-rendered account-desktop-auth"><a href="./login.html" class="account-login">Log in</a><a href="./register.html" class="account-signup">Sign up</a></div>`;
+        authActions.innerHTML = `<div class="account-rendered account-desktop-auth"><a href="./login.html" class="account-login"><i class="fa-regular fa-user" aria-hidden="true"></i><span>Log in</span></a><a href="./register.html" class="account-signup"><i class="fa-solid fa-user-plus" aria-hidden="true"></i><span>Sign up</span></a></div>`;
         renderMobileAccount(null);
         return;
     }
