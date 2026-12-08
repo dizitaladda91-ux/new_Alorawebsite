@@ -44,15 +44,16 @@ test('review summaries combine reviews saved by product ID and slug', () => {
         assert.ok(sampleReviews.every((review) => review.isSample));
     });
 
-    test('sample reviews are enabled only in development or for local hostnames', () => {
-        const originalNodeEnv = process.env.NODE_ENV;
-        process.env.NODE_ENV = 'production';
+    test('sample reviews are enabled only when ENABLE_SAMPLE_REVIEWS=true', () => {
+        const originalFlag = process.env.ENABLE_SAMPLE_REVIEWS;
+        delete process.env.ENABLE_SAMPLE_REVIEWS;
         try {
-            assert.equal(isLocalReviewPreview({ hostname: 'aloraradiance.com' }), false);
-            assert.equal(isLocalReviewPreview({ hostname: 'localhost' }), true);
+            assert.equal(isLocalReviewPreview({ hostname: 'localhost' }), false);
+            process.env.ENABLE_SAMPLE_REVIEWS = 'true';
+            assert.equal(isLocalReviewPreview({ hostname: 'aloraradiance.com' }), true);
         } finally {
-            if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
-            else process.env.NODE_ENV = originalNodeEnv;
+            if (originalFlag === undefined) delete process.env.ENABLE_SAMPLE_REVIEWS;
+            else process.env.ENABLE_SAMPLE_REVIEWS = originalFlag;
         }
     });
     assert.equal(summarized[1].reviewsCount, 0);

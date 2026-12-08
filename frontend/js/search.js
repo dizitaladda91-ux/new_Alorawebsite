@@ -36,7 +36,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (data.success && data.products.length > 0) {
                         renderSuggestions(data.products);
                     } else {
-                        searchResults.innerHTML = `<p class="p-3 text-sm text-gray-500">No products found</p>`;
+                        searchResults.innerHTML = `
+                            <div class="p-4 text-sm text-[#3B2418] space-y-2">
+                                <p class="font-semibold">No products found for "${query.replace(/[<>&"']/g, '')}"</p>
+                                <p class="text-xs text-stone-500">Try searching for <a href="/products?q=face%20wash" class="underline font-medium">Face Wash</a>, <a href="/products?q=serum" class="underline font-medium">Face Serum</a>, <a href="/products?q=sunscreen" class="underline font-medium">Sunscreen</a>, or <a href="/products" class="underline font-semibold text-[#1F4E8C]">browse all products</a>.</p>
+                            </div>
+                        `;
                         searchResults.classList.remove('hidden');
                     }
                 } catch (err) {

@@ -773,8 +773,8 @@ export const forgotPassword = async (req, res) => {
 
     await user.save();
 
-    const clientUrl = process.env.CLIENT_URL || "https://www.aloraradiance.com";
-    const resetUrl = `${clientUrl}/reset-password.html?token=${resetTokenRaw}`;
+    const clientUrl = String(process.env.CLIENT_URL || "https://www.aloraradiance.com").replace(/\/+$/, "");
+    const resetUrl = `${clientUrl}/reset-password?token=${encodeURIComponent(resetTokenRaw)}`;
 
     const mailOptions = {
       from: `"Alora Radiance" <${process.env.EMAIL_USER}>`,

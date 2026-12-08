@@ -12,8 +12,9 @@ const orderItemSchema = new mongoose.Schema({
 
 const orderSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null, index: true },
-  razorpayOrderId: { type: String, required: true, unique: true, index: true },
-  razorpayPaymentId: { type: String, required: true, unique: true, index: true },
+  paymentMethod: { type: String, enum: ["razorpay", "cod"], default: "razorpay" },
+  razorpayOrderId: { type: String, required: false, unique: true, sparse: true, index: true },
+  razorpayPaymentId: { type: String, required: false, unique: true, sparse: true, index: true },
   customer: {
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, lowercase: true, trim: true },
@@ -46,7 +47,7 @@ const orderSchema = new mongoose.Schema({
    trackingNumber: { type: String, default: "", trim: true },
   courierLink: { type: String, default: "", trim: true },
   currency: { type: String, default: "INR", uppercase: true, trim: true },
-  paymentStatus: { type: String, enum: ["paid", "failed", "refunded"], default: "paid" },
+  paymentStatus: { type: String, enum: ["paid", "cod_pending", "failed", "refunded"], default: "paid" },
   refund: {
     processing: { type: Boolean, default: false },
     razorpayRefundId: { type: String, default: null },
@@ -57,7 +58,7 @@ const orderSchema = new mongoose.Schema({
   stockRestoredAt: { type: Date, default: null },
   orderStatus: {
     type: String,
-    enum: ["paid", "processing", "packed", "shipped", "delivered", "cancelled", "refunded"],
+    enum: ["paid", "cod_pending", "processing", "packed", "shipped", "delivered", "cancelled", "refunded"],
     default: "paid"
   }
 }, { timestamps: true });

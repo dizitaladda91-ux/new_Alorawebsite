@@ -1,6 +1,13 @@
 /**
- * Alora Radiance - Google Analytics 4 (GA4) & Cookie Consent Tracker
+ * Alora Radiance - Google Analytics 4 (GA4), GTM, Meta Pixel, Clarity & Cookie Consent Tracker
  * Handles visitor analytics, page views, CTA interactions, and GDPR/Privacy consent.
+ *
+ * Testing Meta Pixel + CAPI deduplication:
+ * 1. Set META_TEST_EVENT_CODE in your environment (e.g., TEST12345) and restart/redeploy.
+ * 2. Accept the cookie banner on the storefront and complete a test Razorpay order.
+ * 3. Open Meta Events Manager -> Test Events: verify browser Purchase and server CAPI Purchase
+ *    share the same event_id (`purchase_<razorpay_payment_id>`) and show as "Deduplicated".
+ * 4. Remove META_TEST_EVENT_CODE before launching live ads.
  */
 
 const analyticsSafeUrl = new URL(window.location.href);
@@ -60,7 +67,19 @@ if (analyticsSafeUrl.searchParams.has('token')) {
     }
   }
 
+  function loadGtm(gtmId) {
+    if (!gtmId || !/^GTM-[A-Z0-9]+$/i.test(String(gtmId).trim()) || window._aloraGtmId === gtmId) return;
+    window._aloraGtmId = gtmId;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
+    document.head.appendChild(script);
+  }
+
   function startMeasurement(config = {}) {
+    if (config.gtmId) loadGtm(config.gtmId);
     if (config.gaMeasurementId) loadGa4(config.gaMeasurementId);
     if (config.metaPixelId) loadMetaPixel(config.metaPixelId);
     loadClarity(config.clarityProjectId);
@@ -257,7 +276,7 @@ if (analyticsSafeUrl.searchParams.has('token')) {
         : (isLocal ? 'http://localhost:5000' : '');
 
       try {
-        const res = await fetch(`${baseUrl}/api/config/gtm`);
+        const res = await fetch(`${baseUrl}/api/config/analytics`);
         if (res.ok) {
           const data = await res.json();
           measurementConfig = { ...measurementConfig, ...data };

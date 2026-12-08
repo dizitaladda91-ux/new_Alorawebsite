@@ -1,4 +1,16 @@
 (function () {
+    const pathname = window.location.pathname.toLowerCase();
+    const isCheckoutPath = /\/(cart|checkout|payment)(\.html)?\/?$/.test(pathname);
+    const wrapper = document.getElementById("alora-chatbot-wrapper");
+    if (wrapper && isCheckoutPath) {
+        wrapper.style.display = "none";
+        return;
+    }
+    if (wrapper && /\/product\//.test(pathname)) {
+        wrapper.classList.remove("bottom-5");
+        wrapper.classList.add("bottom-20", "sm:bottom-5");
+    }
+
     let isChatOpen = false;
     let isWaitingForResponse = false;
     let selectedLanguage = "english";

@@ -517,9 +517,9 @@ async function loadSliderProducts() {
                 category: "face",
                 productType: "cleanser",
                 isBestseller: true,
-                rating: 4.8,
-                reviewsCount: 48,
-                averageReviewRating: 4.8,
+                rating: 0,
+                reviewsCount: 0,
+                averageReviewRating: null,
                 imagepath: "https://res.cloudinary.com/hgefnsjm/image/upload/v1795011183/ecommerce/rlvqxeaj5tfblxeszlbc.webp",
                 price: 499,
                 comparePrice: 533,
@@ -546,9 +546,9 @@ async function loadSliderProducts() {
                 category: "face",
                 productType: "serum",
                 isBestseller: true,
-                rating: 4.9,
-                reviewsCount: 52,
-                averageReviewRating: 4.9,
+                rating: 0,
+                reviewsCount: 0,
+                averageReviewRating: null,
                 imagepath: "https://res.cloudinary.com/hgefnsjm/image/upload/v1795011203/ecommerce/wcjje7m6zs8f7c1mxqdn.webp",
                 price: 649,
                 comparePrice: 999,
@@ -574,9 +574,9 @@ async function loadSliderProducts() {
                 category: "combo",
                 productType: "combo",
                 isBestseller: true,
-                rating: 4.9,
-                reviewsCount: 64,
-                averageReviewRating: 4.9,
+                rating: 0,
+                reviewsCount: 0,
+                averageReviewRating: null,
                 imagepath: "https://res.cloudinary.com/hgefnsjm/image/upload/v1795330254/ecommerce/noeipnnyi3113xncgejn.png",
                 price: 149,
                 comparePrice: 499,
@@ -603,9 +603,9 @@ async function loadSliderProducts() {
                 category: "combo",
                 productType: "combo",
                 isBestseller: true,
-                rating: 4.9,
-                reviewsCount: 45,
-                averageReviewRating: 4.9,
+                rating: 0,
+                reviewsCount: 0,
+                averageReviewRating: null,
                 imagepath: "https://res.cloudinary.com/hgefnsjm/image/upload/v1795167559/ecommerce/wi8jbenmilbmbondlhwe.png",
                 price: 1399,
                 comparePrice: 1598,
@@ -699,7 +699,7 @@ async function loadSliderProducts() {
                 : '<span class="text-[#787392] text-[11px] font-medium font-sans whitespace-nowrap">No reviews yet</span>';
 
             return `
-            <div data-product-id="${prodId}" class="bestseller-card relative w-[calc(82%-8px)] sm:w-[calc(50%-12px)] md:w-[calc(33.333%-16px)] lg:w-[calc(25%-18px)] flex-shrink-0 snap-center product-card bg-white rounded-[20px] border border-[#3B2418]/10 flex flex-col justify-between overflow-hidden">
+            <div data-product-id="${prodId}" class="bestseller-card relative w-full sm:w-[calc(50%-12px)] md:w-[calc(33.333%-16px)] lg:w-[calc(25%-18px)] flex-shrink-0 snap-center product-card bg-white rounded-[20px] border border-[#3B2418]/10 flex flex-col justify-between overflow-hidden">
                 <div>
                     <!-- Product Image Container -->
                     <div class="relative w-full aspect-square overflow-hidden bg-gradient-to-b from-[#FAF7F2] to-[#F2EBDA]/40 p-3 flex items-center justify-center rounded-t-[20px]">
@@ -884,7 +884,7 @@ document.addEventListener('DOMContentLoaded', () => {
     playBtn.addEventListener('click', () => {
         containerSlot.classList.remove('hidden');
         containerSlot.innerHTML = `
-            <video controls autoplay class="w-full h-full object-contain">
+            <video poster="./static/reel1-thumbnail.png" controls preload="none" playsinline autoplay class="w-full h-full object-contain">
                 <source src="./static/how-to-use.mp4" type="video/mp4">
                 Your browser does not support the video tag.
             </video>

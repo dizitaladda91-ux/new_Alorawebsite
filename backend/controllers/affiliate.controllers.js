@@ -69,10 +69,37 @@ export const trackReferralClick = async (req, res) => {
       return res.status(400).json({ success: false, message: `Coupon '${code}' is no longer available.` });
     }
 
-    const click = await createAffiliateClick({ referralCode: code });
-    return res.status(200).json({ success: true, ...click });
+    const referral = await AffiliateReferral.findOne({ code }).lean();
+    if (!referral) {
+      return res.status(404).json({ success: false, message: "Invalid referral or coupon code." });
+    }
+    if (!referral.active) {
+      return res.status(400).json({ success: false, message: "This referral code is currently inactive." });
+    }
+
+    const clickId = `clk_${crypto.randomBytes(8).toString("hex")}`;
+    await AffiliateClick.create({
+      referralId: referral._id,
+      clickId,
+      landingPage: String(req.body.landingPage || "/cart").slice(0, 200),
+      ipAddress: String(req.ip || "").slice(0, 64),
+      userAgent: String(req.get("user-agent") || "").slice(0, 500)
+    });
+
+    // External affiliation platform sync is best-effort; never fail the customer cart.
+    createAffiliateClick({ referralCode: code }).catch((syncErr) => {
+      console.warn("External affiliate click sync warning (local click recorded):", syncErr?.message || "Unknown error");
+    });
+
+    return res.status(200).json({
+      success: true,
+      referralCode: code,
+      clickId,
+      discountPercent: Number(referral.discountPercent || 0)
+    });
   } catch (error) {
-    return res.status(502).json({ success: false, message: error.message || "Referral tracking failed." });
+    console.error("trackReferralClick error:", error.message);
+    return res.status(500).json({ success: false, message: "Could not process referral code right now." });
   }
 };
 

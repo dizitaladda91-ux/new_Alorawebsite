@@ -85,12 +85,56 @@ app.use(helmet({
       baseUri: ["'self'"],
       objectSrc: ["'none'"],
       frameAncestors: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "https://www.googletagmanager.com", "https://www.google-analytics.com", "https://connect.facebook.net", "https://checkout.razorpay.com", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
+      scriptSrc: [
+        "'self'",
+        "'unsafe-inline'",
+        "https://www.googletagmanager.com",
+        "https://*.googletagmanager.com",
+        "https://www.google-analytics.com",
+        "https://*.google-analytics.com",
+        "https://connect.facebook.net",
+        "https://www.clarity.ms",
+        "https://*.clarity.ms",
+        "https://checkout.razorpay.com",
+        "https://cdnjs.cloudflare.com",
+        "https://cdn.jsdelivr.net"
+      ],
       scriptSrcAttr: ["'unsafe-inline'"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
-      imgSrc: ["'self'", "data:", "blob:", "https://res.cloudinary.com", "https://images.unsplash.com", "https://www.googletagmanager.com", "https://www.facebook.com", "https://*.facebook.com"],
+      imgSrc: [
+        "'self'",
+        "data:",
+        "blob:",
+        "https://res.cloudinary.com",
+        "https://images.unsplash.com",
+        "https://www.googletagmanager.com",
+        "https://*.googletagmanager.com",
+        "https://www.google-analytics.com",
+        "https://*.google-analytics.com",
+        "https://*.analytics.google.com",
+        "https://www.facebook.com",
+        "https://*.facebook.com",
+        "https://www.clarity.ms",
+        "https://*.clarity.ms"
+      ],
       fontSrc: ["'self'", "data:", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com"],
-      connectSrc: ["'self'", "https://www.google-analytics.com", "https://analytics.google.com", "https://graph.facebook.com", "https://api.postalpincode.in", "https://*.razorpay.com", "https://generativelanguage.googleapis.com"],
+      connectSrc: [
+        "'self'",
+        "https://www.google-analytics.com",
+        "https://*.google-analytics.com",
+        "https://analytics.google.com",
+        "https://*.analytics.google.com",
+        "https://www.googletagmanager.com",
+        "https://*.googletagmanager.com",
+        "https://www.facebook.com",
+        "https://connect.facebook.net",
+        "https://graph.facebook.com",
+        "https://www.clarity.ms",
+        "https://*.clarity.ms",
+        "https://api.postalpincode.in",
+        "https://*.razorpay.com",
+        "https://generativelanguage.googleapis.com"
+      ],
       frameSrc: ["'self'", "https://checkout.razorpay.com", "https://www.youtube.com", "https://www.youtube-nocookie.com", "https://maps.google.com", "https://www.google.com"],
       mediaSrc: ["'self'", "blob:", "https://res.cloudinary.com"],
       formAction: ["'self'", "https://checkout.razorpay.com", "https://api.razorpay.com"],
@@ -441,6 +485,26 @@ app.get('/faq', (req, res) => {
 
 app.get('/return-refund', (req, res) => {
   res.sendFile(path.join(frontendRoot, 'ReturnRefund.html'));
+});
+
+app.get('/shipping-policy', (req, res) => {
+  res.sendFile(path.join(frontendRoot, 'shipping-policy.html'));
+});
+
+app.get('/disclaimer', (req, res) => {
+  res.sendFile(path.join(frontendRoot, 'disclaimer.html'));
+});
+
+app.get('/grievance-officer', (req, res) => {
+  res.sendFile(path.join(frontendRoot, 'grievance-officer.html'));
+});
+
+app.get('/corporate-governance', (req, res) => {
+  res.sendFile(path.join(frontendRoot, 'Corporate Governance.html'));
+});
+
+app.get('/trackorder', (req, res) => {
+  res.redirect(301, '/track-order');
 });
 
 app.get('/certificates', (req, res) => {

@@ -84,10 +84,16 @@ export const updateAdminOrderStatus = async (req, res) => {
     // Fetched before the update so we can detect a genuine transition into
     // "shipped" — this update endpoint is also called (with the same status)
     // just to save tracking details, which must NOT re-trigger the email.
-    const previousOrder = await Order.findById(req.params.id).select("orderStatus").lean();
+    const previousOrder = await Order.findById(req.params.id).select("orderStatus paymentMethod paymentStatus").lean();
     if (!previousOrder) return res.status(404).json({ success: false, message: "Order not found." });
 
     const update = { orderStatus };
+    const requestedPaymentStatus = String(req.body.paymentStatus || "").trim();
+    if (["paid", "cod_pending", "failed", "refunded"].includes(requestedPaymentStatus)) {
+      update.paymentStatus = requestedPaymentStatus;
+    } else if (previousOrder.paymentMethod === "cod" && orderStatus === "delivered") {
+      update.paymentStatus = "paid";
+    }
 
     const trackingNumberProvided = Object.prototype.hasOwnProperty.call(req.body, "trackingNumber");
     const courierLinkProvided = Object.prototype.hasOwnProperty.call(req.body, "courierLink");

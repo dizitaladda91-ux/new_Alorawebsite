@@ -136,7 +136,8 @@ async function loadProductDetails() {
                     mediaContainer.innerHTML = `<iframe src="${embedUrl}?autoplay=1" class="w-full h-full rounded-2xl md:rounded-3xl border-0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
                 } else {
                     const fullVideoUrl = getImageUrl(vidUrl, '');
-                    mediaContainer.innerHTML = `<video controls autoplay class="w-full h-full object-cover rounded-2xl md:rounded-3xl bg-black shadow-inner"><source src="${fullVideoUrl}" type="video/mp4">Your browser does not support video playback.</video>`;
+                    const fallbackPoster = getImageUrl(currentProductData?.imagepath, '/static/placeholder.png');
+                    mediaContainer.innerHTML = `<video poster="${fallbackPoster}" controls preload="none" playsinline autoplay class="w-full h-full object-cover rounded-2xl md:rounded-3xl bg-black shadow-inner"><source src="${fullVideoUrl}" type="video/mp4">Your browser does not support video playback.</video>`;
                 }
             }
 
@@ -255,14 +256,22 @@ async function loadProductDetails() {
         if (usageEl) usageEl.innerText = product.usageInstructions || 'Usage instructions are not available.';
         const ingredientsEl = document.getElementById('product-ingredients');
         if (ingredientsEl) ingredientsEl.innerText = product.ingredients || "Ingredients info not specified.";
-        const ratingCount = Math.round(product.averageReviewRating || product.rating || 0);
+        const reviewsCount = Number(product.reviewsCount) || 0;
+        const avgRating = reviewsCount > 0 ? Number(product.averageReviewRating || 0) : 0;
+        const ratingCount = Math.round(avgRating);
         const starsContainer = document.querySelector('.text-gold.text-sm');
         if (starsContainer) {
-            let starsHTML = '';
-            for (let i = 1; i <= 5; i++) {
-                starsHTML += i <= ratingCount ? `<i class="fa-solid fa-star"></i>` : `<i class="fa-regular fa-star text-[#D9D2BC]"></i>`;
+            if (reviewsCount > 0 && ratingCount > 0) {
+                let starsHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    starsHTML += i <= ratingCount ? `<i class="fa-solid fa-star"></i>` : `<i class="fa-regular fa-star text-[#D9D2BC]"></i>`;
+                }
+                starsContainer.innerHTML = starsHTML;
+                starsContainer.classList.remove('hidden');
+            } else {
+                starsContainer.innerHTML = '';
+                starsContainer.classList.add('hidden');
             }
-            starsContainer.innerHTML = starsHTML;
         }
         const priceEl = document.getElementById('product-price');
         const mrpEl = document.getElementById('product-mrp');
@@ -439,16 +448,31 @@ function initReviewsFeature() {
             const commentInput = document.getElementById('review-comment');
             const ratingValue = parseInt(ratingInput ? ratingInput.value : 0);
             const productId = getProductIdFromURL();
+            let reviewErrorEl = document.getElementById('review-form-error');
+            if (!reviewErrorEl) {
+                reviewErrorEl = document.createElement('p');
+                reviewErrorEl.id = 'review-form-error';
+                reviewErrorEl.className = 'hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2';
+                reviewErrorEl.setAttribute('role', 'alert');
+                reviewForm.prepend(reviewErrorEl);
+            }
+            const showReviewInlineError = (msg) => {
+                reviewErrorEl.textContent = msg;
+                reviewErrorEl.classList.remove('hidden');
+                window.showToast?.(msg, "warning");
+            };
+            reviewErrorEl.classList.add('hidden');
+
             if (!productId) {
-                window.showToast("Product is still loading. Please try again.", "warning");
+                showReviewInlineError("Product is still loading. Please try again.");
                 return;
             }
             if (ratingValue === 0) {
-                window.showToast("Please select at least 1 star rating before submitting.", "warning");
+                showReviewInlineError("Please select a star rating (1 to 5) before submitting your review.");
                 return;
             }
             if (!commentInput?.value.trim()) {
-                window.showToast("Please write a comment before submitting your review.", "warning");
+                showReviewInlineError("Please write a short review comment before submitting.");
                 commentInput?.focus();
                 return;
             }

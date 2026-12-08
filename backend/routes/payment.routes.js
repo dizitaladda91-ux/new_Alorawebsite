@@ -1,11 +1,12 @@
 import express from "express";
-import { createOrder, handleRazorpayWebhook, verifyPayment, testConnection } from "../controllers/payment.controllers.js";
+import { createCodOrder, createOrder, handleRazorpayWebhook, verifyPayment, testConnection } from "../controllers/payment.controllers.js";
 import { optionalAuth } from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
 
-// 1. Razorpay Order Creation Route
+// 1. Razorpay & COD Order Creation Routes
 router.post("/create-order", optionalAuth, createOrder);
+router.post("/create-cod-order", optionalAuth, createCodOrder);
 
 // 2. Razorpay Signature Verification & WhatsApp Notification Route
 router.post("/verify-payment", verifyPayment);

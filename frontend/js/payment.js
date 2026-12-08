@@ -213,7 +213,15 @@ button?.addEventListener("click", async (e) => {
             content_ids: cartItems.map((item) => String(item.productId || item.id || item._id || '')),
             num_items: cartItems.reduce((sum, item) => sum + (Number(item.qty || item.quantity) || 0), 0)
         });
-        if (Array.isArray(orderData.skippedCoupons) && orderData.skippedCoupons.length > 0) {
+        if (Array.isArray(orderData.skippedCouponDetails) && orderData.skippedCouponDetails.length > 0) {
+            const couponMsgEl = document.getElementById("coupon-message");
+            const messages = orderData.skippedCouponDetails.map((item) => item.message || `Coupon '${item.code}' could not be applied.`);
+            if (couponMsgEl) {
+                couponMsgEl.innerText = messages.join(" ");
+                couponMsgEl.className = "text-xs font-semibold mt-2 text-red-600 block";
+            }
+            messages.forEach((msg) => window.showToast(msg, "warning", 6000));
+        } else if (Array.isArray(orderData.skippedCoupons) && orderData.skippedCoupons.length > 0) {
             orderData.skippedCoupons.forEach((code) => {
                 window.showToast(`Coupon '${code}' could not be applied.`, "warning", 5000);
             });
@@ -228,6 +236,20 @@ button?.addEventListener("click", async (e) => {
             "name": "ALORA PRODUCTS",
             "description": "Product Purchase",
             "order_id": orderData.order.id,
+            "config": {
+                "display": {
+                    "blocks": {
+                        "upi": {
+                            "name": "Pay via UPI (GPay, PhonePe, Paytm)",
+                            "instruments": [{ "method": "upi" }]
+                        }
+                    },
+                    "sequence": ["block.upi"],
+                    "preferences": {
+                        "show_default_blocks": true
+                    }
+                }
+            },
             "notes": {
                 "shipping_address": address,
                 "customer_phone": phone,
@@ -250,7 +272,7 @@ button?.addEventListener("click", async (e) => {
                         })
                     });
                     const verificationResult = await verifyResponse.json();
-                    if (verificationResult.status === "success") {
+                    if (verifyResponse.ok && verificationResult.status === "success") {
                         window.trackMarketingEvent?.('Purchase', {
                             value: Number(verificationResult.orderData?.amount) || 0,
                             currency: 'INR',

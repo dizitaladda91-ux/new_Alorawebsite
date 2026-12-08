@@ -52,7 +52,7 @@ export const addnewproduct = async (req, res) => {
             slug: toProductSlug(name),
             description,
             category, 
-            rating: rating ? Number(rating) : 4.5,
+            rating: rating ? Number(rating) : 0,
             totalReviews: totalReviews ? Number(totalReviews) : 0,
             isAvailable: isAvailable === 'true' || isAvailable === true, 
             isBestseller: req.body.isBestseller === 'true' || req.body.isBestseller === true,

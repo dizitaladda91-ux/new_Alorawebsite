@@ -369,6 +369,51 @@ function trackReferralFromUrl() {
 }
 
 window.showReferralBanner = showReferralBanner;
+
+document.addEventListener("submit", async (e) => {
+    const form = e.target;
+    if (!form || form.id !== "footer-newsletter-form") return;
+    e.preventDefault();
+    const emailInput = document.getElementById("footer-newsletter-email");
+    const statusEl = document.getElementById("footer-newsletter-status");
+    const btn = document.getElementById("footer-newsletter-btn");
+    const email = emailInput?.value?.trim() || "";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        if (statusEl) {
+            statusEl.textContent = "Please enter a valid email address.";
+            statusEl.className = "text-[11px] font-semibold text-rose-700 block";
+        }
+        return;
+    }
+    if (btn) btn.disabled = true;
+    try {
+        const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:";
+        const baseUrl = (window.BASE_URL !== undefined && window.BASE_URL !== null) ? window.BASE_URL : (isLocal ? "http://localhost:5000" : "");
+        const res = await fetch(`${baseUrl}/api/lead/newlead`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, source: "newsletter", marketingConsent: true })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+            if (statusEl) {
+                statusEl.textContent = data.message || "Thank you for subscribing!";
+                statusEl.className = "text-[11px] font-semibold text-emerald-700 block";
+            }
+            if (emailInput) emailInput.value = "";
+        } else if (statusEl) {
+            statusEl.textContent = data.error || data.message || "Could not subscribe right now.";
+            statusEl.className = "text-[11px] font-semibold text-rose-700 block";
+        }
+    } catch {
+        if (statusEl) {
+            statusEl.textContent = "Network error. Please try again.";
+            statusEl.className = "text-[11px] font-semibold text-rose-700 block";
+        }
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+});
 window.loadGtmScript = loadGtmScript;
 
 const initNonCriticalServices = () => {

@@ -1,65 +1,62 @@
 import Faq from "../models/faq.models.js";
 import { CACHE_TTL, getOrSetCache, invalidateCachePrefix } from "../services/cache.service.js";
 
+// NOTE: Live FAQs are stored in MongoDB's `faqs` collection. After deploying these updated
+// defaults, review/replace existing FAQ documents in MongoDB via the SEO FAQ admin panel (/seofaq)
+// or by clearing the `faqs` collection so these compliant defaults seed cleanly.
 const BASE_DEFAULT_FAQS = [
     {
         question: "What is Alora Radiance known for?",
-        answer: "Alora Radiance is known for 48-hour patch tested, paraben-free and sulphate-free skincare built around a small set of clinically proven botanical actives like saffron, shea butter, and retinol. The brand is recognized for full ingredient transparency and formulations manufactured in WHO-GMP and FDA-approved facilities.",
+        answer: "Alora Radiance offers gentle everyday skincare formulated without parabens or sulphates, cruelty-free, and 48-hour patch tested. Our products are manufactured in a facility licensed under the Drugs & Cosmetics Act with full ingredient transparency.",
         order: 1,
         isActive: true
     },
     {
-        question: "What are the 5 basics of a skincare routine?",
-        answer: "A complete everyday skincare routine consists of: 1. Cleanser (to remove dirt & pollution), 2. Toner (to balance pH), 3. Serum (concentrated actives targeting specific concerns), 4. Moisturizer/Cream (to lock in hydration), and 5. Sunscreen/SPF (to shield against UV rays and premature ageing).",
+        question: "What are the basics of an everyday skincare routine?",
+        answer: "A simple daily routine includes cleansing with a gentle face wash, applying a hydrating serum, moisturizing, and using sunscreen (SPF 30++) during the day to protect your skin.",
         order: 2,
         isActive: true
     },
     {
-        question: "What is the difference between a face serum and a toner?",
-        answer: "A toner re-balances your skin's natural pH and preps pores after cleansing. A face serum is a high-potency treatment with smaller molecules that penetrate deeper into the dermis to deliver active botanicals like saffron and hyaluronic acid directly to skin cells.",
+        question: "Which products are available in the Alora Radiance collection?",
+        answer: "Our core range includes Purifying Glow Face Wash, Brightening & Hydrating Face Serum, Soothing Face Scrub, Face Cream + Sunscreen SPF 30++, and Soothing Body Lotion, along with curated sets like Daily Glow Duo, Cleanse & Protect Duo, Hydration Duo, Radiance Ritual Trio, and Alora Radiance Travel Essentials Kit.",
         order: 3,
         isActive: true
     },
     {
-        question: "Does Alora Radiance offer skincare kits or bundles?",
-        answer: "Yes! We offer curated value sets including our Saffron Glow Day & Night Kit, Daily Radiance Trio, and Complete Barrier Repair Bundle — designed to work in synergy for visible results with exclusive combo savings.",
+        question: "Can I use the Purifying Glow Face Wash every day?",
+        answer: "Yes, our Purifying Glow Face Wash is formulated without parabens or sulphates for gentle daily cleansing, morning and evening, without stripping your skin's natural moisture.",
         order: 4,
         isActive: true
     },
     {
-        question: "Can I use the Alora Radiance Face Wash every day?",
-        answer: "Yes! Our Face Wash is dermatologist-formulated to be gentle enough for daily use, morning and night, to remove impurities and excess sebum without stripping your skin's natural moisture barrier.",
+        question: "Can I layer the Face Serum and Face Cream + Sunscreen SPF 30++?",
+        answer: "Yes. Apply a few drops of Brightening & Hydrating Face Serum onto clean skin, allow it to absorb, and follow with Face Cream + Sunscreen SPF 30++ during your morning routine.",
         order: 5,
         isActive: true
     },
     {
-        question: "Can I use the Face Serum and Day Cream together?",
-        answer: "Absolutely. Apply 3-4 drops of Face Serum first onto freshly cleansed skin. Allow 30-60 seconds for absorption, then apply your Saffron Day Cream or Night Elixir to seal in active nutrients and moisture.",
+        question: "Are Alora Radiance products cruelty-free and patch tested?",
+        answer: "Yes. Alora Radiance products are cruelty-free, formulated without parabens or sulphates, and 48-hour patch tested. We still recommend checking the full ingredient list and doing a patch test before first use if you have sensitive skin.",
         order: 6,
         isActive: true
     },
     {
-        question: "Are Alora Radiance products safe and 48-hour patch tested?",
-        answer: "Yes, 100% of our products undergo rigorous clinical patch-testing. They are formulated without parabens or sulphates, paraben-free, cruelty-free, and formulated to be safe even for sensitive or acne-prone skin types.",
+        question: "How often should I use the Soothing Face Scrub?",
+        answer: "We recommend using the Soothing Face Scrub 2 to 3 times a week with gentle circular motions to help remove dead skin buildup without over-exfoliating.",
         order: 7,
         isActive: true
     },
     {
-        question: "How often should I use the Face Scrub?",
-        answer: "We recommend using the Face Scrub 2 to 3 times a week. Gentle circular massage buffs away dead skin cells and unclogs pores without causing micro-tears or irritation.",
+        question: "What are your shipping charges?",
+        answer: "We offer free shipping across India on orders of ₹499 and above. Orders below ₹499 carry a standard ₹40 shipping charge, shown clearly before payment.",
         order: 8,
         isActive: true
     },
     {
-        question: "How long does it take to see visible results?",
-        answer: "Most customers notice softer, more hydrated skin within 3 to 7 days. Significant improvements in radiance, skin texture, and reduced hyperpigmentation are typically visible after 3 to 4 weeks of consistent routine.",
-        order: 9,
-        isActive: true
-    },
-    {
         question: "How can I track my order?",
-        answer: "Once dispatched, you receive instant SMS and email updates with a live tracking link. You can also visit our Track Order page anytime and enter your Order ID or mobile number to track delivery in real time.",
-        order: 10,
+        answer: "You can track your order anytime on our Track Order page (/track-order) using your Razorpay Order ID or Razorpay Payment ID, or from your My Account page.",
+        order: 9,
         isActive: true
     }
 ];

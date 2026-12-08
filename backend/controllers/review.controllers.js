@@ -85,19 +85,6 @@ export const getReviewsByProduct = async (req, res) => {
 
             const reviews = await Review.find({ productId: { $in: uniqueCandidates } }).sort({ createdAt: -1 }).lean();
 
-            if (reviews.length === 0) {
-                const sampleReviews = await getSampleReviews(uniqueCandidates);
-                if (sampleReviews.length > 0) {
-                    return {
-                        success: true,
-                        count: sampleStats?.count || sampleReviews.length,
-                        averageReviewRating: sampleStats?.rating || null,
-                        data: sampleReviews,
-                        isSample: true
-                    };
-                }
-            }
-
             const averageReviewRating = reviews.length
                 ? Math.round((reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / reviews.length) * 10) / 10
                 : null;

@@ -344,7 +344,7 @@ export const buildMetaPurchaseEvent = (order, paymentAttempt) => {
         event_time: Math.floor(new Date(order.createdAt || Date.now()).getTime() / 1000),
         event_id: buildMetaPurchaseEventId(order.razorpayPaymentId),
         action_source: "website",
-        event_source_url: attribution.eventSourceUrl || "https://www.aloraradiance.com/cart.html",
+        event_source_url: attribution.eventSourceUrl || "https://www.aloraradiance.com/cart",
         user_data: userData,
         custom_data: {
             currency: order.currency || "INR",
@@ -436,8 +436,16 @@ const finalizeCapturedPayment = async ({ razorpayOrderId, razorpayPaymentId, cus
     }
 
     await PaymentAttempt.deleteOne({ _id: paymentAttempt._id });
-    await sendOrderSideEffects(savedOrder);
-    await sendMetaPurchase(savedOrder, paymentAttempt);
+    const postOrderResults = await Promise.allSettled([
+        sendOrderSideEffects(savedOrder),
+        sendMetaPurchase(savedOrder, paymentAttempt)
+    ]);
+    postOrderResults.forEach((result, idx) => {
+        if (result.status === "rejected") {
+            const label = idx === 0 ? "Order side effects" : "Meta CAPI Purchase";
+            console.warn(`${label} failed (order ${savedOrder.razorpayOrderId}):`, result.reason?.message || "Unknown error");
+        }
+    });
     return { order: savedOrder, created: true };
 };
 
@@ -464,11 +472,13 @@ export const createOrder = async (req, res) => {
         let clickId = referral?.clickId ? String(referral.clickId) : null;
         const appliedCoupons = [];
         const skippedCoupons = [];
+        const skippedCouponDetails = [];
         const candidateCodes = getRequestedCouponCodes(req.body);
 
         for (const candidateCode of candidateCodes) {
             if (["RAKHI30", "RAKHI", "FESTIVE30", "RAKHI30OFF", "TEST134", "DIWALI", "FESTIVE20", "DIWALI20OFF", "DIWALI20", "GLOW10"].includes(candidateCode)) {
                 skippedCoupons.push(candidateCode);
+                skippedCouponDetails.push({ code: candidateCode, reason: "expired", message: `Coupon '${candidateCode}' has expired.` });
                 continue;
             }
 
@@ -478,6 +488,7 @@ export const createOrder = async (req, res) => {
 
                 if (usedOrder) {
                     skippedCoupons.push(candidateCode);
+                    skippedCouponDetails.push({ code: candidateCode, reason: "already_used", message: `Coupon '${candidateCode}' has already been used with this email.` });
                     continue;
                 }
             }
@@ -491,6 +502,7 @@ export const createOrder = async (req, res) => {
             if (candidateCode === "ALORA15") {
                 if (!isAlora15CouponEligible(subtotal)) {
                     skippedCoupons.push(candidateCode);
+                    skippedCouponDetails.push({ code: candidateCode, reason: "minimum_not_met", message: "ALORA15 requires a cart subtotal above ₹2,000." });
                     continue;
                 }
                 discountPercent += 15;
@@ -506,6 +518,7 @@ export const createOrder = async (req, res) => {
 
             if (referralCode) {
                 skippedCoupons.push(candidateCode);
+                skippedCouponDetails.push({ code: candidateCode, reason: "referral_limit", message: "Only one referral code can be applied per order." });
                 continue;
             }
 
@@ -518,10 +531,12 @@ export const createOrder = async (req, res) => {
                     appliedCoupons.push(candidateCode);
                 } else {
                     skippedCoupons.push(candidateCode);
+                    skippedCouponDetails.push({ code: candidateCode, reason: "invalid", message: `Coupon '${candidateCode}' is invalid or not eligible.` });
                 }
             } catch (err) {
                 console.warn(`Referral validation skipped for coupon '${candidateCode}':`, err.message);
                 skippedCoupons.push(candidateCode);
+                skippedCouponDetails.push({ code: candidateCode, reason: "invalid", message: `Coupon '${candidateCode}' could not be validated.` });
             }
         }
 
@@ -551,7 +566,7 @@ export const createOrder = async (req, res) => {
                 fbc: req.body.marketingConsent === true ? String(req.body.fbc || "").slice(0, 512) : "",
                 clientIp: req.body.marketingConsent === true ? String(req.ip || "").slice(0, 128) : "",
                 clientUserAgent: req.body.marketingConsent === true ? String(req.get("user-agent") || "").slice(0, 1000) : "",
-                eventSourceUrl: "https://www.aloraradiance.com/cart.html"
+                eventSourceUrl: "https://www.aloraradiance.com/cart"
             },
             items,
             subtotal,
@@ -574,11 +589,84 @@ export const createOrder = async (req, res) => {
             founderDeliveryCharge,
             appliedCoupons,
             skippedCoupons,
+            skippedCouponDetails,
             customerEmail
         });
     } catch (error) {
         console.error("Create Razorpay order error:", error);
         return res.status(400).json({ error: error.message || "Could not validate your cart." });
+    }
+};
+
+// Cash on Delivery order placement (reuses server-side catalog & total calculation).
+// Note: Meta CAPI Purchase is intentionally NOT fired for COD until the COD Purchase
+// attribution rule (on order placement vs. delivery confirmation) is approved.
+export const createCodOrder = async (req, res) => {
+    try {
+        const items = await resolveCatalogItems(req.body.cart);
+        const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+        const customer = normalizeCustomer(req.body.customer || { email: req.body.customerEmail });
+        if (!isValidCustomer(customer)) {
+            throw new Error("A valid name, email, 10-digit phone number, and valid Indian delivery address with 6-digit pincode are required.");
+        }
+
+        const codFee = Math.max(0, Number(process.env.COD_FEE_INR || 0) || 0);
+        const { affiliateDiscount, deliveryCharge, founderDeliveryCharge, totalAmount: baseTotal } = calculateCheckoutTotals({
+            subtotal,
+            discountPercent: 0,
+            flatDiscount: 0,
+            founderHandDelivery: false
+        });
+        const totalAmount = roundCurrency(baseTotal + codFee);
+
+        await reservePaidOrderStock(items);
+        const codOrderRef = `cod_${crypto.randomBytes(8).toString("hex")}`;
+        let savedOrder;
+        try {
+            savedOrder = await Order.create({
+                userId: req.user?.id && /^[0-9a-fA-F]{24}$/.test(req.user.id) ? req.user.id : null,
+                paymentMethod: "cod",
+                razorpayOrderId: codOrderRef,
+                razorpayPaymentId: `cod_pay_${codOrderRef}`,
+                customer,
+                items,
+                subtotal,
+                affiliateDiscount,
+                deliveryCharge: roundCurrency(deliveryCharge + codFee),
+                founderDeliveryCharge,
+                appliedCoupons: [],
+                referral: {},
+                totalAmount,
+                inventoryTracked: inventoryTrackingEnabled(),
+                currency: "INR",
+                paymentStatus: "cod_pending",
+                orderStatus: "cod_pending"
+            });
+        } catch (err) {
+            if (inventoryTrackingEnabled()) await restoreStock(items);
+            throw err;
+        }
+
+        await Promise.allSettled([sendOrderSideEffects(savedOrder)]);
+
+        return res.status(201).json({
+            status: "success",
+            message: "Cash on Delivery order placed successfully.",
+            orderData: {
+                id: savedOrder._id,
+                orderId: savedOrder.razorpayOrderId,
+                paymentMethod: "cod",
+                paymentStatus: savedOrder.paymentStatus,
+                amount: savedOrder.totalAmount,
+                subtotal: savedOrder.subtotal,
+                deliveryCharge: savedOrder.deliveryCharge,
+                customer: savedOrder.customer,
+                cart: savedOrder.items
+            }
+        });
+    } catch (error) {
+        console.error("Create COD order error:", error);
+        return res.status(400).json({ error: error.message || "Could not place COD order." });
     }
 };
 

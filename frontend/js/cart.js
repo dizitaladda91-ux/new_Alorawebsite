@@ -304,6 +304,14 @@ function addToCart(firstArg, nameArg, priceArg, imgArg, qtyArg = 1, sizeArg = "S
         });
     }
     saveCart(cart);
+    const trackingId = String(itemObj.productId || productId).split('__')[0];
+    window.trackMarketingEvent?.('AddToCart', {
+        content_ids: [trackingId],
+        content_type: 'product',
+        contents: [{ id: trackingId, quantity: qty, item_price: price }],
+        value: price * qty,
+        currency: 'INR'
+    }, `add_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`);
 }
 function renderCartPage() {
     const listEl = document.getElementById("cart-items-list");
@@ -522,7 +530,7 @@ async function applyCoupon() {
         const res = await fetch(`${baseUrl}/api/affiliates/track-click`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ code: typedCode, customerEmail, landingPage: "/cart.html" })
+            body: JSON.stringify({ code: typedCode, customerEmail, landingPage: "/cart" })
         });
         const data = await res.json();
         if (res.ok && data.success) {
@@ -613,11 +621,15 @@ async function loadCartMoreProducts() {
             const initialComparePrice = Number(initialVariant.comparePrice || initialVariant.mrp || product.comparePrice || product.mrp || 0);
             const discountPercent = initialComparePrice > initialPrice ? Math.round(((initialComparePrice - initialPrice) / initialComparePrice) * 100) : 0;
             const fullImgUrl = resolveImgUrl(product.imagepath || product.imageUrl || (Array.isArray(product.galleryImages) && product.galleryImages[0]));
-            const starsHTML = Array.from({ length: 5 }, (_, i) => {
-                const rating = Math.round(product.averageReviewRating || product.rating || 0);
-                if (i < rating) return `<i class="fa-solid fa-star text-amber-400"></i>`;
-                return `<i class="fa-regular fa-star text-slate-300"></i>`;
-            }).join("");
+            const reviewCount = Number(product.reviewsCount) || 0;
+            const avgRating = reviewCount > 0 ? Number(product.averageReviewRating || 0) : 0;
+            const starsHTML = reviewCount > 0 && avgRating > 0
+                ? Array.from({ length: 5 }, (_, i) => {
+                    const rating = Math.round(avgRating);
+                    if (i < rating) return `<i class="fa-solid fa-star text-amber-400"></i>`;
+                    return `<i class="fa-regular fa-star text-slate-300"></i>`;
+                }).join("")
+                : "";
             const sizeButtonsHTML = variants.map((v, index) => {
                 const vol = v.volume || v.size || 'Standard';
                 const p = Number(v.price || initialPrice);
@@ -652,13 +664,14 @@ async function loadCartMoreProducts() {
                     <div>
                         <h3 class="product-name text-xs sm:text-sm font-sans font-semibold text-slate-900 text-center leading-snug group-hover:text-[#3B2418] transition-colors capitalize line-clamp-1">${product.name}</h3>
                         <p class="text-[10px] sm:text-[11px] text-slate-600 text-center font-sans mt-0.5 line-clamp-2 leading-tight">
-                            ${product.description || 'Dermatologist-tested luxury skincare.'}
+                            ${product.description || 'Gentle everyday skincare.'}
                         </p>
                     </div>
+                    ${reviewCount > 0 && avgRating > 0 ? `
                     <div class="flex items-center justify-center gap-1 text-[11px] text-amber-500 font-bold">
                         <div class="flex gap-0.5 text-amber-500 text-[10px] sm:text-[11px]">${starsHTML}</div>
-                        <span class="text-[9px] text-slate-500 font-mono font-semibold">${Number(product.averageReviewRating || product.rating || 0).toFixed(1)} (${Number(product.reviewsCount || product.totalReviews || 0)})</span>
-                    </div>
+                        <span class="text-[9px] text-slate-500 font-mono font-semibold">${avgRating.toFixed(1)} (${reviewCount})</span>
+                    </div>` : ''}
                     <div class="flex justify-center items-center gap-1 flex-wrap">
                         ${sizeButtonsHTML}
                     </div>

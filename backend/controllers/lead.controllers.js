@@ -9,16 +9,26 @@ export const createLead = async (req, res) => {
         const phone = sanitizePlainText(req.body.phone, 20);
         const address = sanitizePlainText(req.body.address, 500);
         const source = sanitizePlainText(req.body.source, 50) || 'website';
-
-        // Validation checking
-        if (!name || !email) {
-            return res.status(400).json({ error: "Both name and email are required." });
-        }
+        const isNewsletter = source.toLowerCase() === 'newsletter';
 
         // Email format check
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
+        if (!email || !emailRegex.test(email)) {
             return res.status(400).json({ error: "Please enter a valid email address." });
+        }
+
+        // Validation checking (name is optional for email-only newsletter signups)
+        if (!isNewsletter && !name) {
+            return res.status(400).json({ error: "Both name and email are required." });
+        }
+
+        if (isNewsletter) {
+            await Lead.findOneAndUpdate(
+                { email, source: 'newsletter' },
+                { $set: { name: name || 'Subscriber', email, source: 'newsletter' } },
+                { upsert: true, new: true }
+            );
+            return res.status(200).json({ success: true, message: "Thank you for subscribing to Alora Radiance updates." });
         }
 
         // Checkout details are captured before payment, so abandoned checkouts

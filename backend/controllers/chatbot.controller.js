@@ -1,9 +1,10 @@
 ﻿import SimpleProduct from "../models/product.models.js";
+import { addReviewSummaries } from "../services/reviewSummary.service.js";
 import Order from "../models/order.models.js";
 import { Query } from "../models/query.models.js";
 import { sanitizePlainText } from "../services/contentSanitizer.service.js";
 
-const SUPPORT_CONTACT = "Email: support@aloraradiance.com | Contact Page: https://www.aloraradiance.com/contact.html";
+const SUPPORT_CONTACT = "Email: support@aloraradiance.com | Contact Page: https://www.aloraradiance.com/contact";
 
 // System prompt for BENÉ — Skincare Guide for Alora Radiance
 const BENE_SYSTEM_PROMPT = `You are BENÉ, the skincare guide for Alora Radiance (https://www.aloraradiance.com), an Indian skincare brand selling face and body care.
@@ -230,7 +231,8 @@ User Question: "${queryText}"
 
 Reply as BENÉ following all rules strictly.`;
 
-                const geminiRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+                const geminiModel = String(process.env.GEMINI_MODEL || "gemini-2.5-flash").trim();
+                const geminiRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${apiKey}`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -242,11 +244,12 @@ Reply as BENÉ following all rules strictly.`;
                     const geminiData = await geminiRes.json();
                     const aiReply = geminiData.candidates?.[0]?.content?.parts?.[0]?.text;
                     if (aiReply) {
+                        const summarizedMatched = await addReviewSummaries(matchedProducts);
                         return res.status(200).json({
                             success: true,
                             reply: aiReply,
-                            type: matchedProducts.length > 0 ? "product_recommendation" : "text",
-                            products: matchedProducts.map(p => ({
+                            type: summarizedMatched.length > 0 ? "product_recommendation" : "text",
+                            products: summarizedMatched.map(p => ({
                                 id: p._id,
                                 name: p.name,
                                 slug: p.slug || p._id,
@@ -254,7 +257,8 @@ Reply as BENÉ following all rules strictly.`;
                                 comparePrice: p.variants?.[0]?.comparePrice || 0,
                                 imagepath: p.imagepath,
                                 category: p.category,
-                                rating: p.rating || 4.5
+                                reviewsCount: p.reviewsCount || 0,
+                                rating: p.reviewsCount > 0 ? p.averageReviewRating : null
                             }))
                         });
                     }
@@ -343,11 +347,12 @@ Reply as BENÉ following all rules strictly.`;
                     : "Hi, main BENÉ hoon, Alora Radiance ki skincare guide. Aapki skin type kya hai — oily, dry, combination, sensitive ya normal?";
         }
 
+        const summarizedMatched = await addReviewSummaries(matchedProducts);
         return res.status(200).json({
             success: true,
             reply: reply,
-            type: matchedProducts.length > 0 ? "product_recommendation" : "text",
-            products: matchedProducts.map(p => ({
+            type: summarizedMatched.length > 0 ? "product_recommendation" : "text",
+            products: summarizedMatched.map(p => ({
                 id: p._id,
                 name: p.name,
                 slug: p.slug || p._id,
@@ -355,7 +360,8 @@ Reply as BENÉ following all rules strictly.`;
                 comparePrice: p.variants?.[0]?.comparePrice || 0,
                 imagepath: p.imagepath,
                 category: p.category,
-                rating: p.rating || 4.5
+                reviewsCount: p.reviewsCount || 0,
+                rating: p.reviewsCount > 0 ? p.averageReviewRating : null
             }))
         });
 
