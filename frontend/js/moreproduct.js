@@ -879,7 +879,7 @@ function setupMobileMenu() {
             sidebar.classList.remove("hidden");
             if (backdrop) backdrop.classList.remove("hidden");
             requestAnimationFrame(() => {
-                sidebar.classList.remove("translate-y-full");
+                sidebar.classList.remove("-translate-x-full");
                 if (backdrop) backdrop.classList.remove("opacity-0");
             });
             document.body.style.overflow = "hidden";
@@ -887,9 +887,10 @@ function setupMobileMenu() {
         }
         if ((closeFilterBtn || e.target === backdrop) && sidebar) {
             e.preventDefault();
-            sidebar.classList.add("translate-y-full");
+            sidebar.classList.add("-translate-x-full");
             if (backdrop) backdrop.classList.add("opacity-0");
             setTimeout(() => {
+                sidebar.classList.add("hidden");
                 if (backdrop) backdrop.classList.add("hidden");
                 document.body.style.overflow = "auto";
             }, 300);

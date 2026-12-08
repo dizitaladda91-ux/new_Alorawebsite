@@ -365,8 +365,10 @@
         </div>
 
         <div class="flex flex-col lg:flex-row gap-8">
-            <!-- Sidebar Filters (Slide-up drawer on mobile, sticky sidebar on desktop) -->
-            <aside id="filter-sidebar" class="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl max-h-[85vh] overflow-y-auto bg-gradient-to-b from-[#FFFDF9] via-white to-[#FFFDF9] p-6 shadow-2xl border-t border-amber-900/20 translate-y-full transition-transform duration-300 ease-out hidden lg:block lg:static lg:z-auto lg:rounded-3xl lg:max-h-none lg:overflow-visible lg:border lg:translate-y-0 lg:w-64 lg:flex-shrink-0 lg:shadow-xl lg:h-fit lg:p-6 relative">
+            <!-- Mobile Filter Backdrop -->
+            <div id="filter-backdrop" class="fixed inset-0 bg-[#3B2418]/60 z-40 hidden opacity-0 transition-opacity duration-300 lg:hidden"></div>
+            <!-- Sidebar Filters (Slide-over sidebar on mobile, sticky sidebar on desktop) -->
+            <aside id="filter-sidebar" class="fixed inset-y-0 left-0 z-50 w-[85vw] max-w-xs h-full overflow-y-auto bg-gradient-to-b from-[#FFFDF9] via-white to-[#FFFDF9] p-5 shadow-2xl border-r border-amber-900/20 -translate-x-full transition-transform duration-300 ease-out hidden lg:block lg:static lg:z-auto lg:rounded-3xl lg:max-h-none lg:overflow-visible lg:border lg:translate-x-0 lg:w-64 lg:flex-shrink-0 lg:shadow-xl lg:h-fit lg:p-6">
                 <!-- Filter Content -->
                 <div id="filter-content" class="space-y-6">
 
