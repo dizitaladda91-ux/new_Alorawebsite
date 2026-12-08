@@ -304,11 +304,11 @@ function renderMobileAccount(user) {
         header.innerHTML = '';
         actions.innerHTML = `
             <div class="grid grid-cols-2 gap-2.5 w-full">
-                <a href="./login.html" class="flex items-center justify-center gap-1.5 w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-white border border-[#3B2418]/25 text-[#3B2418] text-xs font-bold shadow-2xs hover:bg-[#E6EEF8] transition no-underline">
+                <a href="./login.html" style="background:#FFFFFF;color:#16233A;border:1px solid rgba(59,36,24,0.28);border-radius:12px;" class="flex items-center justify-center gap-1.5 w-full min-h-[44px] py-2.5 px-3 text-xs font-bold shadow-2xs hover:opacity-90 transition no-underline">
                     <i class="fa-regular fa-user text-xs"></i>
                     <span>Log in</span>
                 </a>
-                <a href="./register.html" class="flex items-center justify-center gap-1.5 w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-[#1F4E8C] border border-[#1F4E8C] text-white text-xs font-bold shadow-xs hover:opacity-90 transition no-underline">
+                <a href="./register.html" style="background:#E8A33D;color:#16233A;border:1px solid #D48D2A;border-radius:12px;" class="flex items-center justify-center gap-1.5 w-full min-h-[44px] py-2.5 px-3 text-xs font-bold shadow-xs hover:opacity-90 transition no-underline">
                     <i class="fa-solid fa-user-plus text-xs"></i>
                     <span>Sign up</span>
                 </a>
