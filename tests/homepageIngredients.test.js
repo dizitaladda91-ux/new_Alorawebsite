@@ -41,9 +41,9 @@ test("homepage ingredient defaults include complete, editable guides", () => {
 
 test("Vercel routes ingredient guide URLs to the SSR handler", () => {
   const vercelConfig = JSON.parse(fs.readFileSync(path.join(projectRoot, "vercel.json"), "utf8"));
-  const ingredientRoute = vercelConfig.routes.find(route => route.src === "/ingredients/[^/]+/?");
+  const ingredientRewrite = vercelConfig.rewrites.find(rule => rule.source === "/ingredients/([^/]+)");
 
-  assert.equal(ingredientRoute?.dest, "/api/index.js");
+  assert.equal(ingredientRewrite?.destination, "/api/index.js");
 });
 
 test("homepage ingredient cards can be saved without an image URL", () => {

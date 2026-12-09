@@ -1,3 +1,5 @@
+import { AffiliateReferral } from "../models/affiliate.models.js";
+
 const getAffiliateApiBaseUrl = () => {
   const url = String(process.env.AFFILIATE_API_URL || "").trim().replace(/\/+$/, "");
   if (!url || !process.env.STOREFRONT_API_KEY) {
@@ -24,8 +26,15 @@ export const validateReferral = async ({ referralCode, customerEmail }) => {
   if (!referralCode || !customerEmail) return { valid: false, eligible: false, discountPercent: 0 };
   const code = String(referralCode).trim().toUpperCase();
   const email = String(customerEmail).trim().toLowerCase();
-  const data = await affiliateRequest(`/referrals/coupon-status/${encodeURIComponent(code)}?customerEmail=${encodeURIComponent(email)}`);
-  return { valid: data.valid === true, eligible: data.eligible === true, discountPercent: Number(data.discountPercent || 0) };
+  try {
+    const data = await affiliateRequest(`/referrals/coupon-status/${encodeURIComponent(code)}?customerEmail=${encodeURIComponent(email)}`);
+    return { valid: data.valid === true, eligible: data.eligible === true, discountPercent: Number(data.discountPercent || 0) };
+  } catch (err) {
+    console.warn(`External validateReferral failed for '${code}', falling back to local AffiliateReferral:`, err?.message || "Unknown error");
+    const localReferral = await AffiliateReferral.findOne({ code, active: true }).lean();
+    if (!localReferral) return { valid: false, eligible: false, discountPercent: 0 };
+    return { valid: true, eligible: true, discountPercent: Number(localReferral.discountPercent || 0) };
+  }
 };
 
 // Click IDs are issued by the affiliate platform and tied to a referral code.

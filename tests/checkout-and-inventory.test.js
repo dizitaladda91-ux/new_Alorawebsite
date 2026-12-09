@@ -5,6 +5,7 @@ import {
   calculateCheckoutTotals,
   buildMetaPurchaseEventId,
   buildMetaPurchaseEvent,
+  evaluateCheckoutCoupons,
   findCheckoutVariant,
   getRequestedCouponCodes,
   isAlora15CouponEligible,
@@ -12,6 +13,9 @@ import {
   normalizeCustomer,
   isValidCustomer
 } from "../backend/controllers/payment.controllers.js";
+import { isValidTrackingIdentifier } from "../backend/controllers/customerOrder.controllers.js";
+import { refundAdminOrder } from "../backend/controllers/order.controllers.js";
+import Order from "../backend/models/order.models.js";
 import { inventoryTrackingEnabled } from "../backend/config/inventory.js";
 
 test("coupon usage query isolates coupons per customer email and does not block other users", () => {
@@ -147,4 +151,77 @@ test("inventory tracking remains disabled unless explicitly enabled", () => {
   assert.equal(inventoryTrackingEnabled(), true);
   if (original === undefined) delete process.env.INVENTORY_TRACKING_ENABLED;
   else process.env.INVENTORY_TRACKING_ENABLED = original;
+});
+
+test("order tracking identifier accepts Razorpay and COD IDs with exact match only", () => {
+  assert.equal(isValidTrackingIdentifier("order_P1a2b3C4d5"), true);
+  assert.equal(isValidTrackingIdentifier("pay_Q9x8y7Z6w5"), true);
+  assert.equal(isValidTrackingIdentifier("cod_1a2b3c4d5e6f"), true);
+  assert.equal(isValidTrackingIdentifier("cod_pay_cod_1a2b3c4d5e6f"), true);
+  assert.equal(isValidTrackingIdentifier(""), false);
+  assert.equal(isValidTrackingIdentifier("invalid_123"), false);
+  assert.equal(isValidTrackingIdentifier("cod_123 extra"), false);
+  assert.equal(isValidTrackingIdentifier("prefix_cod_123"), false);
+});
+
+test("shared coupon evaluator returns structured skippedCouponDetails when ALORA15 minimum is not met", async () => {
+  const result = await evaluateCheckoutCoupons({
+    body: { couponCodes: ["ALORA15"] },
+    subtotal: 1200,
+    customerEmail: "",
+    userId: null
+  });
+  assert.deepEqual(result.appliedCoupons, []);
+  assert.deepEqual(result.skippedCoupons, ["ALORA15"]);
+  assert.equal(result.skippedCouponDetails.length, 1);
+  assert.equal(result.skippedCouponDetails[0].code, "ALORA15");
+  assert.equal(result.skippedCouponDetails[0].reason, "minimum_not_met");
+});
+
+test("COD refund guard marks manual refund required without calling Razorpay", async () => {
+  const origFindById = Order.findById;
+  const origFindByIdAndUpdate = Order.findByIdAndUpdate;
+  let updatedPayload = null;
+  const mockOrder = {
+    _id: "65f000000000000000000001",
+    paymentMethod: "cod",
+    paymentStatus: "cod_pending",
+    orderStatus: "placed",
+    razorpayOrderId: "cod_abc123",
+    razorpayPaymentId: "cod_pay_cod_abc123",
+    totalAmount: 599
+  };
+  Order.findById = () => ({ lean: async () => mockOrder });
+  Order.findByIdAndUpdate = (_id, update) => {
+    updatedPayload = update;
+    return {
+      lean: async () => ({
+        ...mockOrder,
+        paymentStatus: update.$set.paymentStatus,
+        orderStatus: update.$set.orderStatus
+      })
+    };
+  };
+
+  let statusCode = null;
+  let jsonBody = null;
+  const res = {
+    status(code) { statusCode = code; return this; },
+    json(payload) { jsonBody = payload; return this; }
+  };
+
+  try {
+    await refundAdminOrder(
+      { params: { id: mockOrder._id }, body: { reason: "Customer cancelled" }, user: { email: "admin@aloraradiance.com" } },
+      res
+    );
+    assert.equal(statusCode, 200);
+    assert.equal(jsonBody.success, true);
+    assert.equal(jsonBody.manualRefundRequired, true);
+    assert.equal(updatedPayload.$set.paymentStatus, "refunded");
+    assert.equal(updatedPayload.$set.orderStatus, "cancelled");
+  } finally {
+    Order.findById = origFindById;
+    Order.findByIdAndUpdate = origFindByIdAndUpdate;
+  }
 });

@@ -8,8 +8,14 @@ export const createReview = async (req, res) => {
     try {
         const { productId, rating, comment } = req.body;
 
-        if (!productId || !rating || !String(comment || '').trim() || !req.user?.id) {
-            return res.status(400).json({ success: false, message: 'Please provide all required fields' });
+        if (!req.user?.id) {
+            return res.status(401).json({ success: false, message: 'Authentication required.' });
+        }
+        if (!rating || !String(comment || '').trim()) {
+            return res.status(400).json({ success: false, message: 'Please select a rating and write a comment.' });
+        }
+        if (!productId) {
+            return res.status(400).json({ success: false, message: 'Product reference is required.' });
         }
 
         const product = await SimpleProduct.findOne({

@@ -14,7 +14,9 @@ const referralSchema = new mongoose.Schema({
 const affiliateClickSchema = new mongoose.Schema({
   referralId: { type: mongoose.Schema.Types.ObjectId, ref: "AffiliateReferral", required: true, index: true },
   clickId: { type: String, required: true, unique: true, trim: true, maxlength: 120 },
-  landingPage: { type: String, default: "/", trim: true, maxlength: 500 }
+  landingPage: { type: String, default: "/", trim: true, maxlength: 500 },
+  ipAddress: { type: String, default: "", trim: true, maxlength: 64 },
+  userAgent: { type: String, default: "", trim: true, maxlength: 500 }
 }, { timestamps: true });
 
 const affiliateConversionSchema = new mongoose.Schema({

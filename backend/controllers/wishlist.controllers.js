@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import User from "../models/userAuth.models.js";
 import SimpleProduct from "../models/product.models.js";
+import { addReviewSummaries } from "../services/reviewSummary.service.js";
 
 export const getWishlist = async (req, res) => {
   try {
@@ -15,7 +16,8 @@ export const getWishlist = async (req, res) => {
     }
 
     // Direct collection query by IDs is 100% reliable
-    const products = await SimpleProduct.find({ _id: { $in: rawWishlistIds } }).lean();
+    const rawProducts = await SimpleProduct.find({ _id: { $in: rawWishlistIds } }).lean();
+    const products = await addReviewSummaries(rawProducts);
 
     const formattedProducts = products.map(p => ({
       _id: p._id,
@@ -27,7 +29,9 @@ export const getWishlist = async (req, res) => {
       imagepath: p.imagepath,
       category: p.category,
       isBestseller: p.isBestseller,
-      rating: p.rating
+      reviewsCount: p.reviewsCount || 0,
+      averageReviewRating: p.averageReviewRating ?? null,
+      rating: p.reviewsCount > 0 ? p.averageReviewRating : null
     }));
 
     return res.status(200).json({ success: true, data: formattedProducts });

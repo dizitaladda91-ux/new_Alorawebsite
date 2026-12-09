@@ -222,19 +222,28 @@ const sendOrderEmails = async ({ orderData, savedOrder, itemsList }) => {
         `<li>${escapeHtml(item.name)} (${escapeHtml(item.size)}) &times; ${item.qty} — INR ${item.price * item.qty}</li>`
     )).join("");
 
+    const isCod = savedOrder.paymentMethod === "cod";
+    const totalLabel = isCod ? "Amount payable on delivery" : "Total paid";
+    const paymentLineText = isCod
+        ? `Payment Method: Cash on Delivery (Order Ref: ${orderData.order_id})`
+        : `Payment ID: ${orderData.payment_id}`;
+    const paymentLineHtml = isCod
+        ? `<strong>Payment Method:</strong> Cash on Delivery`
+        : `<strong>Payment ID:</strong> ${escapeHtml(orderData.payment_id)}`;
+
     const emailJobs = [sendMail({
         to: customer.email,
         subject: `Order confirmed — ${orderData.order_id}`,
-        text: `Hi ${customer.name},\n\nYour ALORA PRODUCTS order is confirmed.\n\nOrder ID: ${orderData.order_id}\nPayment ID: ${orderData.payment_id}\n\nItems:\n${itemsList}\n\nTotal Paid: INR ${savedOrder.totalAmount}\nDelivery address: ${customer.address}`,
-        html: `<div style="font-family:Arial,sans-serif;color:#3B2418;background-color:#F2EBDA;line-height:1.5;padding:20px"><h2 style="margin-top:0;padding:14px;background-color:#3B2418;color:#F2EBDA">Order confirmed</h2><p>Hi ${escapeHtml(customer.name)},</p><p>Thank you for shopping with ALORA PRODUCTS. Your order has been confirmed.</p><p><strong>Order ID:</strong> ${escapeHtml(orderData.order_id)}<br><strong>Payment ID:</strong> ${escapeHtml(orderData.payment_id)}</p><h3>Items</h3><ul>${safeItems}</ul><p><strong>Total paid:</strong> INR ${escapeHtml(savedOrder.totalAmount)}<br><strong>Delivery address:</strong><br>${escapeHtml(customer.address).replace(/\n/g, "<br>")}</p></div>`
+        text: `Hi ${customer.name},\n\nYour Alora Radiance order is confirmed.\n\nOrder ID: ${orderData.order_id}\n${paymentLineText}\n\nItems:\n${itemsList}\n\n${totalLabel}: INR ${savedOrder.totalAmount}\nDelivery address: ${customer.address}`,
+        html: `<div style="font-family:Arial,sans-serif;color:#3B2418;background-color:#F2EBDA;line-height:1.5;padding:20px"><h2 style="margin-top:0;padding:14px;background-color:#3B2418;color:#F2EBDA">Order confirmed</h2><p>Hi ${escapeHtml(customer.name)},</p><p>Thank you for shopping with Alora Radiance. Your order has been confirmed.</p><p><strong>Order ID:</strong> ${escapeHtml(orderData.order_id)}<br>${paymentLineHtml}</p><h3>Items</h3><ul>${safeItems}</ul><p><strong>${totalLabel}:</strong> INR ${escapeHtml(savedOrder.totalAmount)}<br><strong>Delivery address:</strong><br>${escapeHtml(customer.address).replace(/\n/g, "<br>")}</p></div>`
     })];
 
     if (adminEmail) {
         emailJobs.push(sendMail({
             to: adminEmail,
-            subject: `New order received — ${orderData.order_id}`,
-            text: `NEW ORDER RECEIVED\n\nCustomer: ${customer.name}\nEmail: ${customer.email}\nPhone: ${customer.phone}\nAddress: ${customer.address}\n\nItems:\n${itemsList}\n\nTotal: INR ${savedOrder.totalAmount}\nOrder ID: ${orderData.order_id}\nPayment ID: ${orderData.payment_id}`,
-            html: `<div style="font-family:Arial,sans-serif;color:#3B2418;background-color:#F2EBDA;line-height:1.5;padding:20px"><h2 style="margin-top:0;padding:14px;background-color:#3B2418;color:#F2EBDA">New order received</h2><p><strong>Customer:</strong> ${escapeHtml(customer.name)}<br><strong>Email:</strong> ${escapeHtml(customer.email)}<br><strong>Phone:</strong> ${escapeHtml(customer.phone)}<br><strong>Address:</strong><br>${escapeHtml(customer.address).replace(/\n/g, "<br>")}</p><h3>Items</h3><ul>${safeItems}</ul><p><strong>Total:</strong> INR ${escapeHtml(savedOrder.totalAmount)}<br><strong>Order ID:</strong> ${escapeHtml(orderData.order_id)}<br><strong>Payment ID:</strong> ${escapeHtml(orderData.payment_id)}</p></div>`
+            subject: `New ${isCod ? "COD " : ""}order received — ${orderData.order_id}`,
+            text: `NEW ${isCod ? "COD " : ""}ORDER RECEIVED\n\nCustomer: ${customer.name}\nEmail: ${customer.email}\nPhone: ${customer.phone}\nAddress: ${customer.address}\n\nItems:\n${itemsList}\n\n${totalLabel}: INR ${savedOrder.totalAmount}\nOrder ID: ${orderData.order_id}\n${paymentLineText}`,
+            html: `<div style="font-family:Arial,sans-serif;color:#3B2418;background-color:#F2EBDA;line-height:1.5;padding:20px"><h2 style="margin-top:0;padding:14px;background-color:#3B2418;color:#F2EBDA">New ${isCod ? "COD " : ""}order received</h2><p><strong>Customer:</strong> ${escapeHtml(customer.name)}<br><strong>Email:</strong> ${escapeHtml(customer.email)}<br><strong>Phone:</strong> ${escapeHtml(customer.phone)}<br><strong>Address:</strong><br>${escapeHtml(customer.address).replace(/\n/g, "<br>")}</p><h3>Items</h3><ul>${safeItems}</ul><p><strong>${totalLabel}:</strong> INR ${escapeHtml(savedOrder.totalAmount)}<br><strong>Order ID:</strong> ${escapeHtml(orderData.order_id)}<br>${paymentLineHtml}</p></div>`
         }));
     } else {
         console.error("Order email skipped for admin: ADMIN_EMAIL is not configured.");
@@ -356,6 +365,61 @@ export const buildMetaPurchaseEvent = (order, paymentAttempt) => {
         }
     };
 };
+export const getMetaCodPurchaseMode = () => {
+    const mode = String(process.env.META_COD_PURCHASE_MODE || "off").trim().toLowerCase();
+    return ["off", "placed", "delivered"].includes(mode) ? mode : "off";
+};
+
+export const sendMetaCodPurchase = async (order, attribution = {}) => {
+    const pixelId = String(process.env.META_PIXEL_ID || "").trim();
+    const accessToken = String(process.env.META_CAPI_ACCESS_TOKEN || "").trim();
+    if (!order || !pixelId || !accessToken || typeof fetch !== "function") return;
+    if (attribution.consent !== true) return;
+    const orderRef = order.razorpayOrderId || String(order._id || "");
+    const phone = String(order.customer?.phone || "").replace(/\D/g, "");
+    const userData = {
+        em: [hashMetaValue(order.customer?.email)],
+        ph: [hashMetaValue(phone.startsWith("91") ? phone : `91${phone}`)]
+    };
+    if (attribution.fbp) userData.fbp = attribution.fbp;
+    if (attribution.fbc) userData.fbc = attribution.fbc;
+    if (attribution.clientIp) userData.client_ip_address = attribution.clientIp;
+    if (attribution.clientUserAgent) userData.client_user_agent = attribution.clientUserAgent;
+    const event = {
+        event_name: "Purchase",
+        event_time: Math.floor(new Date(order.createdAt || Date.now()).getTime() / 1000),
+        event_id: buildMetaPurchaseEventId(orderRef),
+        action_source: "website",
+        event_source_url: attribution.eventSourceUrl || "https://www.aloraradiance.com/cart",
+        user_data: userData,
+        custom_data: {
+            currency: order.currency || "INR",
+            value: Number(order.totalAmount) || 0,
+            content_type: "product",
+            payment_method: "cod",
+            content_ids: (order.items || []).map((item) => String(item.productId || item.name)),
+            contents: (order.items || []).map((item) => ({ id: String(item.productId || item.name), quantity: Number(item.quantity) || 1, item_price: Number(item.unitPrice) || 0 })),
+            num_items: (order.items || []).reduce((total, item) => total + (Number(item.quantity) || 0), 0)
+        }
+    };
+    const version = String(process.env.META_GRAPH_API_VERSION || "v25.0").trim();
+    const endpoint = new URL(`https://graph.facebook.com/${version}/${encodeURIComponent(pixelId)}/events`);
+    endpoint.searchParams.set("access_token", accessToken);
+    const testEventCode = String(process.env.META_TEST_EVENT_CODE || "").trim();
+    if (testEventCode) event.test_event_code = testEventCode;
+    try {
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ data: [event] }),
+            signal: AbortSignal.timeout(3000)
+        });
+        if (!response.ok) console.warn("Meta CAPI COD purchase event rejected (HTTP %s).", response.status);
+    } catch (error) {
+        console.warn("Meta CAPI COD purchase event could not be sent:", error.message);
+    }
+};
+
 const sendMetaPurchase = async (order, paymentAttempt) => {
     const event = buildMetaPurchaseEvent(order, paymentAttempt);
     const pixelId = String(process.env.META_PIXEL_ID || "").trim();
@@ -449,11 +513,98 @@ const finalizeCapturedPayment = async ({ razorpayOrderId, razorpayPaymentId, cus
     return { order: savedOrder, created: true };
 };
 
+export const evaluateCheckoutCoupons = async ({ body, subtotal, customerEmail, userId }) => {
+    const referral = body?.referral || {};
+    let discountPercent = 0;
+    let flatDiscount = 0;
+    let referralCode = null;
+    const clickId = referral?.clickId ? String(referral.clickId) : null;
+    const appliedCoupons = [];
+    const skippedCoupons = [];
+    const skippedCouponDetails = [];
+    const candidateCodes = getRequestedCouponCodes(body || {});
+
+    for (const candidateCode of candidateCodes) {
+        if (["RAKHI30", "RAKHI", "FESTIVE30", "RAKHI30OFF", "TEST134", "DIWALI", "FESTIVE20", "DIWALI20OFF", "DIWALI20", "GLOW10"].includes(candidateCode)) {
+            skippedCoupons.push(candidateCode);
+            skippedCouponDetails.push({ code: candidateCode, reason: "expired", message: `Coupon '${candidateCode}' has expired.` });
+            continue;
+        }
+
+        // Strict Single-Use Per Account/Email Check
+        if (customerEmail) {
+            const usedOrder = await Order.findOne(buildCouponUsageQuery(customerEmail, candidateCode, userId)).lean();
+
+            if (usedOrder) {
+                skippedCoupons.push(candidateCode);
+                skippedCouponDetails.push({ code: candidateCode, reason: "already_used", message: `Coupon '${candidateCode}' has already been used with this email.` });
+                continue;
+            }
+        }
+
+        if (candidateCode === "WINTER20") {
+            discountPercent += 20;
+            appliedCoupons.push(candidateCode);
+            continue;
+        }
+
+        if (candidateCode === "ALORA15") {
+            if (!isAlora15CouponEligible(subtotal)) {
+                skippedCoupons.push(candidateCode);
+                skippedCouponDetails.push({ code: candidateCode, reason: "minimum_not_met", message: "ALORA15 requires a cart subtotal above ₹2,000." });
+                continue;
+            }
+            discountPercent += 15;
+            appliedCoupons.push(candidateCode);
+            continue;
+        }
+
+        if (candidateCode === "ALORA398") {
+            flatDiscount += 398;
+            appliedCoupons.push(candidateCode);
+            continue;
+        }
+
+        if (referralCode) {
+            skippedCoupons.push(candidateCode);
+            skippedCouponDetails.push({ code: candidateCode, reason: "referral_limit", message: "Only one referral code can be applied per order." });
+            continue;
+        }
+
+        try {
+            const referralStatus = await validateReferral({ referralCode: candidateCode, customerEmail });
+            const referralMatchesCandidate = String(referral?.code || "").trim().toUpperCase() === candidateCode;
+            if (referralStatus && referralStatus.valid === true && referralStatus.eligible === true && referralMatchesCandidate && clickId) {
+                discountPercent += Math.max(0, Number(referralStatus.discountPercent) || 0);
+                referralCode = candidateCode;
+                appliedCoupons.push(candidateCode);
+            } else {
+                skippedCoupons.push(candidateCode);
+                skippedCouponDetails.push({ code: candidateCode, reason: "invalid", message: `Coupon '${candidateCode}' is invalid or not eligible.` });
+            }
+        } catch (err) {
+            console.warn(`Referral validation skipped for coupon '${candidateCode}':`, err.message);
+            skippedCoupons.push(candidateCode);
+            skippedCouponDetails.push({ code: candidateCode, reason: "invalid", message: `Coupon '${candidateCode}' could not be validated.` });
+        }
+    }
+
+    discountPercent = Math.min(MAX_COUPON_DISCOUNT_PERCENT, discountPercent);
+    return {
+        discountPercent,
+        flatDiscount,
+        referralCode,
+        clickId,
+        appliedCoupons,
+        skippedCoupons,
+        skippedCouponDetails
+    };
+};
+
 export const createOrder = async (req, res) => {
     try {
         const items = await resolveCatalogItems(req.body.cart);
         const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
-        const referral = req.body.referral || {};
         const customer = normalizeCustomer(req.body.customer || { email: req.body.customerEmail });
         let customerEmail = customer.email;
 
@@ -466,81 +617,15 @@ export const createOrder = async (req, res) => {
             customerEmail = user?.email || "";
         }
 
-        let discountPercent = 0;
-        let flatDiscount = 0;
-        let referralCode = null;
-        let clickId = referral?.clickId ? String(referral.clickId) : null;
-        const appliedCoupons = [];
-        const skippedCoupons = [];
-        const skippedCouponDetails = [];
-        const candidateCodes = getRequestedCouponCodes(req.body);
-
-        for (const candidateCode of candidateCodes) {
-            if (["RAKHI30", "RAKHI", "FESTIVE30", "RAKHI30OFF", "TEST134", "DIWALI", "FESTIVE20", "DIWALI20OFF", "DIWALI20", "GLOW10"].includes(candidateCode)) {
-                skippedCoupons.push(candidateCode);
-                skippedCouponDetails.push({ code: candidateCode, reason: "expired", message: `Coupon '${candidateCode}' has expired.` });
-                continue;
-            }
-
-            // Strict Single-Use Per Account/Email Check
-            if (customerEmail) {
-                const usedOrder = await Order.findOne(buildCouponUsageQuery(customerEmail, candidateCode, req.user?.id)).lean();
-
-                if (usedOrder) {
-                    skippedCoupons.push(candidateCode);
-                    skippedCouponDetails.push({ code: candidateCode, reason: "already_used", message: `Coupon '${candidateCode}' has already been used with this email.` });
-                    continue;
-                }
-            }
-
-            if (candidateCode === "WINTER20") {
-                discountPercent += 20;
-                appliedCoupons.push(candidateCode);
-                continue;
-            }
-
-            if (candidateCode === "ALORA15") {
-                if (!isAlora15CouponEligible(subtotal)) {
-                    skippedCoupons.push(candidateCode);
-                    skippedCouponDetails.push({ code: candidateCode, reason: "minimum_not_met", message: "ALORA15 requires a cart subtotal above ₹2,000." });
-                    continue;
-                }
-                discountPercent += 15;
-                appliedCoupons.push(candidateCode);
-                continue;
-            }
-
-            if (candidateCode === "ALORA398") {
-                flatDiscount += 398;
-                appliedCoupons.push(candidateCode);
-                continue;
-            }
-
-            if (referralCode) {
-                skippedCoupons.push(candidateCode);
-                skippedCouponDetails.push({ code: candidateCode, reason: "referral_limit", message: "Only one referral code can be applied per order." });
-                continue;
-            }
-
-            try {
-                const referralStatus = await validateReferral({ referralCode: candidateCode, customerEmail });
-                const referralMatchesCandidate = String(referral?.code || "").trim().toUpperCase() === candidateCode;
-                if (referralStatus && referralStatus.valid === true && referralStatus.eligible === true && referralMatchesCandidate && clickId) {
-                    discountPercent += Math.max(0, Number(referralStatus.discountPercent) || 0);
-                    referralCode = candidateCode;
-                    appliedCoupons.push(candidateCode);
-                } else {
-                    skippedCoupons.push(candidateCode);
-                    skippedCouponDetails.push({ code: candidateCode, reason: "invalid", message: `Coupon '${candidateCode}' is invalid or not eligible.` });
-                }
-            } catch (err) {
-                console.warn(`Referral validation skipped for coupon '${candidateCode}':`, err.message);
-                skippedCoupons.push(candidateCode);
-                skippedCouponDetails.push({ code: candidateCode, reason: "invalid", message: `Coupon '${candidateCode}' could not be validated.` });
-            }
-        }
-
-        discountPercent = Math.min(MAX_COUPON_DISCOUNT_PERCENT, discountPercent);
+        const {
+            discountPercent,
+            flatDiscount,
+            referralCode,
+            clickId,
+            appliedCoupons,
+            skippedCoupons,
+            skippedCouponDetails
+        } = await evaluateCheckoutCoupons({ body: req.body, subtotal, customerEmail, userId: req.user?.id });
 
         const { affiliateDiscount, deliveryCharge, founderDeliveryCharge, totalAmount } = calculateCheckoutTotals({
             subtotal,
@@ -598,11 +683,18 @@ export const createOrder = async (req, res) => {
     }
 };
 
-// Cash on Delivery order placement (reuses server-side catalog & total calculation).
-// Note: Meta CAPI Purchase is intentionally NOT fired for COD until the COD Purchase
-// attribution rule (on order placement vs. delivery confirmation) is approved.
+// Cash on Delivery order placement (reuses server-side catalog, coupon & total calculation).
+// Phone OTP verification hook: set REQUIRE_COD_PHONE_OTP=true once an SMS/WhatsApp OTP
+// verifier is wired to verify `req.body.codOtpToken` before order creation.
 export const createCodOrder = async (req, res) => {
     try {
+        if (String(process.env.ENABLE_COD_CHECKOUT || "false").trim().toLowerCase() !== "true") {
+            return res.status(403).json({ error: "Cash on Delivery is currently unavailable." });
+        }
+        if (String(process.env.REQUIRE_COD_PHONE_OTP || "false").trim().toLowerCase() === "true" && !req.body.codOtpToken) {
+            return res.status(400).json({ error: "Phone OTP verification is required for Cash on Delivery." });
+        }
+
         const items = await resolveCatalogItems(req.body.cart);
         const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
         const customer = normalizeCustomer(req.body.customer || { email: req.body.customerEmail });
@@ -610,14 +702,29 @@ export const createCodOrder = async (req, res) => {
             throw new Error("A valid name, email, 10-digit phone number, and valid Indian delivery address with 6-digit pincode are required.");
         }
 
+        const {
+            discountPercent,
+            flatDiscount,
+            referralCode,
+            clickId,
+            appliedCoupons,
+            skippedCoupons,
+            skippedCouponDetails
+        } = await evaluateCheckoutCoupons({ body: req.body, subtotal, customerEmail: customer.email, userId: req.user?.id });
+
         const codFee = Math.max(0, Number(process.env.COD_FEE_INR || 0) || 0);
         const { affiliateDiscount, deliveryCharge, founderDeliveryCharge, totalAmount: baseTotal } = calculateCheckoutTotals({
             subtotal,
-            discountPercent: 0,
-            flatDiscount: 0,
+            discountPercent,
+            flatDiscount,
             founderHandDelivery: false
         });
         const totalAmount = roundCurrency(baseTotal + codFee);
+
+        const maxCodInr = Number(process.env.COD_MAX_ORDER_INR || 0);
+        if (maxCodInr > 0 && totalAmount > maxCodInr) {
+            throw new Error(`Cash on Delivery is available only for orders up to ₹${maxCodInr}. Please pay online via UPI or card.`);
+        }
 
         await reservePaidOrderStock(items);
         const codOrderRef = `cod_${crypto.randomBytes(8).toString("hex")}`;
@@ -634,8 +741,8 @@ export const createCodOrder = async (req, res) => {
                 affiliateDiscount,
                 deliveryCharge: roundCurrency(deliveryCharge + codFee),
                 founderDeliveryCharge,
-                appliedCoupons: [],
-                referral: {},
+                appliedCoupons,
+                referral: { code: referralCode, clickId, discountPercent },
                 totalAmount,
                 inventoryTracked: inventoryTrackingEnabled(),
                 currency: "INR",
@@ -647,11 +754,24 @@ export const createCodOrder = async (req, res) => {
             throw err;
         }
 
-        await Promise.allSettled([sendOrderSideEffects(savedOrder)]);
+        const codSideEffects = [sendOrderSideEffects(savedOrder)];
+        if (getMetaCodPurchaseMode() === "placed") {
+            codSideEffects.push(sendMetaCodPurchase(savedOrder, {
+                consent: req.body.marketingConsent === true,
+                fbp: req.body.marketingConsent === true ? String(req.body.fbp || "").slice(0, 512) : "",
+                fbc: req.body.marketingConsent === true ? String(req.body.fbc || "").slice(0, 512) : "",
+                clientIp: req.body.marketingConsent === true ? String(req.ip || "").slice(0, 128) : "",
+                clientUserAgent: req.body.marketingConsent === true ? String(req.get("user-agent") || "").slice(0, 1000) : "",
+                eventSourceUrl: "https://www.aloraradiance.com/cart"
+            }));
+        }
+        await Promise.allSettled(codSideEffects);
 
         return res.status(201).json({
             status: "success",
             message: "Cash on Delivery order placed successfully.",
+            skippedCoupons,
+            skippedCouponDetails,
             orderData: {
                 id: savedOrder._id,
                 orderId: savedOrder.razorpayOrderId,
@@ -659,7 +779,9 @@ export const createCodOrder = async (req, res) => {
                 paymentStatus: savedOrder.paymentStatus,
                 amount: savedOrder.totalAmount,
                 subtotal: savedOrder.subtotal,
+                affiliateDiscount: savedOrder.affiliateDiscount,
                 deliveryCharge: savedOrder.deliveryCharge,
+                appliedCoupons: savedOrder.appliedCoupons,
                 customer: savedOrder.customer,
                 cart: savedOrder.items
             }

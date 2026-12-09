@@ -127,8 +127,8 @@ export const updateproduct = async (req, res) => {
         if (req.body.isFeatured !== undefined) {
             updateProductData.isFeatured = req.body.isFeatured === 'true' || req.body.isFeatured === true;
         }
-        if (req.body.rating) updateProductData.rating = Number(req.body.rating);
-        if (req.body.totalReviews) updateProductData.totalReviews = Number(req.body.totalReviews);
+        delete updateProductData.rating;
+        delete updateProductData.totalReviews;
 
         const mainImage = req.files?.imagepath?.[0];
         const galleryImages = req.files?.galleryImages || [];
@@ -182,7 +182,6 @@ export const updateProductForSeo = async (req, res) => {
         }
 
         if (req.body.description !== undefined) product.description = req.body.description;
-        if (req.body.rating !== undefined) product.rating = Number(req.body.rating);
         if (req.body.metaTitle !== undefined) product.metaTitle = String(req.body.metaTitle || '').trim();
         if (req.body.metaDescription !== undefined) product.metaDescription = String(req.body.metaDescription || '').trim();
         if (req.body.keywords !== undefined) product.keywords = String(req.body.keywords || '').trim();

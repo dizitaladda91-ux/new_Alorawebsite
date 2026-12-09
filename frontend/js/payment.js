@@ -34,6 +34,33 @@ function clearAllCart() {
 const button = document.getElementById("payNow");
 let signedInCustomer = false;
 let savedCustomer = null;
+let siteCodConfig = { enabled: false, feeInr: 0, maxOrderInr: 0 };
+
+async function initCodUi() {
+    try {
+        const res = await fetch(`${BASE_URL}/api/config/site`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.cod?.enabled) {
+            siteCodConfig = data.cod;
+            const box = document.getElementById("payment-method-box");
+            const feeLabel = document.getElementById("cod-fee-label");
+            if (box) box.classList.remove("hidden");
+            if (feeLabel && Number(data.cod.feeInr) > 0) {
+                feeLabel.textContent = `+ ₹${Number(data.cod.feeInr)} COD fee`;
+            }
+            document.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
+                radio.addEventListener("change", () => {
+                    if (!button) return;
+                    button.innerHTML = radio.value === "cod" && radio.checked
+                        ? 'Place COD Order <i class="fa-solid fa-arrow-right text-xs"></i>'
+                        : 'Pay Now <i class="fa-solid fa-arrow-right text-xs"></i>';
+                });
+            });
+        }
+    } catch (_) {}
+}
+initCodUi();
 function fillSignedInCustomer(user) {
     document.getElementById("custName").value = user.name || "";
     document.getElementById("custEmail").value = user.email || "";
@@ -185,7 +212,11 @@ button?.addEventListener("click", async (e) => {
                 referral = { code: inputCoupon, clickId: null };
             }
         }
-        const response = await fetch(`${BASE_URL}/api/payments/create-order`, {
+        const selectedMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || "prepaid";
+        const isCodOrder = selectedMethod === "cod" && siteCodConfig.enabled;
+        const orderEndpoint = isCodOrder ? `${BASE_URL}/api/payments/create-cod-order` : `${BASE_URL}/api/payments/create-order`;
+
+        const response = await fetch(orderEndpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             credentials: "include",
@@ -202,9 +233,47 @@ button?.addEventListener("click", async (e) => {
             })
         });
         const orderData = await response.json();
+        if (isCodOrder) {
+            if (!response.ok || !orderData.success) {
+                window.showToast(orderData.error || orderData.message || "COD order could not be placed. Please try again.", "error");
+                return;
+            }
+            if (Array.isArray(orderData.skippedCouponDetails) && orderData.skippedCouponDetails.length > 0) {
+                const couponMsgEl = document.getElementById("coupon-message");
+                const messages = orderData.skippedCouponDetails.map((item) => item.message || `Coupon '${item.code}' could not be applied.`);
+                if (couponMsgEl) {
+                    couponMsgEl.innerText = messages.join(" ");
+                    couponMsgEl.className = "text-xs font-semibold mt-2 text-red-600 block";
+                }
+            }
+            clearAllCart();
+            window.showToast(`COD Order placed! Order ID: ${orderData.orderId || ""}`, "success", 5000);
+            setTimeout(() => {
+                window.location.href = orderData.orderId
+                    ? `/track-order?orderId=${encodeURIComponent(orderData.orderId)}`
+                    : "/track-order";
+            }, 1200);
+            return;
+        }
         if (!response.ok || !orderData.order || !orderData.order.id) {
             window.showToast(orderData.error || "Order could not be created. Please try again.", "error");
             return;
+        }
+        if (Array.isArray(orderData.skippedCouponDetails) && orderData.skippedCouponDetails.length > 0) {
+            const couponMsgEl = document.getElementById("coupon-message");
+            const messages = orderData.skippedCouponDetails.map((item) => item.message || `Coupon '${item.code}' could not be applied.`);
+            if (couponMsgEl) {
+                couponMsgEl.innerText = messages.join(" ");
+                couponMsgEl.className = "text-xs font-semibold mt-2 text-red-600 block";
+            }
+            window.showToast(messages[0], "warning", 6000);
+            const proceed = window.confirm(`${messages.join(" ")}\n\nYour updated payable total is ₹${Number(orderData.amount).toFixed(2)}. Do you want to continue to payment?`);
+            if (!proceed) return;
+        } else if (Array.isArray(orderData.skippedCoupons) && orderData.skippedCoupons.length > 0) {
+            const fallbackMsg = orderData.skippedCoupons.map((code) => `Coupon '${code}' could not be applied.`).join(" ");
+            window.showToast(fallbackMsg, "warning", 5000);
+            const proceed = window.confirm(`${fallbackMsg}\n\nYour updated payable total is ₹${Number(orderData.amount).toFixed(2)}. Do you want to continue to payment?`);
+            if (!proceed) return;
         }
         window.trackMarketingEvent?.('InitiateCheckout', {
             value: Number(orderData.amount) || 0,
@@ -213,19 +282,6 @@ button?.addEventListener("click", async (e) => {
             content_ids: cartItems.map((item) => String(item.productId || item.id || item._id || '')),
             num_items: cartItems.reduce((sum, item) => sum + (Number(item.qty || item.quantity) || 0), 0)
         });
-        if (Array.isArray(orderData.skippedCouponDetails) && orderData.skippedCouponDetails.length > 0) {
-            const couponMsgEl = document.getElementById("coupon-message");
-            const messages = orderData.skippedCouponDetails.map((item) => item.message || `Coupon '${item.code}' could not be applied.`);
-            if (couponMsgEl) {
-                couponMsgEl.innerText = messages.join(" ");
-                couponMsgEl.className = "text-xs font-semibold mt-2 text-red-600 block";
-            }
-            messages.forEach((msg) => window.showToast(msg, "warning", 6000));
-        } else if (Array.isArray(orderData.skippedCoupons) && orderData.skippedCoupons.length > 0) {
-            orderData.skippedCoupons.forEach((code) => {
-                window.showToast(`Coupon '${code}' could not be applied.`, "warning", 5000);
-            });
-        }
         if (Number(orderData.affiliateDiscount) > 0) {
             window.showToast(`Referral discount applied: ₹${Number(orderData.affiliateDiscount).toFixed(2)}`, "success");
         }
@@ -233,7 +289,7 @@ button?.addEventListener("click", async (e) => {
             "key": orderData.razorpay_key_id,
             "amount": orderData.order.amount,
             "currency": orderData.order.currency,
-            "name": "ALORA PRODUCTS",
+            "name": "Alora Radiance",
             "description": "Product Purchase",
             "order_id": orderData.order.id,
             "config": {

@@ -28,7 +28,7 @@ const router = express.Router();
 const protectView = async (req, res, next) => {
   const token = req.cookies?.token;
   if (!token) {
-    return res.redirect("/login.html");
+    return res.redirect("/login");
   }
 
   if (!process.env.JWT_SECRET) {
@@ -42,26 +42,26 @@ const protectView = async (req, res, next) => {
       const session = await getSessionById(decoded.sid);
       if (!session || session.userId !== String(decoded.id) || session.role !== decoded.role) {
         res.clearCookie("token");
-        return res.redirect("/login.html");
+        return res.redirect("/login");
       }
     }
     const user = await User.findById(decoded.id).select("role").lean();
     if (!user || user.role !== decoded.role) {
       res.clearCookie("token");
-      return res.redirect("/login.html");
+      return res.redirect("/login");
     }
     req.user = { ...decoded, role: user.role };
     next();
   } catch (error) {
     res.clearCookie("token");
-    return res.redirect("/login.html");
+    return res.redirect("/login");
   }
 };
 
 const authorizeRoles = (...roles) => {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {
-      return res.redirect("/index.html"); 
+      return res.redirect("/"); 
     }
     next();
   };

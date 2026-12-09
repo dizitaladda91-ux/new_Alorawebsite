@@ -2,8 +2,9 @@ import Order from "../models/order.models.js";
 import SimpleProduct from "../models/product.models.js";
 import getRazorpay from "../config/razorpay.js";
 import { sendShippingEmail } from "../services/email.service.js";
+import { getMetaCodPurchaseMode, sendMetaCodPurchase } from "./payment.controllers.js";
 
-const allowedStatuses = ["paid", "processing", "packed", "shipped", "delivered", "cancelled", "refunded"];
+const allowedStatuses = ["paid", "cod_pending", "processing", "packed", "shipped", "delivered", "cancelled", "refunded"];
 
 const restoreOrderStock = async (order) => {
   if (order.stockRestoredAt) return;
@@ -122,6 +123,11 @@ export const updateAdminOrderStatus = async (req, res) => {
     if (orderStatus === "shipped" && previousOrder.orderStatus !== "shipped") {
       sendShippingEmail(order).catch((error) => console.error("Shipping email failed:", error.message));
     }
+    if (orderStatus === "delivered" && previousOrder.orderStatus !== "delivered" && previousOrder.paymentMethod === "cod" && getMetaCodPurchaseMode() === "delivered") {
+      sendMetaCodPurchase(order, { consent: true }).catch((metaErr) => {
+        console.warn("Meta CAPI COD delivered Purchase failed:", metaErr?.message || "Unknown error");
+      });
+    }
 
     return res.status(200).json({ success: true, data: order, message: "Order status updated." });
   } catch {
@@ -151,6 +157,36 @@ export const refundAdminOrder = async (req, res) => {
   let claimedOrder = null;
   try {
     const reason = String(req.body.reason || "Requested by admin").trim().slice(0, 250);
+    const existingOrder = await Order.findById(req.params.id).lean();
+    if (!existingOrder) {
+      return res.status(404).json({ success: false, message: "Order not found." });
+    }
+    if (existingOrder.paymentMethod === "cod" || existingOrder.paymentStatus === "cod_pending") {
+      if (existingOrder.paymentStatus === "refunded") {
+        return res.status(400).json({ success: false, message: "This COD order is already marked for manual refund." });
+      }
+      const updatedCod = await Order.findByIdAndUpdate(
+        existingOrder._id,
+        {
+          $set: {
+            paymentStatus: "refunded",
+            orderStatus: "cancelled",
+            "refund.processing": false,
+            "refund.amount": existingOrder.totalAmount,
+            "refund.reason": `Manual COD refund required: ${reason}`,
+            "refund.refundedAt": new Date()
+          }
+        },
+        { returnDocument: "after" }
+      ).lean();
+      return res.status(200).json({
+        success: true,
+        manualRefundRequired: true,
+        data: updatedCod,
+        message: "COD order cannot be refunded through Razorpay. Marked for manual refund."
+      });
+    }
+
     claimedOrder = await Order.findOneAndUpdate({
       _id: req.params.id,
       paymentStatus: "paid",

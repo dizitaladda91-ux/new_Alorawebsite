@@ -132,7 +132,7 @@ export const handleChatbotMessage = async (req, res) => {
         const lowerMsg = queryText.toLowerCase();
 
         // 1. Check for Order Tracking Intent
-        const orderMatch = queryText.match(/\b(pay_[A-Za-z0-9]+|order_[A-Za-z0-9]+)\b/i);
+        const orderMatch = queryText.match(/\b((?:pay|order|cod|cod_pay_cod)_[A-Za-z0-9_]+)\b/i);
         const isOrderQuery = lowerMsg.includes("order") || lowerMsg.includes("track") || lowerMsg.includes("delivery") || lowerMsg.includes("status") || lowerMsg.includes("where is my");
 
         if (isOrderQuery || orderMatch) {
@@ -231,7 +231,7 @@ User Question: "${queryText}"
 
 Reply as BENÉ following all rules strictly.`;
 
-                const geminiModel = String(process.env.GEMINI_MODEL || "gemini-2.5-flash").trim();
+                const geminiModel = String(process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
                 const geminiRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${apiKey}`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
@@ -262,6 +262,9 @@ Reply as BENÉ following all rules strictly.`;
                             }))
                         });
                     }
+                    console.warn("Gemini Chatbot API returned empty reply, using rule-based fallback.");
+                } else {
+                    console.warn("Gemini Chatbot API failed (HTTP %s), using rule-based fallback.", geminiRes.status);
                 }
             } catch (aiErr) {
                 console.warn("Gemini Chatbot API error, falling back to rule-based engine:", aiErr.message);
@@ -285,13 +288,7 @@ Reply as BENÉ following all rules strictly.`;
                 : preferredLang === "hindi"
                     ? `Alora Radiance के प्रोडक्ट्स पैराबेन-फ्री, सल्फेट-फ्री, क्रुएल्टी-फ्री और 48-घंटे पैच टेस्टेड हैं। अधिक जानकारी के लिए सपोर्ट टीम से बात करें: ${SUPPORT_CONTACT}`
                     : `Alora Radiance ke formulations paraben-free, sulphate-free, cruelty-free hain, 48-hour human volunteer patch tested hain, aur Drugs & Cosmetics Act ke under licensed facility me bante hain. Official reports ke liye support team se baat karein: ${SUPPORT_CONTACT}`;
-        } else if (lowerMsg.includes("hello") || lowerMsg.includes("hi") || lowerMsg.includes("hey") || lowerMsg.includes("namaste") || lowerMsg.includes("bene")) {
-            reply = preferredLang === "english"
-                ? "Hi, I'm BENÉ, your skincare guide at Alora Radiance. What is your skin type — oily, dry, combination, sensitive, or normal?"
-                : preferredLang === "hindi"
-                    ? "नमस्ते, मैं BENÉ हूँ, Alora Radiance की स्किनकेयर गाइड। आपकी स्किन टाइप क्या है — ऑयली, ड्राई, कॉम्बिनेशन, सेंसिटिव या नॉर्मल?"
-                    : "Hi, main BENÉ hoon, Alora Radiance ki skincare guide. Aapki skin type kya hai? Oily, dry, combination, sensitive ya normal?";
-        } else if (lowerMsg.includes("cancel")) {
+        } else if (/\b(cancel|cancellation)\b/i.test(lowerMsg)) {
             reply = preferredLang === "english"
                 ? `Orders can be cancelled before they are processed or shipped. Once dispatched, cancellation may not be possible. For cancellation requests, contact support: ${SUPPORT_CONTACT}`
                 : preferredLang === "hindi"
@@ -303,31 +300,31 @@ Reply as BENÉ following all rules strictly.`;
                 : preferredLang === "hindi"
                     ? "ऑर्डर करने के लिए https://www.aloraradiance.com/products पर प्रोडक्ट चुनें, Add to Cart पर क्लिक करें, फिर Cart में जाकर एड्रेस भरें और Razorpay (UPI, कार्ड या नेटबैंकिंग) से पेमेंट करें।"
                     : "Order karne ke liye https://www.aloraradiance.com/products par product chunein, Add to Cart karein, phir Cart me address daal kar Razorpay (UPI, card ya netbanking) se payment complete karein.";
-        } else if (lowerMsg.includes("offer") || lowerMsg.includes("discount") || lowerMsg.includes("coupon") || lowerMsg.includes("combo")) {
+        } else if (/\b(offer|offers|discount|coupon|coupons|combo|combos)\b/i.test(lowerMsg)) {
             reply = preferredLang === "english"
                 ? "Combos save up to 25% vs buying individually (like Hydration Duo at ₹1,399 or Travel Kit at ₹149). You also get free shipping on ₹499+ and can apply coupons like WINTER20, ALORA15 (above ₹2,000), or ALORA398 in Cart."
                 : preferredLang === "hindi"
                     ? "कॉम्बो पैक्स में सिंगल प्रोडक्ट्स की तुलना में 25% तक की बचत होती है, ₹499+ पर फ्री शिपिंग मिलती है, और आप कार्ट में WINTER20, ALORA15 (₹2,000+ पर) या ALORA398 कूपन लगा सकते हैं।"
                     : "Combos lene par individual products ke comparison me 25% tak savings hoti hai (jaise Hydration Duo ₹1,399 aur Travel Kit ₹149). ₹499+ par free shipping hai aur Cart me WINTER20, ALORA15 (₹2,000+ par) ya ALORA398 coupon laga sakte ho.";
-        } else if (lowerMsg.includes("brand") || lowerMsg.includes("alora") && lowerMsg.includes("why")) {
+        } else if (lowerMsg.includes("brand") || (lowerMsg.includes("alora") && lowerMsg.includes("why"))) {
             reply = preferredLang === "english"
                 ? "Alora Radiance pairs Indian botanicals like saffron and shea butter with everyday actives like niacinamide and hyaluronic acid — cruelty-free, paraben-free, sulphate-free, and 48-hour patch tested."
                 : preferredLang === "hindi"
                     ? "Alora Radiance केसर और शिया बटर जैसे बॉटैनिकल तत्वों को नियासिनमाइड और हयालूरोनिक एसिड के साथ जोड़ता है — क्रुएल्टी-फ्री, पैराबेन-फ्री, सल्फेट-फ्री और 48-घंटे पैच टेस्टेड।"
                     : "Alora Radiance saffron aur shea butter jaise botanicals ko niacinamide aur hyaluronic acid ke saath pair karta hai — cruelty-free, paraben-free, sulphate-free aur 48-hour patch tested.";
-        } else if (lowerMsg.includes("return") || lowerMsg.includes("refund") || lowerMsg.includes("रिटर्न")) {
+        } else if (/\b(return|returns|refund|refunds)\b/i.test(lowerMsg) || lowerMsg.includes("रिटर्न")) {
             reply = preferredLang === "english"
                 ? `We offer a 7-day easy return/replacement policy for unused products in original packaging, and refunds are processed within 5–7 business days after quality verification. Need help? Contact support: ${SUPPORT_CONTACT}`
                 : preferredLang === "hindi"
                     ? `हमारी 7-दिन की आसान रिटर्न/रिप्लेसमेंट पॉलिसी है (अप्रयुक्त प्रोडक्ट्स और ओरिजिनल पैकेजिंग के लिए), और रिफंड 5–7 कार्यदिवसों में प्रोसेस होता है। सहायता के लिए संपर्क करें: ${SUPPORT_CONTACT}`
                     : `Hamari 7-day easy return/replacement policy hai unused products ke liye jo original packaging me hon, aur refunds quality check ke baad 5–7 business days me process hote hain. Refund help ke liye support team se baat karein: ${SUPPORT_CONTACT}`;
-        } else if (lowerMsg.includes("shipping") || lowerMsg.includes("delivery") || lowerMsg.includes("charges") || lowerMsg.includes("शिपिंग")) {
+        } else if (/\b(shipping|delivery|charges|track|tracking)\b/i.test(lowerMsg) || lowerMsg.includes("शिपिंग")) {
             reply = preferredLang === "english"
-                ? "We offer free shipping across India on orders above ₹499, and standard delivery takes 3–5 business days. Would you like product suggestions for your skin type?"
+                ? "We offer free shipping across India on orders above ₹499 (₹40 below ₹499), and standard delivery takes 3–5 business days. You can track orders at https://www.aloraradiance.com/track-order using your Order ID or Payment ID."
                 : preferredLang === "hindi"
-                    ? "₹499 से अधिक के सभी ऑर्डर पर पूरे भारत में फ्री शिपिंग है, और डिलीवरी में 3–5 कार्यदिवस लगते हैं। क्या मैं आपकी स्किन टाइप के हिसाब से प्रोडक्ट सुझाऊँ?"
-                    : "₹499 se upar ke sabhi orders par poore India me free shipping hai, aur standard delivery 3–5 business days leti hai. Kya main aapki skin type ke hisaab se koi product suggest karun?";
-        } else if (lowerMsg.includes("contact") || lowerMsg.includes("support") || lowerMsg.includes("human") || lowerMsg.includes("email")) {
+                    ? "₹499 से अधिक के सभी ऑर्डर पर पूरे भारत में फ्री शिपिंग है, और डिलीवरी में 3–5 कार्यदिवस लगते हैं। आप https://www.aloraradiance.com/track-order पर अपना ऑर्डर ट्रैक कर सकते हैं।"
+                    : "₹499 se upar ke sabhi orders par poore India me free shipping hai (₹499 se kam par ₹40), aur standard delivery 3–5 business days leti hai. Order track karne ke liye https://www.aloraradiance.com/track-order par Order ID ya Payment ID daalein.";
+        } else if (/\b(contact|support|human|email)\b/i.test(lowerMsg)) {
             reply = preferredLang === "english"
                 ? `Please reach out to our support team for this. Support contact: ${SUPPORT_CONTACT}`
                 : preferredLang === "hindi"
@@ -339,6 +336,12 @@ Reply as BENÉ following all rules strictly.`;
                 : preferredLang === "hindi"
                     ? "ये Alora Radiance प्रोडक्ट्स आपकी ज़रूरत के हिसाब से उपयुक्त हो सकते हैं (पहली बार उपयोग से पहले पैच टेस्ट ज़रूर करें)। क्या आप सुबह-रात का रूटीन जानना चाहेंगे?"
                     : "Yeh Alora Radiance products aapki zaroorat ke hisaab se check kar sakte hain (pehli baar use karne se pehle patch test zaroor karein). Kya aap chahte hain ki main subah-raat ka simple routine bataun?";
+        } else if (/\b(hello|hi|hey|namaste|bene)\b/i.test(lowerMsg)) {
+            reply = preferredLang === "english"
+                ? "Hi, I'm BENÉ, your skincare guide at Alora Radiance. What is your skin type — oily, dry, combination, sensitive, or normal?"
+                : preferredLang === "hindi"
+                    ? "नमस्ते, मैं BENÉ हूँ, Alora Radiance की स्किनकेयर गाइड। आपकी स्किन टाइप क्या है — ऑयली, ड्राई, कॉम्बिनेशन, सेंसिटिव या नॉर्मल?"
+                    : "Hi, main BENÉ hoon, Alora Radiance ki skincare guide. Aapki skin type kya hai? Oily, dry, combination, sensitive ya normal?";
         } else {
             reply = preferredLang === "english"
                 ? "Hi, I'm BENÉ, your skincare guide at Alora Radiance. What is your skin type — oily, dry, combination, sensitive, or normal?"

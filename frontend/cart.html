@@ -263,6 +263,24 @@
                         </div>
                     </div>
 
+                    <div id="payment-method-box" class="hidden mt-5 pt-4 border-t border-[#ECE4CE] space-y-2">
+                        <p class="text-xs font-bold uppercase tracking-wider text-ink">Payment Method</p>
+                        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-[#E6DAC0] cursor-pointer hover:border-[#205D96] transition text-xs font-semibold text-ink">
+                            <span class="flex items-center gap-2">
+                                <input type="radio" name="paymentMethod" value="prepaid" checked class="accent-[#205D96]">
+                                <span>UPI / Card / NetBanking</span>
+                            </span>
+                            <span class="text-[11px] text-sage font-bold">Instant</span>
+                        </label>
+                        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-[#E6DAC0] cursor-pointer hover:border-[#205D96] transition text-xs font-semibold text-ink">
+                            <span class="flex items-center gap-2">
+                                <input type="radio" name="paymentMethod" value="cod" class="accent-[#205D96]">
+                                <span>Cash on Delivery (COD)</span>
+                            </span>
+                            <span id="cod-fee-label" class="text-[11px] text-ash font-medium">Pay on delivery</span>
+                        </label>
+                    </div>
+
                     <button id="payNow" class="w-full bg-[#E8A33D] text-[#2B1E16] py-3.5 rounded-xl font-semibold text-sm tracking-[0.15em] uppercase shadow-sm hover:bg-[#D48D2A] transition mt-6 flex items-center justify-center gap-2">
                         Pay Now <i class="fa-solid fa-arrow-right text-xs"></i>
                     </button>

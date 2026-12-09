@@ -34,15 +34,17 @@ export const getMyOrders = async (req, res) => {
   }
 };
 
-// Public lookup by Razorpay Order ID or Payment ID only — both are long random
-// tokens (not guessable like a phone number), so an exact match on either is
-// safe without also requiring a second secret like the customer's phone.
+// Public lookup by Razorpay Order/Payment ID or COD Order reference — both are long random
+// tokens, so an exact match on either is safe without requiring a second secret.
+export const isValidTrackingIdentifier = (identifier) =>
+  /^(?:order|pay|cod|cod_pay_cod)_[A-Za-z0-9_]+$/.test(String(identifier || "").trim());
+
 export const trackOrder = async (req, res) => {
   try {
     const rawIdentifier = req.query.orderId || req.query.trackingId || req.query.query || req.params.query || "";
     const identifier = String(rawIdentifier).trim();
-    if (!/^(?:order|pay)_[A-Za-z0-9]+$/.test(identifier)) {
-      return res.status(400).json({ success: false, message: "Enter a valid Razorpay Order ID or Payment ID." });
+    if (!isValidTrackingIdentifier(identifier)) {
+      return res.status(400).json({ success: false, message: "Enter a valid Order ID or Payment ID." });
     }
 
     const searchConditions = [

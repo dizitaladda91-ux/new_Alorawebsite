@@ -21,8 +21,8 @@ const DEFAULT_INGREDIENTS = [
             { heading: "Can saffron be part of a daily routine?", body: "A saffron-containing product may be used as directed on its label. There is no single routine that suits everyone, so consider your existing products, skin preferences, and the product's instructions. Introduce it gradually, avoid using more than directed, and ask a dermatologist if you need advice tailored to your skin." }
         ],
         imageUrl: "/static/4.webp",
-        imageAlt: "Alora Radiance saffron face serum",
-        productSlugs: ["alora-niacinamide-glow-serum"]
+        imageAlt: "Alora Radiance Brightening & Hydrating Face Serum",
+        productSlugs: ["brightening-hydrating-face-serum"]
     },
     {
         slug: "niacinamide",
@@ -40,8 +40,8 @@ const DEFAULT_INGREDIENTS = [
             { heading: "Can niacinamide be combined with other products?", body: "Many skincare products combine niacinamide with other ingredients, but how to layer them depends on the specific formulas. Follow the directions for each product and introduce new products separately. If you use prescription skincare or have concerns about combining products, ask a healthcare professional for guidance." }
         ],
         imageUrl: "/static/4.webp",
-        imageAlt: "Alora Radiance serum featuring niacinamide",
-        productSlugs: ["alora-niacinamide-glow-serum", "alora-gentle-hydrating-face-wash"]
+        imageAlt: "Alora Radiance Brightening & Hydrating Face Serum featuring niacinamide",
+        productSlugs: ["brightening-hydrating-face-serum", "purifying-glow-face-wash"]
     },
     {
         slug: "hyaluronic-acid",
@@ -59,8 +59,8 @@ const DEFAULT_INGREDIENTS = [
             { heading: "How to add it to a simple routine", body: "Keep the rest of your routine familiar when introducing a new hyaluronic acid product. Use it at the step and frequency indicated on the label, then apply other products in the order recommended by their manufacturers. If your skin feels uncomfortable, pause the new product and review its directions." }
         ],
         imageUrl: "/static/3.webp",
-        imageAlt: "Alora Radiance hydration skincare with hyaluronic acid",
-        productSlugs: ["alora-intense-hydration-body-lotion", "alora-niacinamide-glow-serum"]
+        imageAlt: "Alora Radiance Soothing Body Lotion and Face Serum with hyaluronic acid",
+        productSlugs: ["soothing-body-lotion", "brightening-hydrating-face-serum"]
     },
     {
         slug: "shea-butter",
@@ -78,8 +78,8 @@ const DEFAULT_INGREDIENTS = [
             { heading: "Is shea butter right for every routine?", body: "Skin preferences vary, and no single ingredient or texture is right for everyone. Consider the complete formula and how it feels on your skin. If you have a known sensitivity, allergy, or ongoing skin concern, check the label carefully and speak with a dermatologist or other qualified professional." }
         ],
         imageUrl: "/static/3.webp",
-        imageAlt: "Alora Radiance face cream with nourishing ingredients",
-        productSlugs: ["alora-intense-hydration-body-lotion", "alora-deep-nourishing-face-cream"]
+        imageAlt: "Alora Radiance Soothing Body Lotion and Face Cream + Sunscreen SPF 30++",
+        productSlugs: ["soothing-body-lotion", "face-cream-sunscreen-spf-30"]
     },
     {
         slug: "salicylic-acid",
@@ -116,8 +116,8 @@ const DEFAULT_INGREDIENTS = [
             { heading: "Choosing an exfoliating scrub", body: "Review the full ingredient list, directions, and warnings before use. Choose a product that feels comfortable when applied gently and use it only as directed. For persistent concerns such as acne or irritation, seek advice from a qualified healthcare professional." }
         ],
         imageUrl: "/static/hero_banner_scrub_desk.webp",
-        imageAlt: "Alora Radiance Gentle Exfoliating Walnut Scrub",
-        productSlugs: ["gentle-exfoliating-walnut-scrub"]
+        imageAlt: "Alora Radiance Soothing Face Scrub",
+        productSlugs: ["soothing-face-scrub"]
     }
 ];
 

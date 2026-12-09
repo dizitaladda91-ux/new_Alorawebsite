@@ -4,7 +4,7 @@ import { CACHE_TTL, getOrSetCache, invalidateCachePrefix } from "../services/cac
 // NOTE: Live FAQs are stored in MongoDB's `faqs` collection. After deploying these updated
 // defaults, review/replace existing FAQ documents in MongoDB via the SEO FAQ admin panel (/seofaq)
 // or by clearing the `faqs` collection so these compliant defaults seed cleanly.
-const BASE_DEFAULT_FAQS = [
+export const BASE_DEFAULT_FAQS = [
     {
         question: "What is Alora Radiance known for?",
         answer: "Alora Radiance offers gentle everyday skincare formulated without parabens or sulphates, cruelty-free, and 48-hour patch tested. Our products are manufactured in a facility licensed under the Drugs & Cosmetics Act with full ingredient transparency.",
@@ -61,7 +61,7 @@ const BASE_DEFAULT_FAQS = [
     }
 ];
 
-const PAGES = ["Landing Page", "About Us", "Shop / Products", "Blog Page"];
+export const FAQ_PAGES = ["Landing Page", "About Us", "Shop / Products", "Blog Page"];
 
 const ensurePageFaqsSeeded = async () => {
     // 1. Migrate legacy categories
@@ -71,7 +71,7 @@ const ensurePageFaqsSeeded = async () => {
     );
 
     // 2. For each of the 4 pages, ensure FAQs exist
-    for (const pageName of PAGES) {
+    for (const pageName of FAQ_PAGES) {
         const count = await Faq.countDocuments({ category: pageName });
         if (count === 0) {
             const seedItems = BASE_DEFAULT_FAQS.map((faq, idx) => ({

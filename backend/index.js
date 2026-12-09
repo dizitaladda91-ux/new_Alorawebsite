@@ -137,6 +137,7 @@ app.use(helmet({
       ],
       frameSrc: ["'self'", "https://checkout.razorpay.com", "https://www.youtube.com", "https://www.youtube-nocookie.com", "https://maps.google.com", "https://www.google.com"],
       mediaSrc: ["'self'", "blob:", "https://res.cloudinary.com"],
+      workerSrc: ["'self'", "blob:"],
       formAction: ["'self'", "https://checkout.razorpay.com", "https://api.razorpay.com"],
       ...(process.env.NODE_ENV === "production" ? { upgradeInsecureRequests: [] } : {})
     }
@@ -221,6 +222,11 @@ app.get('/api/config/site', async (req, res) => {
     },
     shipping: {
       freeThreshold: 499
+    },
+    cod: {
+      enabled: String(process.env.ENABLE_COD_CHECKOUT || '').trim().toLowerCase() === 'true',
+      feeInr: Math.max(0, Number(process.env.COD_FEE_INR || 0) || 0),
+      maxOrderInr: Math.max(0, Number(process.env.COD_MAX_ORDER_INR || 0) || 0)
     },
     navigation: {
       skinTypes: ['oily', 'dry', 'combination', 'sensitive', 'normal'],

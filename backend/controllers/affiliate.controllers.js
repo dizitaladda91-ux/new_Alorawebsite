@@ -65,6 +65,15 @@ export const trackReferralClick = async (req, res) => {
       }
     }
 
+    if (["WINTER20", "ALORA15", "ALORA398"].includes(code)) {
+      return res.status(200).json({
+        success: true,
+        builtInCoupon: true,
+        code,
+        message: `Built-in coupon '${code}' can be applied directly in the cart.`
+      });
+    }
+
     if (["GLOW10", "DIWALI20"].includes(code)) {
       return res.status(400).json({ success: false, message: `Coupon '${code}' is no longer available.` });
     }
@@ -78,13 +87,16 @@ export const trackReferralClick = async (req, res) => {
     }
 
     const clickId = `clk_${crypto.randomBytes(8).toString("hex")}`;
-    await AffiliateClick.create({
-      referralId: referral._id,
-      clickId,
-      landingPage: String(req.body.landingPage || "/cart").slice(0, 200),
-      ipAddress: String(req.ip || "").slice(0, 64),
-      userAgent: String(req.get("user-agent") || "").slice(0, 500)
-    });
+    await Promise.all([
+      AffiliateClick.create({
+        referralId: referral._id,
+        clickId,
+        landingPage: String(req.body.landingPage || "/cart").slice(0, 500),
+        ipAddress: String(req.ip || "").slice(0, 64),
+        userAgent: String(req.get("user-agent") || "").slice(0, 500)
+      }),
+      AffiliateReferral.updateOne({ _id: referral._id }, { $inc: { totalClicks: 1 } })
+    ]);
 
     // External affiliation platform sync is best-effort; never fail the customer cart.
     createAffiliateClick({ referralCode: code }).catch((syncErr) => {
