@@ -39,7 +39,7 @@ export const sendMail = async (mailOptions) => {
     }
     try {
         const info = await transporter.sendMail({
-            from: `"ALORA PRODUCTS" <${process.env.EMAIL_USER}>`,
+            from: `"Alora Radiance" <${process.env.EMAIL_USER}>`,
             ...mailOptions
         });
         console.log("✅ Email sent successfully:", {
@@ -92,19 +92,94 @@ export const sendShippingEmail = async (order) => {
         : "";
     const linkText = courierLink ? `Track your shipment: ${courierLink}` : "";
 
+    const trackPageUrl = `https://www.aloraradiance.com/track-order?orderId=${encodeURIComponent(razorpayOrderId)}`;
+
     await sendMail({
         to: customer.email,
         subject: `Your order has shipped — ${razorpayOrderId}`,
-        text: `Hi ${customer.name},\n\nGreat news — your ALORA PRODUCTS order is on its way!\n\nOrder ID: ${razorpayOrderId}\n${trackingLine}\n${linkText}\n\nDelivery address: ${customer.address}`,
+        text: `Hi ${customer.name},\n\nGreat news — your Alora Radiance order is on its way!\n\nOrder ID: ${razorpayOrderId}\n${trackingLine}\n${linkText}\nTrack on Alora Radiance: ${trackPageUrl}\n\nDelivery address: ${customer.address}`,
         html: `
-            <div style="font-family:Arial,sans-serif;color:#3B2418;background-color:#F2EBDA;line-height:1.5;padding:20px">
-                <h2 style="margin-top:0;padding:14px;background-color:#3B2418;color:#F2EBDA">Your order is on its way 🚚</h2>
+            <div style="font-family:Arial,sans-serif;color:#16233A;background-color:#F3EDE0;line-height:1.5;padding:20px">
+                <h2 style="margin-top:0;padding:14px;background-color:#16233A;color:#F3EDE0">Your order is on its way</h2>
                 <p>Hi ${escapeHtml(customer.name)},</p>
-                <p>Great news — your ALORA PRODUCTS order has shipped.</p>
+                <p>Great news — your Alora Radiance order has shipped.</p>
                 <p><strong>Order ID:</strong> ${escapeHtml(razorpayOrderId)}<br>
                 <strong>${escapeHtml(trackingLine)}</strong></p>
                 ${linkHtml}
+                <p><a href="${trackPageUrl}" style="color:#1F4E8C;font-weight:600;">Track your order on Alora Radiance</a></p>
                 <p><strong>Delivery address:</strong><br>${escapeHtml(customer.address).replace(/\n/g, "<br>")}</p>
+            </div>
+        `
+    });
+};
+
+const STATUS_EMAIL_META = {
+    paid: {
+        subject: "Order Confirmed",
+        heading: "Order Confirmed",
+        message: "Your payment is confirmed and we are getting your order ready."
+    },
+    cod_pending: {
+        subject: "COD Order Confirmed",
+        heading: "Cash on Delivery Order Confirmed",
+        message: "Your Cash on Delivery order is confirmed and queued for processing."
+    },
+    processing: {
+        subject: "Your Order is Being Processed",
+        heading: "Your Order is Being Processed",
+        message: "We are preparing and quality-checking your skincare items for dispatch."
+    },
+    packed: {
+        subject: "Your Order Has Been Packed",
+        heading: "Your Order is Packed & Ready for Dispatch",
+        message: "Your items have been securely packed and will be handed over to our courier partner soon."
+    },
+    delivered: {
+        subject: "Your Order Has Been Delivered",
+        heading: "Order Delivered",
+        message: "Your Alora Radiance order has been delivered. Thank you for shopping with us!"
+    },
+    cancelled: {
+        subject: "Your Order Has Been Cancelled",
+        heading: "Order Cancelled",
+        message: "Your order has been cancelled. Contact info@aloraradiance.com if you need any help."
+    },
+    refunded: {
+        subject: "Order Refund Update",
+        heading: "Order Refund Initiated",
+        message: "A refund has been initiated for your order."
+    }
+};
+
+export const sendOrderStatusEmail = async (order) => {
+    const { customer, orderStatus, razorpayOrderId, paymentMethod, totalAmount } = order || {};
+    if (!customer?.email || !orderStatus) return;
+
+    const meta = STATUS_EMAIL_META[orderStatus] || {
+        subject: `Order Status Update (${orderStatus})`,
+        heading: `Order Status: ${orderStatus}`,
+        message: `Your order status has been updated to "${orderStatus}".`
+    };
+    const trackPageUrl = `https://www.aloraradiance.com/track-order?orderId=${encodeURIComponent(razorpayOrderId)}`;
+    const amountLabel = paymentMethod === "cod" ? "Amount payable on delivery" : "Total amount";
+    const formattedTotal = `₹${Number(totalAmount || 0).toFixed(2)}`;
+
+    await sendMail({
+        to: customer.email,
+        subject: `${meta.subject} — ${razorpayOrderId}`,
+        text: `Hi ${customer.name},\n\n${meta.message}\n\nOrder ID: ${razorpayOrderId}\nCurrent Status: ${orderStatus}\n${amountLabel}: ${formattedTotal}\nTrack your order: ${trackPageUrl}\n\nThank you,\nAlora Radiance`,
+        html: `
+            <div style="font-family:Arial,sans-serif;color:#16233A;background-color:#F3EDE0;line-height:1.5;padding:20px">
+                <h2 style="margin-top:0;padding:14px;background-color:#16233A;color:#F3EDE0">${escapeHtml(meta.heading)}</h2>
+                <p>Hi ${escapeHtml(customer.name)},</p>
+                <p>${escapeHtml(meta.message)}</p>
+                <p>
+                    <strong>Order ID:</strong> ${escapeHtml(razorpayOrderId)}<br>
+                    <strong>Current Status:</strong> ${escapeHtml(orderStatus.toUpperCase())}<br>
+                    <strong>${amountLabel}:</strong> ${formattedTotal}
+                </p>
+                <p><a href="${trackPageUrl}" style="display:inline-block;padding:10px 16px;background-color:#1F4E8C;color:#FFFFFF;text-decoration:none;border-radius:6px;font-weight:600;">Track Order Progress</a></p>
+                <p style="font-size:12px;color:#6B6F78;">Need help? Reply or write to <a href="mailto:info@aloraradiance.com">info@aloraradiance.com</a>.</p>
             </div>
         `
     });

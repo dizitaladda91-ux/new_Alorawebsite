@@ -1,7 +1,7 @@
 import Order from "../models/order.models.js";
 import SimpleProduct from "../models/product.models.js";
 import getRazorpay from "../config/razorpay.js";
-import { sendShippingEmail } from "../services/email.service.js";
+import { sendOrderStatusEmail, sendShippingEmail } from "../services/email.service.js";
 import { getMetaCodPurchaseMode, sendMetaCodPurchase } from "./payment.controllers.js";
 
 const allowedStatuses = ["paid", "cod_pending", "processing", "packed", "shipped", "delivered", "cancelled", "refunded"];
@@ -117,11 +117,14 @@ export const updateAdminOrderStatus = async (req, res) => {
     const order = await Order.findByIdAndUpdate(req.params.id, update, { returnDocument: 'after', runValidators: true }).lean();
     if (!order) return res.status(404).json({ success: false, message: "Order not found." });
 
-    // Fire the shipping email only on the actual transition into "shipped".
-    // Never awaited into the response — a slow/failed email must not delay
-    // or break the status-update response the admin is waiting on.
-    if (orderStatus === "shipped" && previousOrder.orderStatus !== "shipped") {
-      sendShippingEmail(order).catch((error) => console.error("Shipping email failed:", error.message));
+    // Fire status update email on any genuine transition (rich shipping email for "shipped",
+    // progress update email for processing/packed/delivered/cancelled/etc.).
+    // Never awaited into the response — a slow/failed email must not delay admin updates.
+    if (orderStatus !== previousOrder.orderStatus) {
+      const emailPromise = orderStatus === "shipped"
+        ? sendShippingEmail(order)
+        : sendOrderStatusEmail(order);
+      emailPromise.catch((error) => console.error("Order status email failed:", error.message));
     }
     if (orderStatus === "delivered" && previousOrder.orderStatus !== "delivered" && previousOrder.paymentMethod === "cod" && getMetaCodPurchaseMode() === "delivered") {
       sendMetaCodPurchase(order, { consent: true }).catch((metaErr) => {

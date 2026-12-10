@@ -913,7 +913,9 @@ export const createCodOrder = async (req, res) => {
         await Promise.allSettled(codSideEffects);
 
         return res.status(201).json({
+            success: true,
             status: "success",
+            orderId: savedOrder.razorpayOrderId,
             message: "Cash on Delivery order placed successfully.",
             skippedCoupons,
             skippedCouponDetails,

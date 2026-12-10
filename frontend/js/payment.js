@@ -160,7 +160,8 @@ async function startCodOtpVerification(basePayload) {
                 })
             });
             const orderData = await response.json();
-            if (!response.ok || !orderData.success) {
+            const isCodSuccess = response.ok && (orderData.success === true || orderData.status === "success");
+            if (!isCodSuccess) {
                 if (errEl) {
                     errEl.textContent = orderData.error || orderData.message || "OTP verification failed.";
                     errEl.classList.remove("hidden");
@@ -175,14 +176,28 @@ async function startCodOtpVerification(basePayload) {
                     couponMsgEl.className = "text-xs font-semibold mt-2 text-red-600 block";
                 }
             }
+            const confirmedOrderId = orderData.orderId || orderData.orderData?.orderId || "";
+            const serverItems = Array.isArray(orderData.orderData?.cart) ? orderData.orderData.cart : activeCodPayload.cart;
+            const receiptCart = serverItems.map((item) => ({
+                name: item.name,
+                size: item.variant || item.size || "Std",
+                qty: Number(item.quantity ?? item.qty ?? 1),
+                price: Number(item.unitPrice ?? item.price ?? 0)
+            }));
             closeModal();
             clearAllCart();
-            window.showToast(`COD Order confirmed! Order ID: ${orderData.orderId || ""}`, "success", 5000);
-            setTimeout(() => {
-                window.location.href = orderData.orderId
-                    ? `/track-order?orderId=${encodeURIComponent(orderData.orderId)}`
-                    : "/track-order";
-            }, 1200);
+            window.showToast(`COD Order confirmed! Order ID: ${confirmedOrderId}`, "success", 5000);
+            showPaymentSuccessPopup({
+                order_id: confirmedOrderId,
+                paymentMethod: "cod",
+                amount: Number(orderData.orderData?.amount ?? 0),
+                subtotal: Number(orderData.orderData?.subtotal ?? 0),
+                affiliateDiscount: Number(orderData.orderData?.affiliateDiscount ?? 0),
+                deliveryCharge: Number(orderData.orderData?.deliveryCharge ?? 0),
+                customer: orderData.orderData?.customer || activeCodPayload.customer,
+                cart: receiptCart,
+                date: new Date().toLocaleDateString("en-IN")
+            });
         } catch (err) {
             if (errEl) {
                 errEl.textContent = "Network error while verifying OTP. Please try again.";
@@ -497,9 +512,9 @@ function showPaymentSuccessPopup(orderInfo) {
                 text-align: center; max-width: 380px; width: 85%; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
             ">
                 <div style="font-size: 48px; margin-bottom: 12px;">${isDiwaliCampaignActive ? "🪔" : "🎉"}</div>
-                <h2 style="margin: 0 0 8px 0; color: ${isDiwaliCampaignActive ? "#A0522D" : "#2e7d32"}; font-size: 22px;">${isDiwaliCampaignActive ? "Happy Diwali!" : "Payment Successful!"}</h2>
+                <h2 style="margin: 0 0 8px 0; color: ${isDiwaliCampaignActive ? "#A0522D" : "#2e7d32"}; font-size: 22px;">${isDiwaliCampaignActive ? "Happy Diwali!" : (orderInfo?.paymentMethod === "cod" ? "COD Order Confirmed!" : "Payment Successful!")}</h2>
                 <p style="color: #555; margin: 0 0 20px 0; font-size: 14px; line-height: 1.4;">
-                    ${isDiwaliCampaignActive ? "Thank you for placing your order with Alora Radiance. Your order is confirmed." : "Aapka order successfully place ho gaya hai."}
+                    ${isDiwaliCampaignActive ? "Thank you for placing your order with Alora Radiance. Your order is confirmed." : (orderInfo?.paymentMethod === "cod" ? `Your Cash on Delivery order (${orderInfo.order_id}) is confirmed. Download your bill below or track it anytime.` : "Your order has been placed successfully. Download your bill below.")}
                 </p>
                 ${isDiwaliCampaignActive ? `
                 <div style="background: #fff8eb; border: 1px solid #f0d7a4; border-radius: 10px; padding: 14px; margin-bottom: 18px; text-align: left; color: #5c3928; font-size: 13px; line-height: 1.6;">
@@ -526,7 +541,7 @@ function showPaymentSuccessPopup(orderInfo) {
         printReceipt(orderInfo);
     });
     document.getElementById('success-ok-btn')?.addEventListener('click', function() {
-        window.location.href = "./index.html";
+        window.location.href = "/";
     });
 }
 function printReceipt(info) {
@@ -565,18 +580,19 @@ function printReceipt(info) {
             <div class="box">
                 <div class="hdr">
                     <div>
-                        <h2 style="margin:0; color:#A0522D;">ALORA PRODUCTS</h2>
-                        <small>Purchase Receipt</small>
+                        <h2 style="margin:0; color:#16233A;">Alora Radiance</h2>
+                        <small>Order Receipt &amp; Bill</small>
                     </div>
                     <div style="text-align:right;">
-                        <p style="margin:0;"><strong>Date:</strong> ${escapeHtml(info.date || new Date().toLocaleDateString())}</p>
+                        <p style="margin:0;"><strong>Date:</strong> ${escapeHtml(info.date || new Date().toLocaleDateString("en-IN"))}</p>
                         <p style="margin:0;"><small>Order ID: ${escapeHtml(info.order_id)}</small></p>
+                        <p style="margin:0;"><small>Payment: ${info.paymentMethod === "cod" ? "Cash on Delivery" : "Online Payment (Paid)"}</small></p>
                     </div>
                 </div>
                 <div style="margin-top: 15px;">
                     <p style="margin: 3px 0;"><strong>Customer:</strong> ${escapeHtml(info.customer?.name)}</p>
                     <p style="margin: 3px 0;"><strong>Phone:</strong> ${escapeHtml(info.customer?.phone)}</p>
-                    <p style="margin: 3px 0;"><strong>Address:</strong> ${escapeHtml(info.customer?.address)}</p>
+                    <p style="margin: 3px 0;"><strong>Address:</strong> ${escapeHtml(info.customer?.address)}${info.customer?.city ? `, ${escapeHtml(info.customer.city)}` : ""}${info.customer?.state ? `, ${escapeHtml(info.customer.state)}` : ""}${info.customer?.pincode ? ` - ${escapeHtml(info.customer.pincode)}` : ""}</p>
                 </div>
                 <table>
                     <thead>
@@ -586,7 +602,11 @@ function printReceipt(info) {
                     </thead>
                     <tbody>${itemsRows}</tbody>
                 </table>
-                <h3 style="text-align:right; margin-top: 20px;">Total Paid: ₹${info.amount}</h3>
+                <div style="margin-top: 14px; text-align:right; font-size: 14px;">
+                    ${Number(info.affiliateDiscount) > 0 ? `<p style="margin: 4px 0;">Discount: -₹${Number(info.affiliateDiscount).toFixed(2)}</p>` : ""}
+                    ${info.deliveryCharge !== undefined ? `<p style="margin: 4px 0;">Delivery / COD Charges: ₹${Number(info.deliveryCharge).toFixed(2)}</p>` : ""}
+                    <h3 style="margin: 8px 0 0;">${info.paymentMethod === "cod" ? "Amount Payable on Delivery" : "Total Paid"}: ₹${Number(info.amount || 0).toFixed(2)}</h3>
+                </div>
             </div>
             <script>window.onload = function() { window.print(); }</script>
         </body>
