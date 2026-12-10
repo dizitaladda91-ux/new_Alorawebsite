@@ -110,12 +110,24 @@ const resolveCatalogItems = async (cart) => {
     if (requestedItems.length === 0) throw new Error("Your cart has no valid product items.");
 
     const uniqueProductIds = [...new Set(requestedItems.map((item) => item.productId))];
-    const products = await SimpleProduct.find({ _id: { $in: uniqueProductIds } }).lean();
-    if (products.length !== uniqueProductIds.length) throw new Error("One or more products are no longer available.");
+    const objectIds = uniqueProductIds.filter((id) => /^[0-9a-fA-F]{24}$/.test(id));
+    const slugs = uniqueProductIds.filter((id) => !/^[0-9a-fA-F]{24}$/.test(id));
+    const conditions = [];
+    if (objectIds.length > 0) conditions.push({ _id: { $in: objectIds } });
+    if (slugs.length > 0) conditions.push({ slug: { $in: slugs.map((s) => s.toLowerCase()) } });
 
-    const productById = new Map(products.map((product) => [String(product._id), product]));
+    const products = conditions.length > 0 ? await SimpleProduct.find({ $or: conditions }).lean() : [];
+    const productById = new Map();
+    for (const product of products) {
+        productById.set(String(product._id), product);
+        if (product.slug) productById.set(String(product.slug).toLowerCase(), product);
+    }
+
+    const missing = uniqueProductIds.filter((id) => !productById.has(id) && !productById.has(id.toLowerCase()));
+    if (missing.length > 0) throw new Error("One or more products are no longer available.");
+
     return requestedItems.map((requested) => {
-        const product = productById.get(requested.productId);
+        const product = productById.get(requested.productId) || productById.get(requested.productId.toLowerCase());
         const variant = findCheckoutVariant(product?.variants, requested.variant);
 
         const enforceInventory = inventoryTrackingEnabled();
@@ -603,14 +615,15 @@ export const evaluateCheckoutCoupons = async ({ body, subtotal, customerEmail, u
 
 export const createOrder = async (req, res) => {
     try {
-        const items = await resolveCatalogItems(req.body.cart);
-        const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
         const customer = normalizeCustomer(req.body.customer || { email: req.body.customerEmail });
         let customerEmail = customer.email;
 
         if (!isValidCustomer(customer)) {
             throw new Error("Enter your name, email, 10-digit mobile number, address, city, state, and a valid 6-digit Indian pincode.");
         }
+
+        const items = await resolveCatalogItems(req.body.cart);
+        const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
 
         if (!customerEmail && req.user?.id && /^[0-9a-fA-F]{24}$/.test(req.user.id)) {
             const user = await User.findById(req.user.id).select("email").lean();
