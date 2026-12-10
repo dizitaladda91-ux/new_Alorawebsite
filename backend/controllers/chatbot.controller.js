@@ -82,7 +82,7 @@ Then add one short tip (how to use or what to pair it with) and end with ONE fol
 - Bundles and combos: save up to 25% compared to buying individual products separately.
 - Hydration Duo bundle: ₹1,399 | Daily Glow Duo: ₹1,349 | Cleanse & Protect Duo: ₹1,199 | Radiance Ritual Trio: ₹1,999.
 - Alora Radiance Travel Essentials Kit (5-in-1 daily minis): ₹149.
-- Coupon codes (apply on Cart page): WINTER20, ALORA15 (eligible on subtotal above ₹2,000), ALORA398 (₹398 flat discount).
+- Coupon codes (apply on Cart page): WINTER20 (30% OFF), ALORA15 (15% OFF on subtotal above ₹2,000), ALORA398 (₹398 flat discount).
 
 # BRAND INFORMATION
 - Brand Story & Mission: Alora Radiance is an Indian skincare brand crafting thoughtful daily face and body care with botanical extracts (like saffron, shea butter, walnut, mulberry) paired with well-known skincare actives (niacinamide, hyaluronic acid, salicylic acid, ceramides).
@@ -302,10 +302,10 @@ Reply as BENÉ following all rules strictly.`;
                     : "Order karne ke liye https://www.aloraradiance.com/products par product chunein, Add to Cart karein, phir Cart me address daal kar Razorpay (UPI, card ya netbanking) se payment complete karein.";
         } else if (/\b(offer|offers|discount|coupon|coupons|combo|combos)\b/i.test(lowerMsg)) {
             reply = preferredLang === "english"
-                ? "Combos save up to 25% vs buying individually (like Hydration Duo at ₹1,399 or Travel Kit at ₹149). You also get free shipping on ₹499+ and can apply coupons like WINTER20, ALORA15 (above ₹2,000), or ALORA398 in Cart."
+                ? "Combos save up to 25% vs buying individually (like Hydration Duo at ₹1,399 or Travel Kit at ₹149). You also get free shipping on ₹499+ and can apply coupons like WINTER20 (30% OFF), ALORA15 (above ₹2,000), or ALORA398 in Cart."
                 : preferredLang === "hindi"
-                    ? "कॉम्बो पैक्स में सिंगल प्रोडक्ट्स की तुलना में 25% तक की बचत होती है, ₹499+ पर फ्री शिपिंग मिलती है, और आप कार्ट में WINTER20, ALORA15 (₹2,000+ पर) या ALORA398 कूपन लगा सकते हैं।"
-                    : "Combos lene par individual products ke comparison me 25% tak savings hoti hai (jaise Hydration Duo ₹1,399 aur Travel Kit ₹149). ₹499+ par free shipping hai aur Cart me WINTER20, ALORA15 (₹2,000+ par) ya ALORA398 coupon laga sakte ho.";
+                    ? "कॉम्बो पैक्स में सिंगल प्रोडक्ट्स की तुलना में 25% तक की बचत होती है, ₹499+ पर फ्री शिपिंग मिलती है, और आप कार्ट में WINTER20 (30% OFF), ALORA15 (₹2,000+ पर) या ALORA398 कूपन लगा सकते हैं।"
+                    : "Combos lene par individual products ke comparison me 25% tak savings hoti hai (jaise Hydration Duo ₹1,399 aur Travel Kit ₹149). ₹499+ par free shipping hai aur Cart me WINTER20 (30% OFF), ALORA15 (₹2,000+ par) ya ALORA398 coupon laga sakte ho.";
         } else if (lowerMsg.includes("brand") || (lowerMsg.includes("alora") && lowerMsg.includes("why"))) {
             reply = preferredLang === "english"
                 ? "Alora Radiance pairs Indian botanicals like saffron and shea butter with everyday actives like niacinamide and hyaluronic acid — cruelty-free, paraben-free, sulphate-free, and 48-hour patch tested."

@@ -461,8 +461,8 @@ async function applyCoupon() {
         return;
     }
     if (typedCode === "WINTER20") {
-        if (addAppliedCoupon(typedCode, 20)) {
-            couponMessage.innerText = `❄️ Winter Special Coupon '${typedCode}' applied successfully! (20% Off)`;
+        if (addAppliedCoupon(typedCode, 30)) {
+            couponMessage.innerText = `❄️ Winter Special Coupon '${typedCode}' applied successfully! (30% Off)`;
             couponMessage.className = "text-xs font-semibold mt-2 text-emerald-600 block";
             couponInput.value = "";
         } else {

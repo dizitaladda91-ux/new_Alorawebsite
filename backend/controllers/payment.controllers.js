@@ -555,7 +555,7 @@ export const evaluateCheckoutCoupons = async ({ body, subtotal, customerEmail, u
         }
 
         if (candidateCode === "WINTER20") {
-            discountPercent += 20;
+            discountPercent += 30;
             appliedCoupons.push(candidateCode);
             continue;
         }
