@@ -1,20 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Account & Orders - Alora Radiance</title>
+    <title>My Account &amp; Orders - Alora Radiance</title>
     <meta name="robots" content="noindex, nofollow">
-    <link rel="canonical" href="https://www.aloraradiance.com/myorders.html" />
+    <link rel="canonical" href="https://www.aloraradiance.com/account" />
     <meta name="description" content="Manage your Alora Radiance profile, orders, wishlist, and re-order skincare products.">
     <script>
         (function() {
             try {
                 var user = localStorage.getItem("user") || sessionStorage.getItem("user");
                 if (!user) {
-                    window.location.replace("./login.html");
+                    window.location.replace("/login");
                 }
             } catch (e) {}
         })();
@@ -22,400 +20,462 @@
     <link rel="icon" type="image/x-icon" href="./static/favicon.ico">
     <link rel="stylesheet" href="./styles/tailwind.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-        <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&amp;family=Jost:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<style>
-        body { font-family: var(--font-body); line-height: 1.6; }
-        .font-fraunces { font-family: var(--font-heading); letter-spacing: -0.01em; }
-        .tab-btn.active {
-            background-color: #F2EBDA;
-            color: #FFFFFF;
-            box-shadow: 0 4px 12px rgba(139, 69, 19, 0.25);
+    <style>
+        :root {
+            --alora-bg: #F3EDE0;
+            --alora-surface: #FFFFFF;
+            --alora-ink: #16233A;
+            --alora-muted: #6B6F78;
+            --alora-border: #ECE6D9;
+            --alora-blue: #1F4E8C;
+            --alora-blue-soft: #E6EEF8;
+            --alora-gold: #B7791F;
+            --alora-gold-soft: #FBF0D9;
+            --alora-danger: #B42318;
         }
-        .tab-btn.active i {
-            color: #FBBF24;
+        body {
+            font-family: "Jost", var(--font-body, sans-serif);
+            background-color: var(--alora-bg);
+            color: var(--alora-ink);
+            line-height: 1.55;
         }
-        .tab-btn:not(.active) {
-            color: #4A4A4A;
+        .font-fraunces {
+            font-family: "Cormorant Garamond", var(--font-heading, serif);
+            letter-spacing: -0.01em;
+        }
+        /* Sidebar & Mobile Tab Active States */
+        .tab-btn {
+            color: var(--alora-ink);
             background-color: transparent;
+            transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
         }
-        .tab-btn:not(.active):hover {
-            background-color: #F2EBDA;
-            color: #D98E2B;
+        .tab-btn:hover {
+            background-color: #FAF7F0;
         }
-        .title-pill.selected {
-            background-color: #F2EBDA;
+        .tab-btn:focus-visible {
+            outline: 2px solid var(--alora-blue);
+            outline-offset: 2px;
+        }
+        .tab-btn.active {
+            background-color: #F7F2E7;
+            color: var(--alora-ink);
+            box-shadow: inset 3px 0 0 var(--alora-gold);
+        }
+        /* Mobile pill switcher active state */
+        .mobile-tab-btn.tab-btn.active {
+            background-color: var(--alora-ink);
             color: #FFFFFF;
-            border-color: #D98E2B;
+            box-shadow: none;
         }
+        .mobile-tab-btn.tab-btn:not(.active) {
+            background-color: #FFFFFF;
+            border: 1px solid var(--alora-border);
+            color: var(--alora-ink);
+        }
+        /* Icon tiles */
+        .menu-icon-tile {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background-color: var(--alora-blue-soft);
+            color: var(--alora-blue);
+            transition: transform 0.16s ease;
+        }
+        .menu-icon-tile.is-gold {
+            background-color: var(--alora-gold-soft);
+            color: var(--alora-gold);
+        }
+        .title-pill.selected,
         .gender-pill.selected {
-            background-color: #F2EBDA;
+            background-color: var(--alora-ink);
             color: #FFFFFF;
-            border-color: #D98E2B;
+            border-color: var(--alora-ink);
         }
     </style>
     <link rel="stylesheet" href="./styles/typography.css">
 </head>
-<body class="bg-[#F2EBDA] text-[#3B2418] min-h-screen flex flex-col antialiased">
+<body class="min-h-screen flex flex-col antialiased">
     <!-- Top Global Header / Navigation -->
     <div id="navbar-placeholder"></div>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-        <!-- Breadcrumb / Header Title -->
-        <div class="mb-6 md:mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 md:py-11">
+        <!-- Page Header -->
+        <div class="mb-6 md:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-                <p class="text-xs uppercase tracking-[0.2em] text-[#205D96] font-extrabold flex items-center gap-1.5">
-                    <i class="fa-solid fa-crown text-amber-500 text-xs"></i> Alora Member Portal
+                <p class="text-[11px] uppercase tracking-[0.22em] text-[#1F4E8C] font-semibold flex items-center gap-1.5">
+                    <i class="fa-solid fa-crown text-[#B7791F] text-xs"></i> Alora Member Portal
                 </p>
-                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-fraunces font-bold text-slate-900 mt-1">My Account</h1>
+                <h1 class="text-3xl sm:text-4xl font-semibold text-[#16233A] mt-1 tracking-tight">My account</h1>
             </div>
-            <div id="account-status-badge" class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Active Account
+            <div id="account-status-badge" class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-[#16233A] border border-[#ECE6D9]">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Active account
                 </span>
+                <a href="/" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#1F4E8C] hover:underline">
+                    <i class="fa-solid fa-arrow-left text-[11px]"></i> Back to home
+                </a>
             </div>
         </div>
 
         <!-- Mobile Horizontal Tab Switcher -->
-        <div class="md:hidden flex overflow-x-auto gap-2 pb-3 mb-6 scrollbar-none">
-            <button type="button" onclick="switchAccountTab('orders')" class="tab-btn active px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-2 transition" data-tab-target="orders">
-                <i class="fa-solid fa-box text-sm"></i> My Orders
+        <div class="md:hidden flex overflow-x-auto gap-2 pb-2 mb-5 scrollbar-none">
+            <button type="button" onclick="switchAccountTab('orders')" class="tab-btn mobile-tab-btn active px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-2" data-tab-target="orders">
+                <i class="fa-solid fa-box text-xs"></i> My orders
             </button>
-            <button type="button" onclick="switchAccountTab('track')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-2 transition" data-tab-target="track">
-                <i class="fa-solid fa-location-dot text-sm"></i> Track Order
+            <button type="button" onclick="switchAccountTab('track')" class="tab-btn mobile-tab-btn px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-2" data-tab-target="track">
+                <i class="fa-solid fa-location-dot text-xs"></i> Track order
             </button>
-            <button type="button" onclick="switchAccountTab('buy-again')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-2 transition" data-tab-target="buy-again">
-                <i class="fa-solid fa-arrow-rotate-right text-sm"></i> Buy Again
+            <button type="button" onclick="switchAccountTab('buy-again')" class="tab-btn mobile-tab-btn px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-2" data-tab-target="buy-again">
+                <i class="fa-solid fa-arrow-rotate-right text-xs"></i> Buy again
             </button>
-            <button type="button" onclick="switchAccountTab('wishlist')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-2 transition" data-tab-target="wishlist">
-                <i class="fa-solid fa-heart text-sm"></i> Wishlist <span id="mobile-wishlist-count" class="bg-amber-100 text-amber-900 text-[10px] px-1.5 py-0.5 rounded-full font-extrabold hidden">0</span>
+            <button type="button" onclick="switchAccountTab('wishlist')" class="tab-btn mobile-tab-btn px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-2" data-tab-target="wishlist">
+                <i class="fa-regular fa-heart text-xs"></i> Wishlist <span id="mobile-wishlist-count" class="bg-[#FBF0D9] text-[#B7791F] text-[10px] px-1.5 py-0.5 rounded-full font-bold hidden">0</span>
             </button>
-            <button type="button" onclick="switchAccountTab('profile')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-2 transition" data-tab-target="profile">
-                <i class="fa-solid fa-user text-sm"></i> Profile
+            <button type="button" onclick="switchAccountTab('profile')" class="tab-btn mobile-tab-btn px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-2" data-tab-target="profile">
+                <i class="fa-regular fa-user text-xs"></i> Profile
             </button>
         </div>
 
-        <!-- Main Layout: Left Fixed Sidebar + Right Content Area -->
-        <div class="flex flex-col md:flex-row gap-8 items-start">
+        <!-- Main Layout: Left Account Card + Right Content Area -->
+        <div class="flex flex-col md:flex-row gap-6 lg:gap-8 items-start">
 
-            <!-- 👤 LEFT USER PANEL SIDEBAR (Sticky on Desktop) -->
-            <aside class="w-full md:w-72 lg:w-80 shrink-0 bg-white rounded-3xl border border-[#ECE4CE] shadow-sm p-5 md:p-6 md:sticky md:top-24">
-                <!-- User Profile Header Card -->
-                <div class="flex items-center gap-4 pb-6 border-b border-stone-100">
-                    <div id="sidebar-avatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#D98E2B] to-[#5C2E0B] text-white flex items-center justify-center text-xl font-bold font-sans shadow-md ring-4 ring-amber-100/70 shrink-0">
-                        <i class="fa-solid fa-user text-lg"></i>
+            <!-- LEFT USER PANEL SIDEBAR -->
+            <aside class="w-full md:w-80 lg:w-[340px] shrink-0 bg-white rounded-[20px] border border-[#ECE6D9] p-5 sm:p-6 md:sticky md:top-24">
+                <!-- Profile Header -->
+                <div class="flex items-center gap-4 pb-5 border-b border-[#ECE6D9]">
+                    <div id="sidebar-avatar" class="w-[60px] h-[60px] rounded-full bg-gradient-to-br from-[#C88A2E] to-[#5C3A16] text-white flex items-center justify-center text-xl font-semibold shrink-0">
+                        <i class="fa-regular fa-user text-lg"></i>
                     </div>
                     <div class="min-w-0 flex-1">
-                        <p class="text-xs text-stone-500 font-medium">Welcome back,</p>
-                        <h2 id="sidebar-user-name" class="font-bold text-slate-900 text-base sm:text-lg truncate capitalize font-fraunces">My Account</h2>
-                        <p id="sidebar-user-email" class="text-xs text-stone-600 truncate font-mono mt-0.5"></p>
+                        <p class="text-xs text-[#6B6F78]">Welcome back</p>
+                        <h2 id="sidebar-user-name" class="font-semibold text-[#16233A] text-xl truncate capitalize leading-tight">My account</h2>
+                        <p id="sidebar-user-email" class="text-[13px] text-[#6B6F78] truncate mt-0.5"></p>
+                        <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FBF0D9] text-[#B7791F]">
+                                <i class="fa-solid fa-crown text-[10px]"></i> Alora member
+                            </span>
+                            <span id="sidebar-verified-badge" class="hidden"></span>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Navigation Links List -->
-                <nav class="mt-6 space-y-1.5">
-                    <button type="button" onclick="switchAccountTab('orders')" data-tab-target="orders" class="tab-btn active w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold transition text-left cursor-pointer">
-                        <span class="flex items-center gap-3">
-                            <i class="fa-solid fa-box text-base"></i> My Orders
+                <!-- 3-Column Stats Strip -->
+                <div class="grid grid-cols-3 divide-x divide-[#ECE6D9] py-4 border-b border-[#ECE6D9] text-center">
+                    <div class="px-1">
+                        <div id="account-orders-count" class="text-xl font-semibold text-[#16233A] leading-tight">0</div>
+                        <div class="text-[12.5px] text-[#6B6F78] mt-0.5">Orders</div>
+                    </div>
+                    <div class="px-1">
+                        <div id="account-wishlist-count" class="text-xl font-semibold text-[#16233A] leading-tight">0</div>
+                        <div class="text-[12.5px] text-[#6B6F78] mt-0.5">Wishlist</div>
+                    </div>
+                    <div class="px-1">
+                        <div id="account-reward-points" class="text-xl font-semibold text-[#16233A] leading-tight">0</div>
+                        <div class="text-[12.5px] text-[#6B6F78] mt-0.5">Reward points</div>
+                    </div>
+                </div>
+
+                <!-- Navigation Menu List -->
+                <nav class="mt-4 space-y-1" aria-label="Account sections">
+                    <button type="button" onclick="switchAccountTab('orders')" data-tab-target="orders" class="tab-btn active w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left cursor-pointer">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <span class="menu-icon-tile is-gold" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="flex items-center gap-2 text-sm font-semibold text-[#16233A]">
+                                    My orders
+                                    <span id="account-active-orders" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#FBF0D9] text-[#B7791F]"></span>
+                                </span>
+                                <span class="block text-xs text-[#6B6F78] truncate">View and manage your purchases</span>
+                            </span>
                         </span>
-                        <i class="fa-solid fa-chevron-right text-xs opacity-60"></i>
+                        <svg class="w-4 h-4 text-[#6B6F78] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                     </button>
 
-                    <button type="button" onclick="switchAccountTab('track')" data-tab-target="track" class="tab-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold transition text-left cursor-pointer">
-                        <span class="flex items-center gap-3">
-                            <i class="fa-solid fa-location-dot text-base text-amber-700"></i> Track Order
+                    <button type="button" onclick="switchAccountTab('track')" data-tab-target="track" class="tab-btn w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left cursor-pointer">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <span class="menu-icon-tile" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-sm font-semibold text-[#16233A]">Track order</span>
+                                <span class="block text-xs text-[#6B6F78] truncate">See where your package is</span>
+                            </span>
                         </span>
-                        <i class="fa-solid fa-chevron-right text-xs opacity-60"></i>
+                        <svg class="w-4 h-4 text-[#6B6F78] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                     </button>
 
-                    <button type="button" onclick="switchAccountTab('buy-again')" data-tab-target="buy-again" class="tab-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold transition text-left cursor-pointer">
-                        <span class="flex items-center gap-3">
-                            <i class="fa-solid fa-arrow-rotate-right text-base"></i> Buy Again
+                    <button type="button" onclick="switchAccountTab('buy-again')" data-tab-target="buy-again" class="tab-btn w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left cursor-pointer">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <span class="menu-icon-tile" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-sm font-semibold text-[#16233A]">Buy again</span>
+                                <span class="block text-xs text-[#6B6F78] truncate">Reorder items you liked</span>
+                            </span>
                         </span>
-                        <i class="fa-solid fa-chevron-right text-xs opacity-60"></i>
+                        <svg class="w-4 h-4 text-[#6B6F78] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                     </button>
 
-                    <button type="button" onclick="switchAccountTab('wishlist')" data-tab-target="wishlist" class="tab-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold transition text-left cursor-pointer">
-                        <span class="flex items-center gap-3">
-                            <i class="fa-solid fa-heart text-base"></i> Wishlist
+                    <button type="button" onclick="switchAccountTab('wishlist')" data-tab-target="wishlist" class="tab-btn w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left cursor-pointer">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <span class="menu-icon-tile" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-sm font-semibold text-[#16233A]">Wishlist</span>
+                                <span class="block text-xs text-[#6B6F78] truncate">Saved for later</span>
+                            </span>
                         </span>
-                        <span id="sidebar-wishlist-badge" class="bg-amber-100 text-amber-900 text-xs px-2 py-0.5 rounded-full font-extrabold hidden">0</span>
+                        <span class="flex items-center gap-2 shrink-0">
+                            <span id="sidebar-wishlist-badge" class="bg-[#E6EEF8] text-[#1F4E8C] text-[11px] px-2 py-0.5 rounded-full font-semibold hidden">0</span>
+                            <svg class="w-4 h-4 text-[#6B6F78]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                        </span>
                     </button>
 
-                    <button type="button" onclick="switchAccountTab('profile')" data-tab-target="profile" class="tab-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold transition text-left cursor-pointer">
-                        <span class="flex items-center gap-3">
-                            <i class="fa-solid fa-user-pen text-base"></i> Profile Details
+                    <button type="button" onclick="switchAccountTab('profile')" data-tab-target="profile" class="tab-btn w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left cursor-pointer">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <span class="menu-icon-tile" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-sm font-semibold text-[#16233A]">Profile details</span>
+                                <span class="block text-xs text-[#6B6F78] truncate">Name, address and password</span>
+                            </span>
                         </span>
-                        <i class="fa-solid fa-chevron-right text-xs opacity-60"></i>
+                        <svg class="w-4 h-4 text-[#6B6F78] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                     </button>
                 </nav>
 
-                <!-- Sidebar Footer & Logout -->
-                <div class="mt-8 pt-6 border-t border-stone-100 space-y-3">
-                    <a href="/products" class="w-full bg-[#E3F1FF] hover:bg-[#E3F1FF] text-[#205D96] text-xs font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition border border-amber-200">
-                        <i class="fa-solid fa-bag-shopping"></i> Explore Shop
+                <!-- Bottom Actions -->
+                <div class="mt-5 pt-5 border-t border-[#ECE6D9] space-y-2.5">
+                    <a href="/products" class="w-full h-12 bg-[#16233A] hover:bg-[#1F4E8C] text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                        Explore shop
                     </a>
-                    <button type="button" id="sidebar-logout-btn" class="w-full bg-stone-100 hover:bg-red-50 text-stone-700 hover:text-red-700 text-xs font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition border border-stone-200 cursor-pointer">
-                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    <button type="button" id="sidebar-logout-btn" class="w-full h-11 bg-white hover:bg-red-50/70 text-[#B42318] text-sm font-medium rounded-xl flex items-center justify-center gap-2 transition border border-[#ECE6D9] hover:border-red-200 cursor-pointer">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                        Log out
                     </button>
                 </div>
             </aside>
 
-            <!-- 📄 RIGHT MAIN CONTENT PANELS -->
+            <!-- RIGHT MAIN CONTENT PANELS -->
             <div class="flex-1 min-w-0 w-full space-y-6">
 
                 <!-- Toast / Notification Banner -->
-                <div id="account-toast" class="hidden rounded-2xl p-4 text-sm font-medium flex items-center justify-between gap-3 shadow-md transition-all duration-300">
+                <div id="account-toast" class="hidden rounded-2xl p-4 text-sm font-medium flex items-center justify-between gap-3 border border-[#ECE6D9] bg-white transition-all duration-200">
                     <span id="account-toast-text"></span>
-                    <button type="button" onclick="document.getElementById('account-toast').classList.add('hidden')" class="text-lg leading-none">&times;</button>
+                    <button type="button" onclick="document.getElementById('account-toast').classList.add('hidden')" class="text-lg leading-none" aria-label="Dismiss notification">&times;</button>
                 </div>
 
-                <!-- ==================================================== -->
-                <!-- 📦 TAB 1: MY ORDERS PANEL                           -->
-                <!-- ==================================================== -->
-                <section id="panel-orders" class="account-panel bg-white rounded-3xl border border-[#ECE4CE] p-5 sm:p-7 shadow-sm">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-100">
+                <!-- TAB 1: MY ORDERS PANEL -->
+                <section id="panel-orders" class="account-panel bg-white rounded-[20px] border border-[#ECE6D9] p-5 sm:p-7">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#ECE6D9]">
                         <div>
-                            <h2 class="text-xl sm:text-2xl font-fraunces font-bold text-slate-900">My Orders</h2>
-                            <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Track your packages, download receipts, and view live order progress.</p>
+                            <h2 class="text-xl sm:text-2xl font-semibold text-[#16233A]">My orders</h2>
+                            <p class="text-xs sm:text-sm text-[#6B6F78] mt-0.5">Track your packages, download receipts, and view live order progress.</p>
                         </div>
-                        <!-- Order Filters -->
-                        <div class="flex items-center gap-1.5 bg-[#F2EBDA] p-1 rounded-xl border border-[#ECE4CE] text-xs font-bold overflow-x-auto scrollbar-none">
-                            <button type="button" onclick="filterOrders('all', this)" class="order-filter-btn px-3 py-1.5 rounded-lg bg-[#8EC5FF] text-[#3B2418]">All</button>
-                            <button type="button" onclick="filterOrders('active', this)" class="order-filter-btn px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900">In Progress</button>
-                            <button type="button" onclick="filterOrders('delivered', this)" class="order-filter-btn px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900">Delivered</button>
+                        <div class="flex items-center gap-1 bg-[#F3EDE0] p-1 rounded-xl border border-[#ECE6D9] text-xs font-medium overflow-x-auto scrollbar-none">
+                            <button type="button" onclick="filterOrders('all', this)" class="order-filter-btn px-3.5 py-1.5 rounded-lg bg-[#16233A] text-white font-semibold">All</button>
+                            <button type="button" onclick="filterOrders('active', this)" class="order-filter-btn px-3.5 py-1.5 rounded-lg text-[#6B6F78] hover:text-[#16233A]">In progress</button>
+                            <button type="button" onclick="filterOrders('delivered', this)" class="order-filter-btn px-3.5 py-1.5 rounded-lg text-[#6B6F78] hover:text-[#16233A]">Delivered</button>
                         </div>
                     </div>
 
-                    <!-- Orders Loader / Empty / Content List -->
-                    <div id="orders-loader" class="py-12 text-center text-stone-500">
-                        <i class="fa-solid fa-spinner fa-spin text-2xl text-[#205D96] mb-3"></i>
-                        <p class="text-sm font-semibold">Loading your order history...</p>
+                    <div id="orders-loader" class="py-12 text-center text-[#6B6F78]">
+                        <i class="fa-solid fa-spinner fa-spin text-2xl text-[#1F4E8C] mb-3"></i>
+                        <p class="text-sm font-medium">Loading your order history...</p>
                     </div>
 
                     <div id="orders-empty-state" class="hidden py-12 text-center">
-                        <div class="w-16 h-16 rounded-full bg-amber-50 text-[#205D96] mx-auto flex items-center justify-center text-2xl mb-4 border border-amber-200">
+                        <div class="w-14 h-14 rounded-2xl bg-[#FBF0D9] text-[#B7791F] mx-auto flex items-center justify-center text-xl mb-4">
                             <i class="fa-solid fa-bag-shopping"></i>
                         </div>
-                        <h3 class="text-lg font-fraunces font-bold text-slate-900">No orders placed yet</h3>
-                        <p class="text-xs sm:text-sm text-stone-500 max-w-sm mx-auto mt-1">Discover our clinically crafted luxury skincare rituals and place your first order today.</p>
-                        <a href="/products" class="inline-block mt-5 bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition shadow-md">
-                            Browse Collection
+                        <h3 class="text-lg font-semibold text-[#16233A]">No orders placed yet</h3>
+                        <p class="text-xs sm:text-sm text-[#6B6F78] max-w-sm mx-auto mt-1">Explore our skincare collection and place your first order.</p>
+                        <a href="/products" class="inline-flex items-center justify-center mt-5 h-11 bg-[#16233A] hover:bg-[#1F4E8C] text-white px-6 rounded-xl text-sm font-semibold transition">
+                            Browse collection
                         </a>
                     </div>
 
-                    <div id="orders-container" class="space-y-6 mt-6"></div>
+                    <div id="orders-container" class="space-y-5 mt-6"></div>
                 </section>
 
-
-                <!-- ==================================================== -->
-                <!-- 📍 TAB: TRACK ORDER PANEL                            -->
-                <!-- ==================================================== -->
-                <section id="panel-track" class="account-panel hidden bg-white rounded-3xl border border-[#ECE4CE] p-5 sm:p-7 shadow-sm space-y-6">
-                    <div class="pb-6 border-b border-stone-100">
-                        <div class="flex items-center gap-2 text-xs uppercase tracking-wider font-extrabold text-[#205D96] mb-1">
-                            <i class="fa-solid fa-truck-fast"></i> Real-Time Shipment Tracking
-                        </div>
-                        <h2 class="text-xl sm:text-2xl font-fraunces font-bold text-slate-900">Track Order Status</h2>
-                        <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Enter the Tracking ID (AWB Number), Order ID, or Payment ID provided by admin/SMS to view live courier status.</p>
+                <!-- TAB 2: TRACK ORDER PANEL -->
+                <section id="panel-track" class="account-panel hidden bg-white rounded-[20px] border border-[#ECE6D9] p-5 sm:p-7 space-y-6">
+                    <div class="pb-5 border-b border-[#ECE6D9]">
+                        <p class="text-[11px] uppercase tracking-[0.18em] font-semibold text-[#1F4E8C] mb-1">Shipment tracking</p>
+                        <h2 class="text-xl sm:text-2xl font-semibold text-[#16233A]">Track order status</h2>
+                        <p class="text-xs sm:text-sm text-[#6B6F78] mt-0.5">Enter your Tracking ID (AWB), Order ID, or Payment ID to view live order progress.</p>
                     </div>
 
-                    <!-- Search Box -->
-                    <form id="account-track-form" class="bg-gradient-to-br from-[#F2EBDA] to-[#FFFDF9] p-4 sm:p-6 rounded-2xl border border-[#ECE4CE] shadow-2xs space-y-3">
-                        <label for="account-track-input" class="block text-xs font-bold uppercase tracking-wider text-stone-700">
-                            Tracking ID / AWB / Order ID
+                    <form id="account-track-form" class="bg-[#FAF7F0] p-4 sm:p-6 rounded-2xl border border-[#ECE6D9] space-y-3">
+                        <label for="account-track-input" class="block text-xs font-semibold text-[#16233A]">
+                            Order ID or Payment ID
                         </label>
                         <div class="flex flex-col sm:flex-row gap-3">
                             <div class="relative flex-1">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6B6F78]">
                                     <i class="fa-solid fa-magnifying-glass text-sm"></i>
                                 </span>
-                                <input type="text" id="account-track-input" placeholder="e.g. AWB12345678, order_ABC123, or pay_..." required class="w-full bg-white border border-[#DCD3BA] rounded-xl pl-10 pr-4 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#D98E2B] focus:ring-2 focus:ring-[#D98E2B]/20 transition shadow-2xs">
+                                <input type="text" id="account-track-input" placeholder="e.g. order_ABC123, pay_..., or cod_..." required class="w-full h-12 bg-white border border-[#ECE6D9] rounded-xl pl-10 pr-4 text-sm font-medium text-[#16233A] focus:outline-none focus:border-[#1F4E8C] focus:ring-2 focus:ring-[#1F4E8C]/15 transition">
                             </div>
-                            <button type="submit" id="account-track-btn" class="bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] px-6 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer shrink-0">
-                                <i class="fa-solid fa-location-arrow"></i> Track Status
+                            <button type="submit" id="account-track-btn" class="h-12 bg-[#16233A] hover:bg-[#1F4E8C] text-white px-6 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer shrink-0">
+                                <i class="fa-solid fa-location-arrow text-xs"></i> Track status
                             </button>
                         </div>
-                        <p class="text-[11px] text-stone-400 font-medium flex items-center gap-1.5 pt-1">
-                            <i class="fa-solid fa-circle-info text-amber-600"></i> Admin will provide your Tracking ID via SMS/Email once the order is dispatched.
+                        <p class="text-xs text-[#6B6F78] flex items-center gap-1.5 pt-1">
+                            <i class="fa-solid fa-circle-info text-[#B7791F]"></i> Your Order ID / Payment ID is included in your order confirmation email.
                         </p>
                     </form>
 
-                    <!-- Dynamic Tracking Result Container -->
                     <div id="account-tracking-result" class="hidden"></div>
                 </section>
 
-
-                <!-- ==================================================== -->
-                <!-- 🔄 TAB 2: BUY AGAIN PANEL                           -->
-                <!-- ==================================================== -->
-                <section id="panel-buy-again" class="account-panel hidden bg-white rounded-3xl border border-[#ECE4CE] p-5 sm:p-7 shadow-sm">
-                    <div class="pb-6 border-b border-stone-100">
-                        <h2 class="text-xl sm:text-2xl font-fraunces font-bold text-slate-900">Buy Again</h2>
-                        <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Quickly re-order skincare products you previously loved.</p>
+                <!-- TAB 3: BUY AGAIN PANEL -->
+                <section id="panel-buy-again" class="account-panel hidden bg-white rounded-[20px] border border-[#ECE6D9] p-5 sm:p-7">
+                    <div class="pb-5 border-b border-[#ECE6D9]">
+                        <h2 class="text-xl sm:text-2xl font-semibold text-[#16233A]">Buy again</h2>
+                        <p class="text-xs sm:text-sm text-[#6B6F78] mt-0.5">Quickly re-order skincare products you previously purchased.</p>
                     </div>
 
-                    <div id="buy-again-loader" class="py-12 text-center text-stone-500">
-                        <i class="fa-solid fa-spinner fa-spin text-2xl text-[#205D96] mb-3"></i>
-                        <p class="text-sm font-semibold">Finding your past favorites...</p>
+                    <div id="buy-again-loader" class="py-12 text-center text-[#6B6F78]">
+                        <i class="fa-solid fa-spinner fa-spin text-2xl text-[#1F4E8C] mb-3"></i>
+                        <p class="text-sm font-medium">Finding your past purchases...</p>
                     </div>
 
                     <div id="buy-again-empty" class="hidden py-12 text-center">
-                        <div class="w-16 h-16 rounded-full bg-amber-50 text-[#205D96] mx-auto flex items-center justify-center text-2xl mb-4 border border-amber-200">
+                        <div class="w-14 h-14 rounded-2xl bg-[#E6EEF8] text-[#1F4E8C] mx-auto flex items-center justify-center text-xl mb-4">
                             <i class="fa-solid fa-arrow-rotate-right"></i>
                         </div>
-                        <h3 class="text-lg font-fraunces font-bold text-slate-900">No repeat purchases available yet</h3>
-                        <p class="text-xs sm:text-sm text-stone-500 max-w-sm mx-auto mt-1">Once you complete an order, your purchased skincare products will appear here for 1-click re-ordering.</p>
-                        <a href="/products" class="inline-block mt-5 bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition shadow-md">
-                            Shop Products
+                        <h3 class="text-lg font-semibold text-[#16233A]">No repeat purchases yet</h3>
+                        <p class="text-xs sm:text-sm text-[#6B6F78] max-w-sm mx-auto mt-1">Once you complete an order, your purchased items will appear here for quick reordering.</p>
+                        <a href="/products" class="inline-flex items-center justify-center mt-5 h-11 bg-[#16233A] hover:bg-[#1F4E8C] text-white px-6 rounded-xl text-sm font-semibold transition">
+                            Shop products
                         </a>
                     </div>
 
                     <div id="buy-again-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-6"></div>
                 </section>
 
-
-                <!-- ==================================================== -->
-                <!-- ❤️ TAB 3: WISHLIST PANEL                            -->
-                <!-- ==================================================== -->
-                <section id="panel-wishlist" class="account-panel hidden bg-white rounded-3xl border border-[#ECE4CE] p-5 sm:p-7 shadow-sm">
-                    <div class="flex items-center justify-between pb-6 border-b border-stone-100">
+                <!-- TAB 4: WISHLIST PANEL -->
+                <section id="panel-wishlist" class="account-panel hidden bg-white rounded-[20px] border border-[#ECE6D9] p-5 sm:p-7">
+                    <div class="flex items-center justify-between pb-5 border-b border-[#ECE6D9]">
                         <div>
-                            <h2 class="text-xl sm:text-2xl font-fraunces font-bold text-slate-900">My Wishlist</h2>
-                            <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Your saved skincare treasures and personal beauty wishlist.</p>
+                            <h2 class="text-xl sm:text-2xl font-semibold text-[#16233A]">My wishlist</h2>
+                            <p class="text-xs sm:text-sm text-[#6B6F78] mt-0.5">Your saved skincare products for later.</p>
                         </div>
-                        <span id="wishlist-header-count" class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full border border-amber-200">
-                            0 Items
+                        <span id="wishlist-header-count" class="bg-[#E6EEF8] text-[#1F4E8C] text-xs font-semibold px-3 py-1 rounded-full">
+                            0 items
                         </span>
                     </div>
 
-                    <div id="wishlist-loader" class="py-12 text-center text-stone-500">
-                        <i class="fa-solid fa-spinner fa-spin text-2xl text-[#205D96] mb-3"></i>
-                        <p class="text-sm font-semibold">Loading your saved items...</p>
+                    <div id="wishlist-loader" class="py-12 text-center text-[#6B6F78]">
+                        <i class="fa-solid fa-spinner fa-spin text-2xl text-[#1F4E8C] mb-3"></i>
+                        <p class="text-sm font-medium">Loading your saved items...</p>
                     </div>
 
                     <div id="wishlist-empty" class="hidden py-12 text-center">
-                        <div class="w-16 h-16 rounded-full bg-rose-50 text-rose-600 mx-auto flex items-center justify-center text-2xl mb-4 border border-rose-200">
+                        <div class="w-14 h-14 rounded-2xl bg-[#E6EEF8] text-[#1F4E8C] mx-auto flex items-center justify-center text-xl mb-4">
                             <i class="fa-regular fa-heart"></i>
                         </div>
-                        <h3 class="text-lg font-fraunces font-bold text-slate-900">Your wishlist is empty</h3>
-                        <p class="text-xs sm:text-sm text-stone-500 max-w-sm mx-auto mt-1">Tap the heart icon on any product to save it to your wishlist and buy it whenever you're ready.</p>
-                        <a href="/products" class="inline-block mt-5 bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition shadow-md">
-                            Discover Products
+                        <h3 class="text-lg font-semibold text-[#16233A]">Your wishlist is empty</h3>
+                        <p class="text-xs sm:text-sm text-[#6B6F78] max-w-sm mx-auto mt-1">Tap the heart icon on any product to save it here.</p>
+                        <a href="/products" class="inline-flex items-center justify-center mt-5 h-11 bg-[#16233A] hover:bg-[#1F4E8C] text-white px-6 rounded-xl text-sm font-semibold transition">
+                            Discover products
                         </a>
                     </div>
 
                     <div id="wishlist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-6"></div>
                 </section>
 
-
-                <!-- ==================================================== -->
-                <!-- 👤 TAB 4: PROFILE MANAGEMENT PANEL                  -->
-                <!-- ==================================================== -->
-                <section id="panel-profile" class="account-panel hidden bg-white rounded-3xl border border-[#ECE4CE] p-5 sm:p-8 shadow-sm">
-                    <div class="pb-6 border-b border-stone-100">
-                        <h2 class="text-xl sm:text-2xl font-fraunces font-bold text-slate-900">Profile Details</h2>
-                        <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Keep your personal details, salutation, contact, and shipping address up to date.</p>
+                <!-- TAB 5: PROFILE MANAGEMENT PANEL -->
+                <section id="panel-profile" class="account-panel hidden bg-white rounded-[20px] border border-[#ECE6D9] p-5 sm:p-7">
+                    <div class="pb-5 border-b border-[#ECE6D9]">
+                        <h2 class="text-xl sm:text-2xl font-semibold text-[#16233A]">Profile details</h2>
+                        <p class="text-xs sm:text-sm text-[#6B6F78] mt-0.5">Keep your personal details, contact info, and default delivery address up to date.</p>
                     </div>
 
-                    <form id="profile-form" class="mt-6 space-y-6">
-
-                        <!-- Salutation / Title (Mr / Ms / Mrs / Miss / Dr) -->
+                    <form id="profile-form" class="mt-6 space-y-5">
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">Title / Salutation</label>
-                            <div class="flex flex-wrap gap-2.5" id="title-pills-container">
-                                <button type="button" onclick="selectTitle('Mr.', this)" class="title-pill px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-[#E3F1FF] transition cursor-pointer">Mr.</button>
-                                <button type="button" onclick="selectTitle('Ms.', this)" class="title-pill px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-[#E3F1FF] transition cursor-pointer">Ms.</button>
-                                <button type="button" onclick="selectTitle('Mrs.', this)" class="title-pill px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-[#E3F1FF] transition cursor-pointer">Mrs.</button>
-                                <button type="button" onclick="selectTitle('Miss', this)" class="title-pill px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-[#E3F1FF] transition cursor-pointer">Miss</button>
-                                <button type="button" onclick="selectTitle('Dr.', this)" class="title-pill px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-[#E3F1FF] transition cursor-pointer">Dr.</button>
+                            <label class="block text-xs font-semibold text-[#16233A] mb-2">Salutation</label>
+                            <div class="flex flex-wrap gap-2" id="title-pills-container">
+                                <button type="button" onclick="selectTitle('Mr.', this)" class="title-pill px-4 py-2 rounded-xl text-xs font-semibold border border-[#ECE6D9] bg-[#FAF7F0] hover:bg-[#E6EEF8] transition cursor-pointer">Mr.</button>
+                                <button type="button" onclick="selectTitle('Ms.', this)" class="title-pill px-4 py-2 rounded-xl text-xs font-semibold border border-[#ECE6D9] bg-[#FAF7F0] hover:bg-[#E6EEF8] transition cursor-pointer">Ms.</button>
+                                <button type="button" onclick="selectTitle('Mrs.', this)" class="title-pill px-4 py-2 rounded-xl text-xs font-semibold border border-[#ECE6D9] bg-[#FAF7F0] hover:bg-[#E6EEF8] transition cursor-pointer">Mrs.</button>
+                                <button type="button" onclick="selectTitle('Miss', this)" class="title-pill px-4 py-2 rounded-xl text-xs font-semibold border border-[#ECE6D9] bg-[#FAF7F0] hover:bg-[#E6EEF8] transition cursor-pointer">Miss</button>
+                                <button type="button" onclick="selectTitle('Dr.', this)" class="title-pill px-4 py-2 rounded-xl text-xs font-semibold border border-[#ECE6D9] bg-[#FAF7F0] hover:bg-[#E6EEF8] transition cursor-pointer">Dr.</button>
                             </div>
                             <input type="hidden" id="prof-title" name="title" value="">
                         </div>
 
-                        <!-- Name & Phone Number Grid -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label for="prof-name" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                                    Full Name <span class="text-red-500">*</span>
+                                <label for="prof-name" class="block text-xs font-semibold text-[#16233A] mb-1.5">
+                                    Full name <span class="text-[#B42318]">*</span>
                                 </label>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
-                                        <i class="fa-regular fa-user text-sm"></i>
-                                    </span>
-                                    <input type="text" id="prof-name" name="name" required placeholder="Your full name" class="w-full bg-[#F2EBDA]/60 border border-[#DCD3BA] rounded-xl pl-10 pr-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:border-[#D98E2B] focus:ring-2 focus:ring-[#D98E2B]/20 transition">
-                                </div>
+                                <input type="text" id="prof-name" name="name" required placeholder="Your full name" class="w-full h-11 bg-[#FAF7F0] border border-[#ECE6D9] rounded-xl px-3.5 text-sm font-medium text-[#16233A] focus:outline-none focus:border-[#1F4E8C] focus:ring-2 focus:ring-[#1F4E8C]/15 transition">
                             </div>
 
                             <div>
-                                <label for="prof-phone" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                                    Phone Number <span class="text-red-500">*</span>
+                                <label for="prof-phone" class="block text-xs font-semibold text-[#16233A] mb-1.5">
+                                    Phone number <span class="text-[#B42318]">*</span>
                                 </label>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
-                                        <i class="fa-solid fa-phone text-sm"></i>
-                                    </span>
-                                    <input type="tel" id="prof-phone" name="phone" required maxlength="10" placeholder="10-digit mobile number" class="w-full bg-[#F2EBDA]/60 border border-[#DCD3BA] rounded-xl pl-10 pr-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:border-[#D98E2B] focus:ring-2 focus:ring-[#D98E2B]/20 transition">
-                                </div>
+                                <input type="tel" id="prof-phone" name="phone" required maxlength="10" placeholder="10-digit mobile number" class="w-full h-11 bg-[#FAF7F0] border border-[#ECE6D9] rounded-xl px-3.5 text-sm font-medium text-[#16233A] focus:outline-none focus:border-[#1F4E8C] focus:ring-2 focus:ring-[#1F4E8C]/15 transition">
                             </div>
                         </div>
 
-                        <!-- Email & Date of Birth Grid -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label for="prof-email" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                                    Email Address <span class="text-stone-400 font-normal lowercase">(read-only)</span>
+                                <label for="prof-email" class="block text-xs font-semibold text-[#16233A] mb-1.5">
+                                    Email address <span class="text-[#6B6F78] font-normal">(read-only)</span>
                                 </label>
                                 <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
-                                        <i class="fa-regular fa-envelope text-sm"></i>
-                                    </span>
-                                    <input type="email" id="prof-email" name="email" readonly disabled class="w-full bg-stone-100 border border-stone-200 rounded-xl pl-10 pr-12 py-3 text-sm font-mono text-stone-600 cursor-not-allowed">
-                                    <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-emerald-600 text-xs font-bold" title="Verified Account">
+                                    <input type="email" id="prof-email" name="email" readonly disabled class="w-full h-11 bg-stone-100 border border-[#ECE6D9] rounded-xl pl-3.5 pr-10 text-sm text-[#6B6F78] cursor-not-allowed">
+                                    <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-emerald-600 text-xs" title="Verified Account">
                                         <i class="fa-solid fa-circle-check"></i>
                                     </span>
                                 </div>
                             </div>
 
                             <div>
-                                <label for="prof-dob" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                                    Date of Birth (DOB)
+                                <label for="prof-dob" class="block text-xs font-semibold text-[#16233A] mb-1.5">
+                                    Date of birth
                                 </label>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
-                                        <i class="fa-regular fa-calendar text-sm"></i>
-                                    </span>
-                                    <input type="date" id="prof-dob" name="dob" class="w-full bg-[#F2EBDA]/60 border border-[#DCD3BA] rounded-xl pl-10 pr-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:border-[#D98E2B] focus:ring-2 focus:ring-[#D98E2B]/20 transition">
-                                </div>
+                                <input type="date" id="prof-dob" name="dob" class="w-full h-11 bg-[#FAF7F0] border border-[#ECE6D9] rounded-xl px-3.5 text-sm font-medium text-[#16233A] focus:outline-none focus:border-[#1F4E8C] focus:ring-2 focus:ring-[#1F4E8C]/15 transition">
                             </div>
                         </div>
 
-                        <!-- Gender Selector -->
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">Gender (Optional)</label>
-                            <div class="flex flex-wrap gap-2.5" id="gender-pills-container">
-                                <button type="button" onclick="selectGender('Female', this)" class="gender-pill px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-[#E3F1FF] transition cursor-pointer">Female</button>
-                                <button type="button" onclick="selectGender('Male', this)" class="gender-pill px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-[#E3F1FF] transition cursor-pointer">Male</button>
-                                <button type="button" onclick="selectGender('Prefer not to say', this)" class="gender-pill px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-[#E3F1FF] transition cursor-pointer">Prefer not to say</button>
+                            <label class="block text-xs font-semibold text-[#16233A] mb-2">Gender (optional)</label>
+                            <div class="flex flex-wrap gap-2" id="gender-pills-container">
+                                <button type="button" onclick="selectGender('Female', this)" class="gender-pill px-4 py-2 rounded-xl text-xs font-semibold border border-[#ECE6D9] bg-[#FAF7F0] hover:bg-[#E6EEF8] transition cursor-pointer">Female</button>
+                                <button type="button" onclick="selectGender('Male', this)" class="gender-pill px-4 py-2 rounded-xl text-xs font-semibold border border-[#ECE6D9] bg-[#FAF7F0] hover:bg-[#E6EEF8] transition cursor-pointer">Male</button>
+                                <button type="button" onclick="selectGender('Prefer not to say', this)" class="gender-pill px-4 py-2 rounded-xl text-xs font-semibold border border-[#ECE6D9] bg-[#FAF7F0] hover:bg-[#E6EEF8] transition cursor-pointer">Prefer not to say</button>
                             </div>
                             <input type="hidden" id="prof-gender" name="gender" value="">
                         </div>
 
-                        <!-- Delivery Address -->
                         <div>
-                            <label for="prof-address" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                                Default Shipping & Delivery Address
+                            <label for="prof-address" class="block text-xs font-semibold text-[#16233A] mb-1.5">
+                                Default delivery address
                             </label>
-                            <div class="relative">
-                                <textarea id="prof-address" name="address" rows="3" placeholder="Enter your complete delivery address (House/Flat no, Street, Landmark, City, State, Pincode)" class="w-full bg-[#F2EBDA]/60 border border-[#DCD3BA] rounded-xl p-3.5 text-sm font-medium text-slate-900 focus:outline-none focus:border-[#D98E2B] focus:ring-2 focus:ring-[#D98E2B]/20 transition"></textarea>
-                            </div>
+                            <textarea id="prof-address" name="address" rows="3" placeholder="House/Flat no, Street, Landmark, City, State, Pincode" class="w-full bg-[#FAF7F0] border border-[#ECE6D9] rounded-xl p-3.5 text-sm font-medium text-[#16233A] focus:outline-none focus:border-[#1F4E8C] focus:ring-2 focus:ring-[#1F4E8C]/15 transition"></textarea>
                         </div>
 
-                        <!-- Form Submit Button -->
                         <div class="pt-2 flex items-center justify-end">
-                            <button type="submit" id="save-profile-btn" class="bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] px-8 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition shadow-md flex items-center gap-2 cursor-pointer">
-                                <i class="fa-solid fa-floppy-disk text-sm"></i> Save Changes
+                            <button type="submit" id="save-profile-btn" class="h-12 bg-[#16233A] hover:bg-[#1F4E8C] text-white px-7 rounded-xl font-semibold text-sm transition flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-floppy-disk text-xs"></i> Save changes
                             </button>
                         </div>
                     </form>
