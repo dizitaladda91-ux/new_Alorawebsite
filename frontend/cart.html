@@ -236,19 +236,25 @@
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-[#ECE4CE]">
                     <h2 class="text-sm font-bold text-ink uppercase tracking-wider mb-4 border-b border-[#ECE4CE] pb-3">Bill Details</h2>
                     <div class="space-y-3 text-sm">
-                        <div class="flex justify-between text-ash">
+                        <div class="flex justify-between items-center gap-3 text-ash">
                             <span>Bag Subtotal</span>
-                            <span id="bill-subtotal" class="font-semibold text-ink">₹ 0</span>
+                            <span id="bill-subtotal" class="font-semibold text-ink whitespace-nowrap shrink-0">₹ 0</span>
                         </div>
 
-                        <div id="discount-row" class="flex justify-between text-sage hidden">
-                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-tag"></i> Coupon Discount (<span id="applied-coupon-name"></span>)</span>
-                            <span class="font-semibold">- ₹ <span id="bill-discount">0</span></span>
+                        <div id="discount-row" class="flex justify-between items-start gap-3 text-sage hidden">
+                            <span class="flex items-start gap-1.5 min-w-0 flex-1">
+                                <i class="fa-solid fa-tag mt-0.5 shrink-0"></i>
+                                <span class="leading-snug">
+                                    Coupon Discount
+                                    <span id="applied-coupon-name" class="block text-[11px] font-semibold text-sage/90 mt-0.5 break-words"></span>
+                                </span>
+                            </span>
+                            <span class="font-semibold whitespace-nowrap shrink-0">- ₹<span id="bill-discount">0</span></span>
                         </div>
 
-                        <div class="flex justify-between text-ash">
+                        <div class="flex justify-between items-center gap-3 text-ash">
                             <span>Delivery Charges</span>
-                            <span id="bill-delivery" class="font-semibold text-ink">₹ 40</span>
+                            <span id="bill-delivery" class="font-semibold text-ink whitespace-nowrap shrink-0">₹ 40</span>
                         </div>
 
                         <div id="shipping-alert" class="bg-sage-light border border-sage/30 text-ink text-xs p-3 rounded-xl flex items-center gap-2">

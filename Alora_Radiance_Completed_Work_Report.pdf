@@ -1,0 +1,174 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+4 0 obj
+<< /Length 8561 >>
+stream
+BT /F2 20 Tf 0.12 0.23 0.37 rg 48.00 787.89 Td (Alora Radiance) Tj ET
+BT /F2 12.5 Tf 0.24 0.29 0.35 rg 48.00 767.89 Td (Website Improvements & Launch Readiness -- Completed Work Report) Tj ET
+BT /F1 8.8 Tf 0.42 0.46 0.52 rg 48.00 752.89 Td (Website: https://www.aloraradiance.com  |  Updated: 10 December 2026  |  Audit Ref: 7 December 2026) Tj ET
+0.12 0.23 0.37 RG 1.5 w 48.00 744.89 m 547.28 744.89 l S
+0.95 0.98 0.96 rg
+0.76 0.88 0.79 RG 0.8 w 48.00 680.89 499.28 54.00 re B
+BT /F2 10 Tf 0.09 0.4 0.2 rg 58.00 720.89 Td (Executive Summary) Tj ET
+BT /F1 9.1 Tf 0.15 0.22 0.18 rg 58.00 706.89 Td (All development items from the Website Action Plan plus COD Email OTP verification, instant Order) Tj ET
+BT /F1 9.1 Tf 0.15 0.22 0.18 rg 58.00 694.69 Td (Bill/Receipt generation, Order Status Update emails, My Account UI redesign, and official legal/company) Tj ET
+BT /F1 9.1 Tf 0.15 0.22 0.18 rg 58.00 682.49 Td (details are complete and verified \(59/59 unit tests passing; CSS & 47 JS files minified\).) Tj ET
+BT /F2 12.2 Tf 0.12 0.23 0.37 rg 48.00 658.89 Td (1. Tracking, Analytics & SEO) Tj ET
+0.12 0.23 0.37 RG 1 w 48.00 653.89 m 547.28 653.89 l S
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 639.89 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 639.89 Td (Meta Pixel & Conversions API \(CAPI\): Consent-gated browser Pixel + server CAPI using) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 626.69 Td (Promise.allSettled so email/affiliate failures never skip Purchase events.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 626.69 Td ([DONE]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 611.49 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 611.49 Td (Funnel Events & Deduplication: PageView, ViewContent, AddToCart, InitiateCheckout, and verified-only) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 598.29 Td (Purchase \(shared event_id = purchase_<razorpay_payment_id>\); checkout sends marketingConsent, fbp, and) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 585.09 Td (fbc.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 585.09 Td ([DONE]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 569.89 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 569.89 Td (GTM, GA4, Clarity & CSP: Dynamic IDs via /api/config/analytics; Helmet CSP updated for GA4, GTM, Meta,) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 556.69 Td (and Clarity \(including worker-src blob:\); data-clarity-mask='true' on checkout fields.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 556.69 Td ([DONE]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 541.49 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 541.49 Td (SEO, Canonical & Open Graph: Matching rel='canonical' and property='og:url' added across all 12 public) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 528.29 Td (HTML pages plus Twitter Card, product SSR metadata, and updated sitemap.xml.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 528.29 Td ([DONE]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 513.09 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 513.09 Td (Vercel Routing Config: Migrated vercel.json from mixed routes + redirects to clean declarative) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 499.89 Td (redirects, rewrites, and headers.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 499.89 Td ([DONE]) Tj ET
+BT /F2 12.2 Tf 0.12 0.23 0.37 rg 48.00 476.69 Td (2. Checkout, COD Email OTP, Billing & Order Emails) Tj ET
+0.12 0.23 0.37 RG 1 w 48.00 471.69 m 547.28 471.69 l S
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 457.69 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 457.69 Td (Guest Checkout & Delivery Form: Guest checkout enabled without login/password. Separated Pincode,) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 444.49 Td (City, State, Address fields with 6-digit pincode & 10-digit phone validation.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 444.49 Td ([DONE]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 429.29 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 429.29 Td (COD Email OTP Verification: Added POST /api/payments/send-cod-otp with stateless HMAC-SHA256 6-digit) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 416.09 Td (email OTP \(10-min expiry\), cart modal verification, and timing-safe check in createCodOrder.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 416.09 Td ([DONE]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 400.89 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 400.89 Td (Instant Printable Bill / Receipt: Fixed COD response payload and wired showPaymentSuccessPopup +) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 387.69 Td (printReceipt for both Prepaid and COD orders with itemized bill & delivery/payment breakdown.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 387.69 Td ([DONE]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 372.49 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 372.49 Td (Order Status Update Emails: Added sendOrderStatusEmail in email.service.js and wired) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 359.29 Td (updateAdminOrderStatus to notify customers on every status change \(processing, packed, shipped,) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 346.09 Td (delivered, cancelled, refunded\).) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 346.09 Td ([DONE]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 330.89 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 330.89 Td (Express UPI & Coupon Handling: UPI prioritized in Razorpay Checkout. Shared evaluateCheckoutCoupons) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 317.69 Td (returns structured skippedCouponDetails inline with confirmation prompt before opening Razorpay.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 317.69 Td ([DONE]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 302.49 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 302.49 Td (Slug Lookup & Validation Bug Fix: Fixed resolveCatalogItems CastError when cart items use product) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 289.29 Td (slugs and moved customer validation before DB lookups in createOrder.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 289.29 Td ([DONE]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 274.09 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 274.09 Td (Affiliate 502 & Founder Delivery Fix: Removed misleading Rs. 5,000 founder-delivery charge \(fixed to) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 260.89 Td (0\). Affiliate tracking logs locally, handles built-in coupons \(WINTER20, ALORA15, ALORA398\), and falls) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 247.69 Td (back cleanly.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 247.69 Td ([DONE]) Tj ET
+BT /F2 12.2 Tf 0.12 0.23 0.37 rg 48.00 224.49 Td (3. Product Pages, Account UI & Mobile UX) Tj ET
+0.12 0.23 0.37 RG 1 w 48.00 219.49 m 547.28 219.49 l S
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 205.49 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 205.49 Td (My Account UI Redesign: Fixed invisible 'My orders' active tab label, added Wishlist chevron, 40x40) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 192.29 Td (SVG icon tiles, 3-column stats strip, solid navy CTAs, and clean D2C palette in myorders.html.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 192.29 Td ([DONE]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 177.09 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 177.09 Td (Product & Cart Fixes: Removed Amazon/Flipkart links, fixed quantity \(+\) button, removed repeated) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 163.89 Td (descriptions, synced track-order cart badge, and fixed Cart header link to '/'.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 163.89 Td ([DONE]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 148.69 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 148.69 Td (Consistent Ratings & Review Validation: Ratings computed from real Review collection across homepage,) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 135.49 Td (product pages, cart, and wishlist; zero-review items hide stars; empty review returns specific error.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 135.49 Td ([DONE]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 120.29 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 120.29 Td (Mobile UX, Chatbot & Reels: Fixed chatbot mobile overflow, word-boundary intent rules,) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 107.09 Td (gemini-3.5-flash-lite default, Ask BENE placement, >=44px touch targets, empty search message, and) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 93.89 Td (video reel attributes.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 93.89 Td ([DONE]) Tj ET
+BT /F1 8 Tf 0.45 0.48 0.54 rg 48 24 Td (Alora Radiance | Completed Work Report) Tj ET BT /F1 8 Tf 0.45 0.48 0.54 rg 499.28 24 Td (Page 1 of 2) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 4553 >>
+stream
+BT /F2 12.2 Tf 0.12 0.23 0.37 rg 48.00 779.89 Td (4. Legal, Business Details & DB Maintenance) Tj ET
+0.12 0.23 0.37 RG 1 w 48.00 774.89 m 547.28 774.89 l S
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 760.89 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 760.89 Td (Official Business Details Applied: Populated ALORA RADIANCE COSMETICS TRADING PVT. LTD.,) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 747.69 Td (info@aloraradiance.com, +91 8920434560, Rajpur Khurd, South Delhi, New Delhi, India, Governing) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 734.49 Td (Jurisdiction = India, and 48-hour damaged/defective/incorrect/missing item policy across all 7) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 721.29 Td (legal/support pages.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 721.29 Td ([DONE]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 706.09 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 706.09 Td (Newsletter & Trust Elements: Email-only footer newsletter signup \(source: newsletter\) with consent) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 692.89 Td (text; certificates, testing references, payment badges, and Rs. 499 free-shipping offer visible.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 692.89 Td ([DONE]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 677.69 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 677.69 Td (DB Cleanup Scripts \(Dry-Run Tested\): scripts/migrate-ratings.mjs \(0 out of sync\),) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 664.49 Td (scripts/find-seed-reviews.mjs \(detected 6 seed reviews\), and scripts/audit-faqs.mjs \(detected 10 risky) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 651.29 Td (FAQs\).) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 651.29 Td ([DONE]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 636.09 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 636.09 Td (Build & Test Verification: npm run build:css, npm run build:js \(47 files\), node --check) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 622.89 Td (backend/index.js, 23/23 E2E route/controller checks, and 59/59 unit tests passed.) Tj ET
+BT /F2 8 Tf 0.09 0.45 0.22 rg 501.28 622.89 Td ([DONE]) Tj ET
+BT /F2 12.2 Tf 0.12 0.23 0.37 rg 48.00 599.69 Td (5. Remaining Owner Actions Before Launching Ads) Tj ET
+0.12 0.23 0.37 RG 1 w 48.00 594.69 m 547.28 594.69 l S
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 580.69 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 580.69 Td (Minor Optional Placeholders: Provide [DELIVERY_TIME] \(shipping-policy.html\), [COURT / VENUE]) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 567.49 Td (\(termCondition.html\), and [GRIEVANCE_OFFICER_NAME_AND_DESIGNATION] / [GRIEVANCE_RESPONSE_TIMELINE]) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 554.29 Td (\(grievance-officer.html\).) Tj ET
+BT /F2 8 Tf 0.58 0.32 0.04 rg 501.28 554.29 Td ([PENDING]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 539.09 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 539.09 Td (MongoDB Cleanup Execution: Take a full MongoDB backup, then run: node scripts/find-seed-reviews.mjs) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 525.89 Td (--apply, node scripts/migrate-ratings.mjs --apply, and node scripts/audit-faqs.mjs --apply.) Tj ET
+BT /F2 8 Tf 0.58 0.32 0.04 rg 501.28 525.89 Td ([PENDING]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 510.69 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 510.69 Td (Vercel Env Vars & Meta Verification: Set GTM_ID, GA_MEASUREMENT_ID, META_PIXEL_ID,) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 497.49 Td (META_CAPI_ACCESS_TOKEN, META_GRAPH_API_VERSION, CLARITY_PROJECT_ID, GEMINI_API_KEY, CLIENT_URL \(and) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 484.29 Td (COD vars if enabling COD\). Verify domain in Meta Business Suite and clear META_TEST_EVENT_CODE before) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 471.09 Td (going live.) Tj ET
+BT /F2 8 Tf 0.58 0.32 0.04 rg 501.28 471.09 Td ([PENDING]) Tj ET
+BT /F2 10 Tf 0.12 0.23 0.37 rg 52.00 455.89 Td (-) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 455.89 Td (Live Post-Deploy Check: Run a test guest order end-to-end \(Prepaid + COD\), verify Meta Test Events) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 442.69 Td (deduplication, GA4 DebugView, Clarity recording, zero CSP console errors, 360px/390px mobile check,) Tj ET
+BT /F1 9.6 Tf 0.18 0.22 0.27 rg 64.00 429.49 Td (and resubmit sitemap.xml in Google Search Console.) Tj ET
+BT /F2 8 Tf 0.58 0.32 0.04 rg 501.28 429.49 Td ([PENDING]) Tj ET
+BT /F1 8 Tf 0.45 0.48 0.54 rg 48 24 Td (Alora Radiance | Completed Work Report) Tj ET BT /F1 8 Tf 0.45 0.48 0.54 rg 499.28 24 Td (Page 2 of 2) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000000217 00000 n 
+0000008830 00000 n 
+0000008972 00000 n 
+0000013577 00000 n 
+0000013719 00000 n 
+trailer
+<< /Size 9 /Root 8 0 R >>
+startxref
+13768
+%%EOF
