@@ -697,6 +697,126 @@ export const createOrder = async (req, res) => {
 };
 
 // Cash on Delivery order placement (reuses server-side catalog, coupon & total calculation).
+// Email OTP challenge helpers for Cash on Delivery (stateless HMAC-SHA256 for serverless)
+const getCodOtpSecret = () => process.env.JWT_SECRET || process.env.RAZORPAY_KEY_SECRET || (process.env.NODE_ENV === "test" ? "alora_test_cod_secret" : "");
+
+export const createCodOtpChallenge = ({ email, otp, ttlMs = 10 * 60 * 1000 }) => {
+    const secret = getCodOtpSecret();
+    if (!secret) throw new Error("Server OTP signing secret is not configured.");
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+    const salt = crypto.randomBytes(12).toString("hex");
+    const exp = Date.now() + ttlMs;
+    const otpHash = crypto.createHash("sha256").update(`${salt}:${normalizedEmail}:${String(otp).trim()}`).digest("hex");
+    const payloadB64 = Buffer.from(JSON.stringify({ email: normalizedEmail, salt, otpHash, exp }), "utf8").toString("base64url");
+    const sig = crypto.createHmac("sha256", secret).update(payloadB64).digest("base64url");
+    return `${payloadB64}.${sig}`;
+};
+
+export const verifyCodOtpChallenge = ({ email, otp, token }) => {
+    const secret = getCodOtpSecret();
+    if (!secret) return { ok: false, error: "Server OTP verification is not configured." };
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+    const cleanOtp = String(otp || "").trim();
+    if (!/^\d{6}$/.test(cleanOtp)) {
+        return { ok: false, error: "Enter the 6-digit OTP sent to your email." };
+    }
+    const parts = String(token || "").split(".");
+    if (parts.length !== 2) {
+        return { ok: false, error: "OTP session is invalid or expired. Please request a new OTP." };
+    }
+    const [payloadB64, sig] = parts;
+    const expectedSig = crypto.createHmac("sha256", secret).update(payloadB64).digest("base64url");
+    const sigBuf = Buffer.from(sig);
+    const expectedBuf = Buffer.from(expectedSig);
+    if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+        return { ok: false, error: "OTP session is invalid. Please request a new OTP." };
+    }
+    let decoded;
+    try {
+        decoded = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8"));
+    } catch {
+        return { ok: false, error: "OTP session could not be verified. Please request a new OTP." };
+    }
+    if (!decoded || decoded.exp < Date.now()) {
+        return { ok: false, error: "Your OTP has expired. Please request a new OTP." };
+    }
+    if (decoded.email !== normalizedEmail) {
+        return { ok: false, error: "Email does not match the OTP request. Please request a new OTP." };
+    }
+    const candidateHash = crypto.createHash("sha256").update(`${decoded.salt}:${normalizedEmail}:${cleanOtp}`).digest("hex");
+    const candBuf = Buffer.from(candidateHash, "hex");
+    const realBuf = Buffer.from(String(decoded.otpHash || ""), "hex");
+    if (candBuf.length !== realBuf.length || !crypto.timingSafeEqual(candBuf, realBuf)) {
+        return { ok: false, error: "Incorrect OTP. Please check your email and try again." };
+    }
+    return { ok: true };
+};
+
+export const sendCodOtp = async (req, res) => {
+    try {
+        if (String(process.env.ENABLE_COD_CHECKOUT || "false").trim().toLowerCase() !== "true") {
+            return res.status(403).json({ error: "Cash on Delivery is currently unavailable." });
+        }
+        const customer = normalizeCustomer(req.body.customer || { email: req.body.customerEmail });
+        if (!isValidCustomer(customer)) {
+            return res.status(400).json({
+                error: "A valid name, email, 10-digit phone number, and valid Indian delivery address with 6-digit pincode are required."
+            });
+        }
+
+        const items = await resolveCatalogItems(req.body.cart);
+        const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+        const {
+            discountPercent,
+            flatDiscount
+        } = await evaluateCheckoutCoupons({ body: req.body, subtotal, customerEmail: customer.email, userId: req.user?.id });
+
+        const codFee = Math.max(0, Number(process.env.COD_FEE_INR || 0) || 0);
+        const { totalAmount: baseTotal } = calculateCheckoutTotals({
+            subtotal,
+            discountPercent,
+            flatDiscount,
+            founderHandDelivery: false
+        });
+        const totalAmount = roundCurrency(baseTotal + codFee);
+        const maxCodInr = Number(process.env.COD_MAX_ORDER_INR || 0);
+        if (maxCodInr > 0 && totalAmount > maxCodInr) {
+            return res.status(400).json({
+                error: `Cash on Delivery is available only for orders up to ₹${maxCodInr}. Please pay online via UPI or card.`
+            });
+        }
+
+        const otp = String(crypto.randomInt(100000, 1000000));
+        const codChallengeToken = createCodOtpChallenge({ email: customer.email, otp });
+
+        await sendMail({
+            to: customer.email,
+            subject: "Alora Radiance — Your COD Order Verification OTP",
+            html: `
+                <div style="font-family: Arial, sans-serif; color: #16233A; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #ECE6D9; border-radius: 12px;">
+                    <h2 style="margin: 0 0 12px; color: #16233A;">Verify Your Cash on Delivery Order</h2>
+                    <p style="margin: 0 0 14px;">Hi ${escapeHtml(customer.name || "Customer")},</p>
+                    <p style="margin: 0 0 16px;">Use the 6-digit verification code below to confirm your Cash on Delivery order of <strong>₹${totalAmount.toFixed(2)}</strong>:</p>
+                    <div style="background: #FBF0D9; color: #16233A; font-size: 28px; font-weight: 700; letter-spacing: 6px; text-align: center; padding: 14px 18px; border-radius: 10px; margin-bottom: 16px;">
+                        ${otp}
+                    </div>
+                    <p style="margin: 0 0 8px; font-size: 13px; color: #6B6F78;">This code is valid for 10 minutes. If you did not request this order, please ignore this email.</p>
+                    <p style="margin: 16px 0 0; font-size: 13px; color: #6B6F78;">— Alora Radiance</p>
+                </div>
+            `
+        });
+
+        return res.status(200).json({
+            success: true,
+            codChallengeToken,
+            message: `A 6-digit verification OTP has been sent to ${customer.email}.`
+        });
+    } catch (error) {
+        console.error("Send COD OTP error:", error);
+        return res.status(400).json({ error: error.message || "Could not send COD verification OTP." });
+    }
+};
+
 // Phone OTP verification hook: set REQUIRE_COD_PHONE_OTP=true once an SMS/WhatsApp OTP
 // verifier is wired to verify `req.body.codOtpToken` before order creation.
 export const createCodOrder = async (req, res) => {
@@ -708,12 +828,24 @@ export const createCodOrder = async (req, res) => {
             return res.status(400).json({ error: "Phone OTP verification is required for Cash on Delivery." });
         }
 
-        const items = await resolveCatalogItems(req.body.cart);
-        const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
         const customer = normalizeCustomer(req.body.customer || { email: req.body.customerEmail });
         if (!isValidCustomer(customer)) {
             throw new Error("A valid name, email, 10-digit phone number, and valid Indian delivery address with 6-digit pincode are required.");
         }
+
+        if (String(process.env.REQUIRE_COD_EMAIL_OTP || "true").trim().toLowerCase() !== "false") {
+            const otpCheck = verifyCodOtpChallenge({
+                email: customer.email,
+                otp: req.body.codOtp,
+                token: req.body.codChallengeToken
+            });
+            if (!otpCheck.ok) {
+                return res.status(400).json({ error: otpCheck.error });
+            }
+        }
+
+        const items = await resolveCatalogItems(req.body.cart);
+        const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
 
         const {
             discountPercent,

@@ -5,13 +5,15 @@ import {
   calculateCheckoutTotals,
   buildMetaPurchaseEventId,
   buildMetaPurchaseEvent,
+  createCodOtpChallenge,
   evaluateCheckoutCoupons,
   findCheckoutVariant,
   getRequestedCouponCodes,
   isAlora15CouponEligible,
   normalizeCheckoutItems,
   normalizeCustomer,
-  isValidCustomer
+  isValidCustomer,
+  verifyCodOtpChallenge
 } from "../backend/controllers/payment.controllers.js";
 import { isValidTrackingIdentifier } from "../backend/controllers/customerOrder.controllers.js";
 import { refundAdminOrder } from "../backend/controllers/order.controllers.js";
@@ -224,4 +226,14 @@ test("COD refund guard marks manual refund required without calling Razorpay", a
     Order.findById = origFindById;
     Order.findByIdAndUpdate = origFindByIdAndUpdate;
   }
+});
+
+test("COD email OTP challenge validates 6-digit OTP, binds email, and rejects expired or wrong codes", () => {
+  const token = createCodOtpChallenge({ email: "Buyer@Example.com", otp: "482913", ttlMs: 60000 });
+  assert.equal(verifyCodOtpChallenge({ email: "buyer@example.com", otp: "482913", token }).ok, true);
+  assert.equal(verifyCodOtpChallenge({ email: "buyer@example.com", otp: "111111", token }).ok, false);
+  assert.equal(verifyCodOtpChallenge({ email: "other@example.com", otp: "482913", token }).ok, false);
+
+  const expiredToken = createCodOtpChallenge({ email: "buyer@example.com", otp: "482913", ttlMs: -1000 });
+  assert.equal(verifyCodOtpChallenge({ email: "buyer@example.com", otp: "482913", token: expiredToken }).ok, false);
 });

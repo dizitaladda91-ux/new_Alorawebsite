@@ -61,6 +61,139 @@ async function initCodUi() {
     } catch (_) {}
 }
 initCodUi();
+
+let activeCodChallengeToken = "";
+let activeCodPayload = null;
+
+async function requestCodEmailOtp(payload) {
+    const res = await fetch(`${BASE_URL}/api/payments/send-cod-otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success || !data.codChallengeToken) {
+        throw new Error(data.error || data.message || "Could not send verification OTP.");
+    }
+    activeCodChallengeToken = data.codChallengeToken;
+    return data;
+}
+
+async function startCodOtpVerification(basePayload) {
+    const modal = document.getElementById("cod-otp-modal");
+    const emailEl = document.getElementById("cod-otp-email");
+    const otpInput = document.getElementById("cod-otp-input");
+    const errEl = document.getElementById("cod-otp-error");
+    const verifyBtn = document.getElementById("cod-otp-verify-btn");
+    const resendBtn = document.getElementById("cod-otp-resend-btn");
+    const closeBtn = document.getElementById("cod-otp-close");
+    const cancelBtn = document.getElementById("cod-otp-cancel-btn");
+
+    activeCodPayload = basePayload;
+    if (errEl) {
+        errEl.textContent = "";
+        errEl.classList.add("hidden");
+    }
+
+    try {
+        const otpRes = await requestCodEmailOtp(basePayload);
+        window.showToast(otpRes.message || `OTP sent to ${basePayload.customer.email}`, "success");
+    } catch (err) {
+        window.showToast(err.message || "Could not send COD OTP.", "error");
+        return;
+    }
+
+    if (!modal || !otpInput || !verifyBtn) return;
+    if (emailEl) emailEl.textContent = basePayload.customer.email;
+    otpInput.value = "";
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    otpInput.focus();
+
+    const closeModal = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    };
+
+    if (closeBtn) closeBtn.onclick = closeModal;
+    if (cancelBtn) cancelBtn.onclick = closeModal;
+
+    if (resendBtn) {
+        resendBtn.onclick = async () => {
+            resendBtn.disabled = true;
+            try {
+                const res = await requestCodEmailOtp(activeCodPayload);
+                window.showToast(res.message || "A new OTP has been sent to your email.", "success");
+                if (errEl) errEl.classList.add("hidden");
+            } catch (err) {
+                if (errEl) {
+                    errEl.textContent = err.message || "Could not resend OTP.";
+                    errEl.classList.remove("hidden");
+                }
+            } finally {
+                resendBtn.disabled = false;
+            }
+        };
+    }
+
+    verifyBtn.onclick = async () => {
+        const codOtp = String(otpInput.value || "").trim();
+        if (!/^\d{6}$/.test(codOtp)) {
+            if (errEl) {
+                errEl.textContent = "Please enter the 6-digit OTP sent to your email.";
+                errEl.classList.remove("hidden");
+            }
+            return;
+        }
+        verifyBtn.disabled = true;
+        verifyBtn.textContent = "Verifying...";
+        try {
+            const response = await fetch(`${BASE_URL}/api/payments/create-cod-order`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({
+                    ...activeCodPayload,
+                    codOtp,
+                    codChallengeToken: activeCodChallengeToken
+                })
+            });
+            const orderData = await response.json();
+            if (!response.ok || !orderData.success) {
+                if (errEl) {
+                    errEl.textContent = orderData.error || orderData.message || "OTP verification failed.";
+                    errEl.classList.remove("hidden");
+                }
+                return;
+            }
+            if (Array.isArray(orderData.skippedCouponDetails) && orderData.skippedCouponDetails.length > 0) {
+                const couponMsgEl = document.getElementById("coupon-message");
+                const messages = orderData.skippedCouponDetails.map((item) => item.message || `Coupon '${item.code}' could not be applied.`);
+                if (couponMsgEl) {
+                    couponMsgEl.innerText = messages.join(" ");
+                    couponMsgEl.className = "text-xs font-semibold mt-2 text-red-600 block";
+                }
+            }
+            closeModal();
+            clearAllCart();
+            window.showToast(`COD Order confirmed! Order ID: ${orderData.orderId || ""}`, "success", 5000);
+            setTimeout(() => {
+                window.location.href = orderData.orderId
+                    ? `/track-order?orderId=${encodeURIComponent(orderData.orderId)}`
+                    : "/track-order";
+            }, 1200);
+        } catch (err) {
+            if (errEl) {
+                errEl.textContent = "Network error while verifying OTP. Please try again.";
+                errEl.classList.remove("hidden");
+            }
+        } finally {
+            verifyBtn.disabled = false;
+            verifyBtn.textContent = "Verify & Confirm COD Order";
+        }
+    };
+}
 function fillSignedInCustomer(user) {
     document.getElementById("custName").value = user.name || "";
     document.getElementById("custEmail").value = user.email || "";
@@ -214,47 +347,30 @@ button?.addEventListener("click", async (e) => {
         }
         const selectedMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || "prepaid";
         const isCodOrder = selectedMethod === "cod" && siteCodConfig.enabled;
-        const orderEndpoint = isCodOrder ? `${BASE_URL}/api/payments/create-cod-order` : `${BASE_URL}/api/payments/create-order`;
+        const basePayload = {
+            cart: cartItems,
+            customer: { name, email, phone, address, pincode, city, state },
+            referral,
+            couponCode,
+            couponCodes,
+            marketingConsent: localStorage.getItem("alora_cookie_consent") === "granted",
+            fbp: readCookie("_fbp"),
+            fbc: readCookie("_fbc"),
+            deliveryOption: {}
+        };
 
-        const response = await fetch(orderEndpoint, {
+        if (isCodOrder) {
+            await startCodOtpVerification(basePayload);
+            return;
+        }
+
+        const response = await fetch(`${BASE_URL}/api/payments/create-order`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             credentials: "include",
-            body: JSON.stringify({
-                cart: cartItems,
-                customer: { name, email, phone, address, pincode, city, state },
-                referral,
-                couponCode,
-                couponCodes,
-                marketingConsent: localStorage.getItem("alora_cookie_consent") === "granted",
-                fbp: readCookie("_fbp"),
-                fbc: readCookie("_fbc"),
-                deliveryOption: {}
-            })
+            body: JSON.stringify(basePayload)
         });
         const orderData = await response.json();
-        if (isCodOrder) {
-            if (!response.ok || !orderData.success) {
-                window.showToast(orderData.error || orderData.message || "COD order could not be placed. Please try again.", "error");
-                return;
-            }
-            if (Array.isArray(orderData.skippedCouponDetails) && orderData.skippedCouponDetails.length > 0) {
-                const couponMsgEl = document.getElementById("coupon-message");
-                const messages = orderData.skippedCouponDetails.map((item) => item.message || `Coupon '${item.code}' could not be applied.`);
-                if (couponMsgEl) {
-                    couponMsgEl.innerText = messages.join(" ");
-                    couponMsgEl.className = "text-xs font-semibold mt-2 text-red-600 block";
-                }
-            }
-            clearAllCart();
-            window.showToast(`COD Order placed! Order ID: ${orderData.orderId || ""}`, "success", 5000);
-            setTimeout(() => {
-                window.location.href = orderData.orderId
-                    ? `/track-order?orderId=${encodeURIComponent(orderData.orderId)}`
-                    : "/track-order";
-            }, 1200);
-            return;
-        }
         if (!response.ok || !orderData.order || !orderData.order.id) {
             window.showToast(orderData.error || "Order could not be created. Please try again.", "error");
             return;

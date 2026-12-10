@@ -238,11 +238,13 @@ function renderFilteredOrders() {
 
             <!-- Items List -->
             <div class="py-4 divide-y divide-stone-100">
-                ${order.items.map(item => `
+                ${order.items.map(item => {
+                    const itemImage = getImageUrl(item.image || item.imageUrl, "/static/placeholder.png");
+                    return `
                     <div class="py-3 flex items-center justify-between gap-4">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-12 h-12 bg-white rounded-lg border border-[#ECE4CE] flex items-center justify-center p-1 shrink-0 overflow-hidden">
-                                <img src="${item.image || item.imageUrl || '/static/placeholder.png'}" alt="${escapeHtml(item.name)}" class="w-full h-full object-contain" onerror="this.src='/static/placeholder.png'">
+                                <img src="${escapeHtml(itemImage)}" alt="${escapeHtml(item.name)}" class="w-full h-full object-contain" onerror="this.onerror=null;this.src='/static/placeholder.png'">
                             </div>
                             <div class="min-w-0">
                                 <h4 class="font-bold text-slate-900 text-xs sm:text-sm truncate">${escapeHtml(item.name)}</h4>
@@ -258,7 +260,8 @@ function renderFilteredOrders() {
                             </button>
                         </div>
                     </div>
-                `).join("")}
+                `;
+                }).join("")}
             </div>
 
             <!-- Order Total & Footer Summary -->

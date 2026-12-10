@@ -23,9 +23,30 @@ export const getMyOrders = async (req, res) => {
       Order.countDocuments(filter)
     ]);
 
+    // Order items keep an image snapshot, but replacing a product image can
+    // remove that Cloudinary asset. Prefer the current catalogue image so old
+    // orders still show their product photo in the account delivery details.
+    const productIds = [...new Set(orders.flatMap(order => (order.items || [])
+      .map(item => String(item.productId || "").split("__")[0])
+      .filter(id => /^[a-f\d]{24}$/i.test(id))))];
+    const products = productIds.length
+      ? await SimpleProduct.find({ _id: { $in: productIds } }).select("_id name imagepath").lean()
+      : [];
+    const productsById = new Map(products.map(product => [String(product._id), product]));
+    const productsByName = new Map(products.map(product => [String(product.name || "").trim().toLowerCase(), product]));
+    const ordersWithCurrentImages = orders.map(order => ({
+      ...order,
+      items: (order.items || []).map(item => {
+        const productId = String(item.productId || "").split("__")[0];
+        const product = productsById.get(productId)
+          || productsByName.get(String(item.name || "").trim().toLowerCase());
+        return product?.imagepath ? { ...item, image: product.imagepath } : item;
+      })
+    }));
+
     return res.status(200).json({ 
       success: true, 
-      data: orders, 
+      data: ordersWithCurrentImages, 
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } 
     });
   } catch (error) {
