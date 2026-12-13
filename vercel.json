@@ -188,7 +188,7 @@
     },
     {
       "source": "/(account|myorders|my-orders)",
-      "destination": "/frontend/myorders"
+      "destination": "/frontend/account"
     },
     {
       "source": "/track-order",

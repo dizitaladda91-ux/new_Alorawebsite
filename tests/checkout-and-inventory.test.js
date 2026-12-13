@@ -18,6 +18,8 @@ import {
 import { isValidTrackingIdentifier } from "../backend/controllers/customerOrder.controllers.js";
 import { refundAdminOrder } from "../backend/controllers/order.controllers.js";
 import Order from "../backend/models/order.models.js";
+import RepeatOrderOffer from "../backend/models/repeatOrderOffer.models.js";
+import { generateRepeatOrderOfferCode, normalizeOfferEmail } from "../backend/services/repeatOrderOffer.service.js";
 import { inventoryTrackingEnabled } from "../backend/config/inventory.js";
 
 test("coupon usage query isolates coupons per customer email and does not block other users", () => {
@@ -178,6 +180,76 @@ test("shared coupon evaluator returns structured skippedCouponDetails when ALORA
   assert.equal(result.skippedCouponDetails.length, 1);
   assert.equal(result.skippedCouponDetails[0].code, "ALORA15");
   assert.equal(result.skippedCouponDetails[0].reason, "minimum_not_met");
+});
+
+test("repeat-order offer codes are unique-format and emails are normalized", () => {
+  const firstCode = generateRepeatOrderOfferCode();
+  const secondCode = generateRepeatOrderOfferCode();
+  assert.match(firstCode, /^ALORA40[A-F0-9]{12}$/);
+  assert.match(secondCode, /^ALORA40[A-F0-9]{12}$/);
+  assert.notEqual(firstCode, secondCode);
+  assert.equal(normalizeOfferEmail("  Alice@Example.COM "), "alice@example.com");
+});
+
+test("repeat-order offer gives 40% only to the issued email and only while available", async () => {
+  const originalFindOne = RepeatOrderOffer.findOne;
+  const originalOrderFindOne = Order.findOne;
+  const code = "ALORA40ABCDEF123456";
+  let redeemedOrder = null;
+  let offer = {
+    code,
+    email: "alice@example.com",
+    usedAt: null,
+    reservedOrderId: null,
+    reservationExpiresAt: null
+  };
+  RepeatOrderOffer.findOne = () => ({ lean: async () => offer });
+  Order.findOne = () => ({ lean: async () => redeemedOrder });
+
+  try {
+    const eligible = await evaluateCheckoutCoupons({
+      body: { couponCode: code },
+      subtotal: 1000,
+      customerEmail: "ALICE@example.com",
+      userId: null
+    });
+    assert.equal(eligible.discountPercent, 40);
+    assert.deepEqual(eligible.appliedCoupons, [code]);
+    assert.equal(eligible.repeatOrderOfferCode, code);
+
+    const wrongEmail = await evaluateCheckoutCoupons({
+      body: { couponCode: code },
+      subtotal: 1000,
+      customerEmail: "bob@example.com",
+      userId: null
+    });
+    assert.deepEqual(wrongEmail.appliedCoupons, []);
+    assert.equal(wrongEmail.skippedCouponDetails[0].reason, "invalid");
+
+    offer = { ...offer, usedAt: new Date() };
+    const alreadyUsed = await evaluateCheckoutCoupons({
+      body: { couponCode: code },
+      subtotal: 1000,
+      customerEmail: "alice@example.com",
+      userId: null
+    });
+    assert.deepEqual(alreadyUsed.appliedCoupons, []);
+    assert.equal(alreadyUsed.skippedCouponDetails[0].reason, "already_used");
+
+    offer = { ...offer, usedAt: null };
+    redeemedOrder = { _id: "65f000000000000000000002" };
+    const persistedRedemption = await evaluateCheckoutCoupons({
+      body: { couponCode: code },
+      subtotal: 1000,
+      customerEmail: "alice@example.com",
+      userId: null
+    });
+    assert.deepEqual(persistedRedemption.appliedCoupons, []);
+    assert.equal(persistedRedemption.skippedCouponDetails[0].reason, "already_used");
+  } finally {
+    RepeatOrderOffer.findOne = originalFindOne;
+    Order.findOne = originalOrderFindOne;
+  }
 });
 
 test("COD refund guard marks manual refund required without calling Razorpay", async () => {

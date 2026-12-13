@@ -499,6 +499,48 @@ async function applyCoupon() {
         }
         return;
     }
+    if (/^ALORA40[A-F0-9]{12}$/.test(typedCode)) {
+        let customerEmail = "";
+        try {
+            const user = JSON.parse(localStorage.getItem("user") || sessionStorage.getItem("user") || "null");
+            customerEmail = String(user?.email || "").trim();
+        } catch (error) {
+            console.warn("Saved checkout email could not be read.", error);
+        }
+        const emailInput = document.getElementById("custEmail");
+        if (emailInput?.value.trim()) customerEmail = emailInput.value.trim();
+        if (!customerEmail) {
+            couponMessage.innerText = "Enter the email address this offer was sent to.";
+            couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
+            return;
+        }
+
+        const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:";
+        const baseUrl = (window.BASE_URL !== undefined && window.BASE_URL !== null) ? window.BASE_URL : (isLocal ? "http://localhost:5000" : "");
+        try {
+            couponMessage.innerText = "Validating your personal offer...";
+            couponMessage.className = "text-xs font-semibold mt-2 text-ash block";
+            const response = await fetch(`${baseUrl}/api/payments/validate-repeat-order-offer`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: typedCode, email: customerEmail })
+            });
+            const data = await response.json();
+            if (!response.ok || !data.success) throw new Error(data.message || "This offer is not available.");
+            if (addAppliedCoupon(typedCode, Number(data.data.discountPercent) || 40)) {
+                couponMessage.innerText = "Your one-time 40% offer has been applied.";
+                couponMessage.className = "text-xs font-semibold mt-2 text-emerald-600 block";
+                couponInput.value = "";
+            } else {
+                couponMessage.innerText = appliedCoupons.some((coupon) => coupon.code === typedCode) ? "This offer is already applied." : `You can apply up to ${MAX_STACKED_COUPONS} coupons.`;
+                couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
+            }
+        } catch (error) {
+            couponMessage.innerText = error.message || "Could not validate this offer. Try again.";
+            couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
+        }
+        return;
+    }
     let refData = null;
     try { refData = JSON.parse(sessionStorage.getItem("aloraReferral") || "null"); } catch (e) {}
     if (refData && refData.referralCode === typedCode) {
@@ -717,6 +759,11 @@ document.addEventListener("DOMContentLoaded", () => {
     updateHeaderCartCount();
     renderCartPage(); 
     loadCartMoreProducts();
+    const pendingOffer = sessionStorage.getItem("aloraPendingOffer");
+    if (pendingOffer) {
+        sessionStorage.removeItem("aloraPendingOffer");
+        setTimeout(() => autoFillCoupon(pendingOffer), 0);
+    }
 });
 window.selectSize = selectSize;
 window.updateQty = updateQty;

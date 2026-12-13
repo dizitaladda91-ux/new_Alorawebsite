@@ -13,7 +13,7 @@ let activeOrderFilter = "all";
 // 1. TAB NAVIGATION CONTROLLER
 // ==========================================
 export function switchAccountTab(tabName) {
-    const validTabs = ["orders", "track", "buy-again", "wishlist", "profile"];
+    const validTabs = ["orders", "offers", "track", "buy-again", "wishlist", "profile"];
     if (!validTabs.includes(tabName)) tabName = "orders";
 
     // Update Tab Buttons (Desktop & Mobile)
@@ -42,6 +42,7 @@ export function switchAccountTab(tabName) {
 
     // Trigger tab-specific loader
     if (tabName === "orders") loadMyOrders();
+    else if (tabName === "offers") loadMyOffers();
     else if (tabName === "track") initTrackOrderPanel();
     else if (tabName === "buy-again") loadBuyAgainItems();
     else if (tabName === "wishlist") loadWishlistTab();
@@ -296,6 +297,105 @@ export function quickReorder(productId, name, size, price) {
     }
 }
 window.quickReorder = quickReorder;
+
+async function loadMyOffers() {
+    const loader = document.getElementById("offers-loader");
+    const emptyState = document.getElementById("offers-empty");
+    const container = document.getElementById("offers-container");
+    if (!loader || !container) return;
+
+    loader.classList.remove("hidden");
+    emptyState?.classList.add("hidden");
+    container.innerHTML = "";
+    try {
+        const response = await fetch(`${BASE_URL}/api/orders/offers`, {
+            headers: getAuthHeaders(),
+            credentials: "include"
+        });
+        const result = await response.json();
+        if (response.status === 401) {
+            window.location.href = "/login";
+            return;
+        }
+        if (!response.ok || !result.success) throw new Error(result.message || "Could not load your offers.");
+        loader.classList.add("hidden");
+
+        const offer = result.data;
+        if (!offer) {
+            emptyState?.classList.remove("hidden");
+            return;
+        }
+
+        const statusText = offer.status === "used"
+            ? `Redeemed${offer.usedAt ? ` on ${new Date(offer.usedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}` : ""}`
+            : offer.status === "reserved" ? "Being used at checkout" : "Ready to use";
+        container.innerHTML = `
+            <article class="rounded-2xl border p-5 sm:p-6" style="border-color: var(--account-border); background: var(--account-input-bg)">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em]" style="color: var(--account-gold)">Your next order</p>
+                        <h3 class="text-2xl font-semibold mt-1">40% off</h3>
+                        <p class="text-sm mt-1" style="color: var(--account-muted)">One-time code, valid only with your account email.</p>
+                    </div>
+                    <span class="rounded-full px-3 py-1 text-xs font-semibold self-start ${offer.status === "used" ? "bg-stone-200 text-stone-700" : "bg-emerald-100 text-emerald-800"}">${escapeHtml(statusText)}</span>
+                </div>
+                <div class="mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
+                    ${offer.code ? `<code class="rounded-xl border bg-white px-4 py-3 text-lg font-bold tracking-widest select-all" style="border-color: var(--account-border)">${escapeHtml(offer.code)}</code>` : ""}
+                    ${!offer.claimed && offer.status !== "used" ? `
+                        <button type="button" data-claim-offer class="account-action h-11 px-5 rounded-xl text-sm font-semibold text-white cursor-pointer" style="background: var(--account-blue)">Claim my 40% offer</button>
+                    ` : ""}
+                    ${offer.status === "available" ? `
+                        ${offer.claimed ? `
+                            <button type="button" data-copy-offer class="account-action h-11 px-4 rounded-xl text-sm font-semibold border cursor-pointer" style="border-color: var(--account-border)">Copy code</button>
+                            <button type="button" data-use-offer class="account-action h-11 px-5 rounded-xl text-sm font-semibold text-white cursor-pointer" style="background: var(--account-blue)">Shop &amp; use offer</button>
+                        ` : ""}
+                    ` : ""}
+                </div>
+                <p class="text-xs mt-4" style="color: var(--account-muted)">Use the same email address at checkout. This code can be redeemed once and cannot be reused after a successful order.</p>
+            </article>
+        `;
+
+        container.querySelector("[data-claim-offer]")?.addEventListener("click", async (event) => {
+            const button = event.currentTarget;
+            button.disabled = true;
+            button.textContent = "Claiming...";
+            try {
+                const claimResponse = await fetch(`${BASE_URL}/api/orders/offers/claim`, {
+                    method: "POST",
+                    headers: getAuthHeaders(),
+                    credentials: "include"
+                });
+                const claimResult = await claimResponse.json();
+                if (!claimResponse.ok || !claimResult.success) throw new Error(claimResult.message || "Could not claim your offer.");
+                showToast("Your 40% offer is ready to use.", "success");
+                await loadMyOffers();
+            } catch (error) {
+                showToast(error.message || "Could not claim your offer.", "error");
+                button.disabled = false;
+                button.textContent = "Claim my 40% offer";
+            }
+        });
+        container.querySelector("[data-copy-offer]")?.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(offer.code);
+                showToast("Offer code copied.", "success");
+            } catch {
+                showToast("Could not copy the code. Select and copy it manually.", "error");
+            }
+        });
+        container.querySelector("[data-use-offer]")?.addEventListener("click", () => {
+            try {
+                sessionStorage.setItem("aloraPendingOffer", offer.code);
+                window.location.href = "/cart";
+            } catch {
+                showToast("Could not prepare your offer. Copy the code and enter it at checkout.", "error");
+            }
+        });
+    } catch (error) {
+        loader.classList.add("hidden");
+        container.innerHTML = `<p class="text-sm font-semibold" style="color: var(--account-danger)">${escapeHtml(error.message)}</p>`;
+    }
+}
 
 // ==========================================
 // 3B. TRACK ORDER CONTROLLER

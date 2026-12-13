@@ -7,8 +7,16 @@ import User from "../models/userAuth.models.js";
 import WebhookEvent from "../models/webhookEvent.models.js";
 import { createAffiliateConversion, validateReferral } from "../services/affiliate.service.js";
 import { AffiliateReferral, AffiliateConversion } from "../models/affiliate.models.js";
+import RepeatOrderOffer from "../models/repeatOrderOffer.models.js";
 import { sendMail, escapeHtml, verifyEmailConnection } from "../services/email.service.js";
 import { inventoryTrackingEnabled } from "../config/inventory.js";
+import {
+    issueRepeatOrderOffer,
+    markRepeatOrderOfferUsed,
+    normalizeOfferEmail,
+    releaseRepeatOrderOffer,
+    reserveRepeatOrderOffer
+} from "../services/repeatOrderOffer.service.js";
 
 // Checkout prices must be calculated here, never from browser-rendered totals.
 const FREE_SHIPPING_LIMIT = 499;
@@ -202,6 +210,15 @@ const buildOrderResponse = (order) => ({
     date: new Date(order.createdAt).toLocaleDateString("en-IN")
 });
 
+const issueOfferAfterOrder = async (customer, order) => {
+    try {
+        return await issueRepeatOrderOffer({ email: customer.email, orderId: order._id });
+    } catch (error) {
+        console.error(`Could not issue repeat-order offer for order ${order.razorpayOrderId}:`, error.message);
+        return null;
+    }
+};
+
 export const normalizeCustomer = (customer = {}) => ({
     name: String(customer.name || "").trim(),
     email: String(customer.email || "").trim().toLowerCase(),
@@ -223,7 +240,7 @@ export const isValidCustomer = (customer) => (
     && /^\d{6}$/.test(customer.pincode)
 );
 
-const sendOrderEmails = async ({ orderData, savedOrder, itemsList }) => {
+const sendOrderEmails = async ({ orderData, savedOrder, itemsList, repeatOrderOffer }) => {
     const configuredAdminEmail = String(process.env.ADMIN_EMAIL || "").trim();
     const fallbackEmail = String(process.env.EMAIL_USER || "").trim();
     const adminEmail = /^\S+@\S+\.\S+$/.test(configuredAdminEmail)
@@ -242,12 +259,18 @@ const sendOrderEmails = async ({ orderData, savedOrder, itemsList }) => {
     const paymentLineHtml = isCod
         ? `<strong>Payment Method:</strong> Cash on Delivery`
         : `<strong>Payment ID:</strong> ${escapeHtml(orderData.payment_id)}`;
+    const offerText = repeatOrderOffer
+        ? `\n\nYour next order offer: 40% off with code ${repeatOrderOffer.code}. This code is valid once and only with this email address.`
+        : "";
+    const offerHtml = repeatOrderOffer
+        ? `<div style="margin-top:20px;padding:16px;border:1px solid #D6B875;border-radius:12px;background:#FBF0D9"><h3 style="margin:0 0 8px;color:#3B2418">A little something for your next order</h3><p style="margin:0 0 8px">Enjoy <strong>40% off</strong> your next order with this one-time code:</p><p style="margin:0 0 8px;font-size:20px;font-weight:700;letter-spacing:2px">${escapeHtml(repeatOrderOffer.code)}</p><p style="margin:0;font-size:12px">Valid once with this email address. You can also find it in Your offers in your Alora account.</p></div>`
+        : "";
 
     const emailJobs = [sendMail({
         to: customer.email,
         subject: `Order confirmed — ${orderData.order_id}`,
-        text: `Hi ${customer.name},\n\nYour Alora Radiance order is confirmed.\n\nOrder ID: ${orderData.order_id}\n${paymentLineText}\n\nItems:\n${itemsList}\n\n${totalLabel}: INR ${savedOrder.totalAmount}\nDelivery address: ${customer.address}`,
-        html: `<div style="font-family:Arial,sans-serif;color:#3B2418;background-color:#F2EBDA;line-height:1.5;padding:20px"><h2 style="margin-top:0;padding:14px;background-color:#3B2418;color:#F2EBDA">Order confirmed</h2><p>Hi ${escapeHtml(customer.name)},</p><p>Thank you for shopping with Alora Radiance. Your order has been confirmed.</p><p><strong>Order ID:</strong> ${escapeHtml(orderData.order_id)}<br>${paymentLineHtml}</p><h3>Items</h3><ul>${safeItems}</ul><p><strong>${totalLabel}:</strong> INR ${escapeHtml(savedOrder.totalAmount)}<br><strong>Delivery address:</strong><br>${escapeHtml(customer.address).replace(/\n/g, "<br>")}</p></div>`
+        text: `Hi ${customer.name},\n\nYour Alora Radiance order is confirmed.\n\nOrder ID: ${orderData.order_id}\n${paymentLineText}\n\nItems:\n${itemsList}\n\n${totalLabel}: INR ${savedOrder.totalAmount}\nDelivery address: ${customer.address}${offerText}`,
+        html: `<div style="font-family:Arial,sans-serif;color:#3B2418;background-color:#F2EBDA;line-height:1.5;padding:20px"><h2 style="margin-top:0;padding:14px;background-color:#3B2418;color:#F2EBDA">Order confirmed</h2><p>Hi ${escapeHtml(customer.name)},</p><p>Thank you for shopping with Alora Radiance. Your order has been confirmed.</p><p><strong>Order ID:</strong> ${escapeHtml(orderData.order_id)}<br>${paymentLineHtml}</p><h3>Items</h3><ul>${safeItems}</ul><p><strong>${totalLabel}:</strong> INR ${escapeHtml(savedOrder.totalAmount)}<br><strong>Delivery address:</strong><br>${escapeHtml(customer.address).replace(/\n/g, "<br>")}</p>${offerHtml}</div>`
     })];
 
     if (adminEmail) {
@@ -269,7 +292,7 @@ const sendOrderEmails = async ({ orderData, savedOrder, itemsList }) => {
     });
 };
 
-const sendOrderSideEffects = async (savedOrder) => {
+const sendOrderSideEffects = async (savedOrder, repeatOrderOffer = null) => {
     const orderData = buildOrderResponse(savedOrder);
     const itemsList = orderData.cart
         .map((item, index) => `${index + 1}. ${item.name} (${item.size}) x ${item.qty} = INR ${item.price * item.qty}`)
@@ -289,7 +312,7 @@ const sendOrderSideEffects = async (savedOrder) => {
         }).catch((error) => console.error("Google Sheet sync failed:", error.message));
     }
 
-    await sendOrderEmails({ orderData, savedOrder, itemsList });
+    await sendOrderEmails({ orderData, savedOrder, itemsList, repeatOrderOffer });
 
     if (savedOrder.referral?.code) {
         try {
@@ -511,9 +534,26 @@ const finalizeCapturedPayment = async ({ razorpayOrderId, razorpayPaymentId, cus
         throw error;
     }
 
+    if (paymentAttempt.repeatOrderOfferCode) {
+        try {
+            const markedUsed = await markRepeatOrderOfferUsed({
+                code: paymentAttempt.repeatOrderOfferCode,
+                email: savedCustomer.email,
+                razorpayOrderId,
+                redeemedOrderId: savedOrder._id
+            });
+            if (!markedUsed) {
+                console.error(`Repeat-order offer could not be marked used for order ${razorpayOrderId}.`);
+            }
+        } catch (error) {
+            console.error(`Repeat-order offer usage could not be saved for order ${razorpayOrderId}:`, error.message);
+        }
+    }
+
+    const repeatOrderOffer = await issueOfferAfterOrder(savedCustomer, savedOrder);
     await PaymentAttempt.deleteOne({ _id: paymentAttempt._id });
     const postOrderResults = await Promise.allSettled([
-        sendOrderSideEffects(savedOrder),
+        sendOrderSideEffects(savedOrder, repeatOrderOffer),
         sendMetaPurchase(savedOrder, paymentAttempt)
     ]);
     postOrderResults.forEach((result, idx) => {
@@ -540,6 +580,35 @@ export const evaluateCheckoutCoupons = async ({ body, subtotal, customerEmail, u
         if (["RAKHI30", "RAKHI", "FESTIVE30", "RAKHI30OFF", "TEST134", "DIWALI", "FESTIVE20", "DIWALI20OFF", "DIWALI20", "GLOW10"].includes(candidateCode)) {
             skippedCoupons.push(candidateCode);
             skippedCouponDetails.push({ code: candidateCode, reason: "expired", message: `Coupon '${candidateCode}' has expired.` });
+            continue;
+        }
+
+        if (/^ALORA40[A-F0-9]{12}$/.test(candidateCode)) {
+            const repeatOrderOffer = await RepeatOrderOffer.findOne({ code: candidateCode }).lean();
+            const emailMatches = Boolean(repeatOrderOffer)
+                && normalizeOfferEmail(customerEmail) === normalizeOfferEmail(repeatOrderOffer.email);
+            const redeemedOrder = emailMatches
+                ? await Order.findOne({
+                    "customer.email": normalizeOfferEmail(customerEmail),
+                    appliedCoupons: candidateCode
+                }).lean()
+                : null;
+            const reservationIsActive = repeatOrderOffer?.reservedOrderId
+                && repeatOrderOffer.reservationExpiresAt
+                && new Date(repeatOrderOffer.reservationExpiresAt) > new Date();
+            if (!repeatOrderOffer || !emailMatches || repeatOrderOffer.usedAt || redeemedOrder || reservationIsActive) {
+                skippedCoupons.push(candidateCode);
+                skippedCouponDetails.push({
+                    code: candidateCode,
+                    reason: repeatOrderOffer?.usedAt || redeemedOrder || reservationIsActive ? "already_used" : "invalid",
+                    message: repeatOrderOffer && !emailMatches
+                        ? "This offer is only valid with the email address it was issued to."
+                        : "This offer is invalid, already used, or is being redeemed."
+                });
+                continue;
+            }
+            discountPercent += 40;
+            appliedCoupons.push(candidateCode);
             continue;
         }
 
@@ -608,9 +677,36 @@ export const evaluateCheckoutCoupons = async ({ body, subtotal, customerEmail, u
         referralCode,
         clickId,
         appliedCoupons,
+        repeatOrderOfferCode: appliedCoupons.find((code) => /^ALORA40[A-F0-9]{12}$/.test(code)) || null,
         skippedCoupons,
         skippedCouponDetails
     };
+};
+
+export const validateRepeatOrderOffer = async (req, res) => {
+    try {
+        const code = String(req.body.code || "").trim().toUpperCase();
+        const email = normalizeOfferEmail(req.body.email);
+        if (!/^ALORA40[A-F0-9]{12}$/.test(code) || !/^\S+@\S+\.\S+$/.test(email)) {
+            return res.status(400).json({ success: false, message: "Enter a valid offer code and the email address it was sent to." });
+        }
+
+        const offer = await RepeatOrderOffer.findOne({ code }).select("email usedAt reservedOrderId reservationExpiresAt").lean();
+        const redeemedOrder = offer && normalizeOfferEmail(offer.email) === email
+            ? await Order.findOne({ "customer.email": email, appliedCoupons: code }).lean()
+            : null;
+        const reservationIsActive = offer?.reservedOrderId
+            && offer.reservationExpiresAt
+            && new Date(offer.reservationExpiresAt) > new Date();
+        if (!offer || normalizeOfferEmail(offer.email) !== email || offer.usedAt || redeemedOrder || reservationIsActive) {
+            return res.status(400).json({ success: false, message: "This offer is invalid, already used, or belongs to a different email." });
+        }
+
+        return res.status(200).json({ success: true, data: { code, discountPercent: 40 } });
+    } catch (error) {
+        console.error("Repeat-order offer validation failed:", error.message);
+        return res.status(500).json({ success: false, message: "Could not validate this offer. Please try again." });
+    }
 };
 
 export const createOrder = async (req, res) => {
@@ -636,6 +732,7 @@ export const createOrder = async (req, res) => {
             referralCode,
             clickId,
             appliedCoupons,
+            repeatOrderOfferCode,
             skippedCoupons,
             skippedCouponDetails
         } = await evaluateCheckoutCoupons({ body: req.body, subtotal, customerEmail, userId: req.user?.id });
@@ -654,28 +751,45 @@ export const createOrder = async (req, res) => {
             receipt: `receipt_${Date.now()}`
         });
 
-        await PaymentAttempt.create({
-            userId: req.user?.id && /^[0-9a-fA-F]{24}$/.test(req.user.id) ? req.user.id : null,
-            razorpayOrderId: order.id,
-            customer,
-            marketingAttribution: {
-                consent: req.body.marketingConsent === true,
-                fbp: req.body.marketingConsent === true ? String(req.body.fbp || "").slice(0, 512) : "",
-                fbc: req.body.marketingConsent === true ? String(req.body.fbc || "").slice(0, 512) : "",
-                clientIp: req.body.marketingConsent === true ? String(req.ip || "").slice(0, 128) : "",
-                clientUserAgent: req.body.marketingConsent === true ? String(req.get("user-agent") || "").slice(0, 1000) : "",
-                eventSourceUrl: "https://www.aloraradiance.com/cart"
-            },
-            items,
-            subtotal,
-            affiliateDiscount,
-            deliveryCharge,
-            founderDeliveryCharge,
-            appliedCoupons,
-            referral: { code: referralCode, clickId, discountPercent },
-            totalAmount,
-            currency: order.currency || "INR"
-        });
+        if (repeatOrderOfferCode) {
+            const reserved = await reserveRepeatOrderOffer({ code: repeatOrderOfferCode, email: customer.email, razorpayOrderId: order.id });
+            if (!reserved) throw new Error("This offer is already being redeemed or is no longer available.");
+        }
+
+        try {
+            await PaymentAttempt.create({
+                userId: req.user?.id && /^[0-9a-fA-F]{24}$/.test(req.user.id) ? req.user.id : null,
+                razorpayOrderId: order.id,
+                customer,
+                marketingAttribution: {
+                    consent: req.body.marketingConsent === true,
+                    fbp: req.body.marketingConsent === true ? String(req.body.fbp || "").slice(0, 512) : "",
+                    fbc: req.body.marketingConsent === true ? String(req.body.fbc || "").slice(0, 512) : "",
+                    clientIp: req.body.marketingConsent === true ? String(req.ip || "").slice(0, 128) : "",
+                    clientUserAgent: req.body.marketingConsent === true ? String(req.get("user-agent") || "").slice(0, 1000) : "",
+                    eventSourceUrl: "https://www.aloraradiance.com/cart"
+                },
+                items,
+                subtotal,
+                affiliateDiscount,
+                deliveryCharge,
+                founderDeliveryCharge,
+                appliedCoupons,
+                repeatOrderOfferCode,
+                referral: { code: referralCode, clickId, discountPercent },
+                totalAmount,
+                currency: order.currency || "INR"
+            });
+        } catch (error) {
+            if (repeatOrderOfferCode) {
+                try {
+                    await releaseRepeatOrderOffer({ code: repeatOrderOfferCode, email: customer.email, razorpayOrderId: order.id });
+                } catch (releaseError) {
+                    console.error(`Could not release offer reservation for checkout ${order.id}:`, releaseError.message);
+                }
+            }
+            throw error;
+        }
 
         return res.status(200).json({
             order,
@@ -853,6 +967,7 @@ export const createCodOrder = async (req, res) => {
             referralCode,
             clickId,
             appliedCoupons,
+            repeatOrderOfferCode,
             skippedCoupons,
             skippedCouponDetails
         } = await evaluateCheckoutCoupons({ body: req.body, subtotal, customerEmail: customer.email, userId: req.user?.id });
@@ -871,10 +986,21 @@ export const createCodOrder = async (req, res) => {
             throw new Error(`Cash on Delivery is available only for orders up to ₹${maxCodInr}. Please pay online via UPI or card.`);
         }
 
-        await reservePaidOrderStock(items);
         const codOrderRef = `cod_${crypto.randomBytes(8).toString("hex")}`;
+        if (repeatOrderOfferCode) {
+            const reserved = await reserveRepeatOrderOffer({
+                code: repeatOrderOfferCode,
+                email: customer.email,
+                razorpayOrderId: codOrderRef
+            });
+            if (!reserved) throw new Error("This offer is already being redeemed or is no longer available.");
+        }
+
         let savedOrder;
+        let stockReserved = false;
         try {
+            await reservePaidOrderStock(items);
+            stockReserved = inventoryTrackingEnabled();
             savedOrder = await Order.create({
                 userId: req.user?.id && /^[0-9a-fA-F]{24}$/.test(req.user.id) ? req.user.id : null,
                 paymentMethod: "cod",
@@ -895,11 +1021,33 @@ export const createCodOrder = async (req, res) => {
                 orderStatus: "cod_pending"
             });
         } catch (err) {
-            if (inventoryTrackingEnabled()) await restoreStock(items);
+            if (stockReserved) await restoreStock(items);
+            if (repeatOrderOfferCode) {
+                await releaseRepeatOrderOffer({
+                    code: repeatOrderOfferCode,
+                    email: customer.email,
+                    razorpayOrderId: codOrderRef
+                });
+            }
             throw err;
         }
 
-        const codSideEffects = [sendOrderSideEffects(savedOrder)];
+        if (repeatOrderOfferCode) {
+            try {
+                const markedUsed = await markRepeatOrderOfferUsed({
+                    code: repeatOrderOfferCode,
+                    email: customer.email,
+                    razorpayOrderId: codOrderRef,
+                    redeemedOrderId: savedOrder._id
+                });
+                if (!markedUsed) console.error(`Repeat-order offer could not be marked used for COD order ${codOrderRef}.`);
+            } catch (error) {
+                console.error(`Repeat-order offer usage could not be saved for COD order ${codOrderRef}:`, error.message);
+            }
+        }
+
+        const repeatOrderOffer = await issueOfferAfterOrder(customer, savedOrder);
+        const codSideEffects = [sendOrderSideEffects(savedOrder, repeatOrderOffer)];
         if (getMetaCodPurchaseMode() === "placed") {
             codSideEffects.push(sendMetaCodPurchase(savedOrder, {
                 consent: req.body.marketingConsent === true,

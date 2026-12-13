@@ -1,6 +1,83 @@
 import Order from "../models/order.models.js";
 import User from "../models/userAuth.models.js";
 import SimpleProduct from "../models/product.models.js";
+import RepeatOrderOffer from "../models/repeatOrderOffer.models.js";
+import { normalizeOfferEmail } from "../services/repeatOrderOffer.service.js";
+
+export const getMyRepeatOrderOffer = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select("email").lean();
+    if (!user?.email) {
+      return res.status(200).json({ success: true, data: null });
+    }
+
+    const offer = await RepeatOrderOffer.findOne({ email: normalizeOfferEmail(user.email) })
+      .select("code email claimedAt usedAt redeemedOrderId reservedOrderId reservationExpiresAt createdAt")
+      .lean();
+    if (!offer) return res.status(200).json({ success: true, data: null });
+
+    const isReserved = Boolean(
+      offer.reservedOrderId
+      && offer.reservationExpiresAt
+      && new Date(offer.reservationExpiresAt) > new Date()
+    );
+    const redeemedOrder = !offer.usedAt
+      ? await Order.findOne({ "customer.email": normalizeOfferEmail(user.email), appliedCoupons: offer.code }).select("_id createdAt").lean()
+      : null;
+    return res.status(200).json({
+      success: true,
+      data: {
+        code: offer.claimedAt ? offer.code : null,
+        status: offer.usedAt || redeemedOrder ? "used" : isReserved ? "reserved" : "available",
+        claimed: Boolean(offer.claimedAt),
+        issuedAt: offer.createdAt,
+        usedAt: offer.usedAt || redeemedOrder?.createdAt || null
+      }
+    });
+  } catch (error) {
+    console.error("GET_MY_REPEAT_ORDER_OFFER_ERROR:", error);
+    return res.status(500).json({ success: false, message: "Could not load your offers." });
+  }
+};
+
+export const claimMyRepeatOrderOffer = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select("email").lean();
+    if (!user?.email) return res.status(404).json({ success: false, message: "No offer is available for this account." });
+
+    const email = normalizeOfferEmail(user.email);
+    let offer = await RepeatOrderOffer.findOneAndUpdate(
+      { email, claimedAt: null },
+      { $set: { claimedAt: new Date() } },
+      { new: true }
+    ).select("code usedAt reservedOrderId reservationExpiresAt createdAt");
+
+    if (!offer) {
+      offer = await RepeatOrderOffer.findOne({ email })
+        .select("code usedAt reservedOrderId reservationExpiresAt createdAt");
+    }
+    if (!offer) return res.status(404).json({ success: false, message: "No offer is available for this account." });
+
+    const isReserved = Boolean(
+      offer.reservedOrderId
+      && offer.reservationExpiresAt
+      && new Date(offer.reservationExpiresAt) > new Date()
+    );
+    return res.status(200).json({
+      success: true,
+      data: {
+        code: offer.code,
+        status: offer.usedAt ? "used" : isReserved ? "reserved" : "available",
+        claimed: true,
+        issuedAt: offer.createdAt,
+        usedAt: offer.usedAt
+      }
+    });
+  } catch (error) {
+    console.error("CLAIM_MY_REPEAT_ORDER_OFFER_ERROR:", error);
+    return res.status(500).json({ success: false, message: "Could not claim your offer." });
+  }
+};
 
 export const getMyOrders = async (req, res) => {
   try {
