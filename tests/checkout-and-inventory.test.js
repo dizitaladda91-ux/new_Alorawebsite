@@ -11,9 +11,11 @@ import {
   isAlora15CouponEligible,
   normalizeCheckoutItems,
   normalizeCustomer,
-  isValidCustomer
+  isValidCustomer,
+  sendCodOtp
 } from "../backend/controllers/payment.controllers.js";
 import paymentRoutes from "../backend/routes/payment.routes.js";
+import { buildCodVerificationEmailOptions } from "../backend/services/email.service.js";
 import { isValidTrackingIdentifier } from "../backend/controllers/customerOrder.controllers.js";
 import { refundAdminOrder } from "../backend/controllers/order.controllers.js";
 import Order from "../backend/models/order.models.js";
@@ -23,15 +25,51 @@ import { inventoryTrackingEnabled } from "../backend/config/inventory.js";
 import {
   hashCodOtp,
   isCodOtpHashMatch,
-  normalizeIndianPhone,
-  sendWhatsAppCodOtp
+  normalizeIndianPhone
 } from "../backend/services/whatsappCodOtp.service.js";
 
-test("COD checkout keeps OTP endpoints disabled and exposes direct COD order creation", () => {
+test("COD checkout exposes email OTP endpoints and does not expose a bypass route", () => {
   const routes = paymentRoutes.stack.map((layer) => layer.route?.path).filter(Boolean);
-  assert.ok(routes.includes("/create-cod-order"));
-  assert.equal(routes.includes("/send-otp"), false);
-  assert.equal(routes.includes("/verify-otp"), false);
+  assert.ok(routes.includes("/send-otp"));
+  assert.ok(routes.includes("/verify-otp"));
+  assert.equal(routes.includes("/create-cod-order"), false);
+});
+
+test("COD email OTP refuses to create orders until email and hash secrets are configured", async () => {
+  const savedEnv = {
+    cod: process.env.ENABLE_COD_CHECKOUT,
+    emailUser: process.env.EMAIL_USER,
+    emailPass: process.env.EMAIL_PASS,
+    otpSecret: process.env.OTP_SECRET
+  };
+  process.env.ENABLE_COD_CHECKOUT = "true";
+  delete process.env.EMAIL_USER;
+  delete process.env.EMAIL_PASS;
+  delete process.env.OTP_SECRET;
+
+  let statusCode = null;
+  let responseBody = null;
+  const res = {
+    status(code) { statusCode = code; return this; },
+    json(payload) { responseBody = payload; return this; }
+  };
+
+  try {
+    await sendCodOtp({ body: {} }, res);
+    assert.equal(statusCode, 503);
+    assert.equal(responseBody.success, false);
+    assert.match(responseBody.error, /Email OTP is not configured/);
+  } finally {
+    for (const [key, value] of Object.entries({
+      ENABLE_COD_CHECKOUT: savedEnv.cod,
+      EMAIL_USER: savedEnv.emailUser,
+      EMAIL_PASS: savedEnv.emailPass,
+      OTP_SECRET: savedEnv.otpSecret
+    })) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
 });
 
 test("coupon usage query isolates coupons per customer email and does not block other users", () => {
@@ -161,14 +199,23 @@ test("checkout resolves legacy Standard carts to the catalog's default variant",
   assert.equal(findCheckoutVariant([], "Standard"), null);
 });
 
-test("inventory tracking remains disabled unless explicitly enabled", () => {
-  const original = process.env.INVENTORY_TRACKING_ENABLED;
+test("inventory tracking stays off until inventory management is ready", () => {
+  const originalTracking = process.env.INVENTORY_TRACKING_ENABLED;
+  const originalManagement = process.env.INVENTORY_MANAGEMENT_READY;
   delete process.env.INVENTORY_TRACKING_ENABLED;
-  assert.equal(inventoryTrackingEnabled(), false);
-  process.env.INVENTORY_TRACKING_ENABLED = "true";
-  assert.equal(inventoryTrackingEnabled(), true);
-  if (original === undefined) delete process.env.INVENTORY_TRACKING_ENABLED;
-  else process.env.INVENTORY_TRACKING_ENABLED = original;
+  delete process.env.INVENTORY_MANAGEMENT_READY;
+  try {
+    assert.equal(inventoryTrackingEnabled(), false);
+    process.env.INVENTORY_TRACKING_ENABLED = "true";
+    assert.equal(inventoryTrackingEnabled(), false);
+    process.env.INVENTORY_MANAGEMENT_READY = "true";
+    assert.equal(inventoryTrackingEnabled(), true);
+  } finally {
+    if (originalTracking === undefined) delete process.env.INVENTORY_TRACKING_ENABLED;
+    else process.env.INVENTORY_TRACKING_ENABLED = originalTracking;
+    if (originalManagement === undefined) delete process.env.INVENTORY_MANAGEMENT_READY;
+    else process.env.INVENTORY_MANAGEMENT_READY = originalManagement;
+  }
 });
 
 test("order tracking identifier accepts Razorpay and COD IDs with exact match only", () => {
@@ -314,7 +361,7 @@ test("COD refund guard marks manual refund required without calling Razorpay", a
   }
 });
 
-test("COD WhatsApp OTP hash binds the order and canonical Indian phone number", () => {
+test("COD email OTP hash binds the order and canonical Indian phone number", () => {
   const originalSecret = process.env.OTP_SECRET;
   process.env.OTP_SECRET = "test-only-cod-otp-secret";
   try {
@@ -333,46 +380,19 @@ test("COD WhatsApp OTP hash binds the order and canonical Indian phone number", 
   }
 });
 
-test("COD OTP uses the configured WhatsApp Cloud API authentication template", async () => {
-  const savedEnv = {
-    token: process.env.WHATSAPP_ACCESS_TOKEN,
-    phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID,
-    apiVersion: process.env.WHATSAPP_API_VERSION,
-    language: process.env.WHATSAPP_TEMPLATE_LANGUAGE
-  };
-  const originalFetch = globalThis.fetch;
-  let requestUrl = "";
-  let requestOptions;
-  process.env.WHATSAPP_ACCESS_TOKEN = "test-access-token";
-  process.env.WHATSAPP_PHONE_NUMBER_ID = "test-phone-number-id";
-  process.env.WHATSAPP_API_VERSION = "v25.0";
-  process.env.WHATSAPP_TEMPLATE_LANGUAGE = "en_US";
-  globalThis.fetch = async (url, options) => {
-    requestUrl = url;
-    requestOptions = options;
-    return { ok: true, json: async () => ({ messages: [{ id: "wamid.test" }] }) };
-  };
+test("COD email OTP message includes the code, expiry, order ID, and recipient", () => {
+  const mail = buildCodVerificationEmailOptions({
+    email: "buyer@example.com",
+    name: "Buyer <One>",
+    orderId: "cod_test_123",
+    otp: "482913"
+  });
 
-  try {
-    await sendWhatsAppCodOtp({ phone: "919876543210", otp: "482913" });
-    const body = JSON.parse(requestOptions.body);
-    assert.equal(requestUrl, "https://graph.facebook.com/v25.0/test-phone-number-id/messages");
-    assert.equal(requestOptions.headers.Authorization, "Bearer test-access-token");
-    assert.equal(body.to, "919876543210");
-    assert.equal(body.template.name, "cod_otp");
-    assert.equal(body.template.language.code, "en_US");
-    assert.deepEqual(body.template.components[0].parameters[0], { type: "text", text: "482913" });
-  } finally {
-    globalThis.fetch = originalFetch;
-    const envMap = [
-      ["WHATSAPP_ACCESS_TOKEN", savedEnv.token],
-      ["WHATSAPP_PHONE_NUMBER_ID", savedEnv.phoneNumberId],
-      ["WHATSAPP_API_VERSION", savedEnv.apiVersion],
-      ["WHATSAPP_TEMPLATE_LANGUAGE", savedEnv.language]
-    ];
-    for (const [key, value] of envMap) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
-  }
+  assert.equal(mail.to, "buyer@example.com");
+  assert.match(mail.subject, /Cash on Delivery/);
+  assert.match(mail.text, /482913/);
+  assert.match(mail.text, /5 minutes/);
+  assert.match(mail.html, /482913/);
+  assert.match(mail.html, /cod_test_123/);
+  assert.match(mail.html, /Buyer &lt;One&gt;/);
 });

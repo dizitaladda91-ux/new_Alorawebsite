@@ -8,9 +8,12 @@ import WebhookEvent from "../models/webhookEvent.models.js";
 import { createAffiliateConversion, validateReferral } from "../services/affiliate.service.js";
 import { AffiliateReferral, AffiliateConversion } from "../models/affiliate.models.js";
 import RepeatOrderOffer from "../models/repeatOrderOffer.models.js";
-import { sendMail, escapeHtml, verifyEmailConnection } from "../services/email.service.js";
+import { sendCodVerificationEmail, sendMail, escapeHtml, verifyEmailConnection } from "../services/email.service.js";
 import { inventoryTrackingEnabled } from "../config/inventory.js";
 import {
+    COD_OTP_TTL_MS,
+    consumeCodOtpRateLimit,
+    hashCodOtp,
     isCodOtpHashMatch,
     normalizeIndianPhone
 } from "../services/whatsappCodOtp.service.js";
@@ -733,200 +736,233 @@ export const createOrder = async (req, res) => {
     }
 };
 
-export const createCodOrder = async (req, res) => {
+export const sendCodOtp = async (req, res) => {
     let reservedOffer = null;
     let order = null;
     try {
         if (String(process.env.ENABLE_COD_CHECKOUT || "false").trim().toLowerCase() !== "true") {
             return res.status(403).json({ error: "Cash on Delivery is currently unavailable." });
         }
-        const orderRef = String(req.body.orderId || "").trim();
-        if (orderRef) {
-            return res.status(400).json({ error: "COD order creation does not accept an existing order ID." });
+        if (!String(process.env.EMAIL_USER || "").trim()
+            || !String(process.env.EMAIL_PASS || "").replace(/\s+/g, "").trim()
+            || !String(process.env.OTP_SECRET || "").trim()) {
+            return res.status(503).json({
+                success: false,
+                error: "Email OTP is not configured. Please contact support."
+            });
         }
+        const orderRef = String(req.body.orderId || "").trim();
         let customer;
         let skippedCoupons = [];
         let skippedCouponDetails = [];
 
-        customer = normalizeCustomer(req.body.customer || { email: req.body.customerEmail });
-        const normalizedPhone = normalizeIndianPhone(customer.phone);
-        if (!isValidCustomer({ ...customer, phone: normalizedPhone })) {
-            return res.status(400).json({
-                error: "A valid name, email, Indian mobile number, and delivery address with 6-digit pincode are required."
-            });
-        }
-        customer.phone = normalizedPhone;
-
-        const items = await resolveCatalogItems(req.body.cart);
-        const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
-        const checkout = await evaluateCheckoutCoupons({
-            body: req.body,
-            subtotal,
-            customerEmail: customer.email,
-            userId: req.user?.id
-        });
-        const {
-            discountPercent,
-            flatDiscount,
-            referralCode,
-            clickId,
-            appliedCoupons,
-            repeatOrderOfferCode
-        } = checkout;
-        skippedCoupons = checkout.skippedCoupons;
-        skippedCouponDetails = checkout.skippedCouponDetails;
-
-        const codFee = Math.max(0, Number(process.env.COD_FEE_INR || 0) || 0);
-        const { affiliateDiscount, deliveryCharge, founderDeliveryCharge, totalAmount: baseTotal } = calculateCheckoutTotals({
-            subtotal,
-            discountPercent,
-            flatDiscount,
-            founderHandDelivery: false
-        });
-        const totalAmount = roundCurrency(baseTotal + codFee);
-        const maxCodInr = Number(process.env.COD_MAX_ORDER_INR || 0);
-        if (maxCodInr > 0 && totalAmount > maxCodInr) {
-            return res.status(400).json({
-                error: `Cash on Delivery is available only for orders up to ₹${maxCodInr}. Please pay online via UPI or card.`
-            });
-        }
-
-        const codOrderRef = `cod_${crypto.randomBytes(16).toString("hex")}`;
-        if (repeatOrderOfferCode) {
-            reservedOffer = await reserveRepeatOrderOffer({
-                code: repeatOrderOfferCode,
-                email: customer.email,
-                razorpayOrderId: codOrderRef
-            });
-            if (!reservedOffer) {
-                return res.status(409).json({ error: "This offer is already being redeemed or is no longer available." });
+        if (orderRef) {
+            const submittedPhone = normalizeIndianPhone(req.body.customer?.phone || req.body.phone);
+            const submittedEmail = String(req.body.customer?.email || req.body.email || "").trim().toLowerCase();
+            if (!submittedPhone || !/^\S+@\S+\.\S+$/.test(submittedEmail)) {
+                return res.status(400).json({ error: "Enter the email address and phone number used for this COD order." });
             }
-        }
-
-        try {
-            order = await Order.create({
-                userId: req.user?.id && /^[0-9a-fA-F]{24}$/.test(req.user.id) ? req.user.id : null,
+            order = await Order.findOne({
+                razorpayOrderId: orderRef,
                 paymentMethod: "cod",
-                razorpayOrderId: codOrderRef,
-                razorpayPaymentId: `cod_pay_${codOrderRef}`,
-                customer,
-                items,
-                subtotal,
-                affiliateDiscount,
-                deliveryCharge: roundCurrency(deliveryCharge + codFee),
-                founderDeliveryCharge,
-                appliedCoupons,
-                repeatOrderOfferCode: repeatOrderOfferCode || null,
-                referral: { code: referralCode, clickId, discountPercent },
-                totalAmount,
-                inventoryTracked: false,
-                currency: "INR",
-                paymentStatus: "cod_pending",
-                orderStatus: "pending_verification",
-                codMarketingAttribution: {
-                    consent: req.body.marketingConsent === true,
-                    fbp: req.body.marketingConsent === true ? String(req.body.fbp || "").slice(0, 512) : "",
-                    fbc: req.body.marketingConsent === true ? String(req.body.fbc || "").slice(0, 512) : "",
-                    clientIp: req.body.marketingConsent === true ? String(req.ip || "").slice(0, 128) : "",
-                    clientUserAgent: req.body.marketingConsent === true ? String(req.get("user-agent") || "").slice(0, 1000) : "",
-                    eventSourceUrl: "https://www.aloraradiance.com/cart"
-                }
+                orderStatus: "pending_verification"
             });
-        } catch (error) {
-            if (reservedOffer) {
-                await releaseRepeatOrderOffer({
+            if (!order) return res.status(404).json({ error: "Pending COD order not found. Please place the order again." });
+            if (order.customer.phone !== submittedPhone || order.customer.email.toLowerCase() !== submittedEmail) {
+                return res.status(403).json({ error: "Contact details do not match the pending COD order." });
+            }
+            customer = order.customer;
+        } else {
+            customer = normalizeCustomer(req.body.customer || { email: req.body.customerEmail });
+            const normalizedPhone = normalizeIndianPhone(customer.phone);
+            if (!isValidCustomer({ ...customer, phone: normalizedPhone })) {
+                return res.status(400).json({
+                    error: "A valid name, email, Indian mobile number, and delivery address with 6-digit pincode are required."
+                });
+            }
+            customer.phone = normalizedPhone;
+
+            const items = await resolveCatalogItems(req.body.cart);
+            const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+            const checkout = await evaluateCheckoutCoupons({
+                body: req.body,
+                subtotal,
+                customerEmail: customer.email,
+                userId: req.user?.id
+            });
+            const {
+                discountPercent,
+                flatDiscount,
+                referralCode,
+                clickId,
+                appliedCoupons,
+                repeatOrderOfferCode
+            } = checkout;
+            skippedCoupons = checkout.skippedCoupons;
+            skippedCouponDetails = checkout.skippedCouponDetails;
+
+            const codFee = Math.max(0, Number(process.env.COD_FEE_INR || 0) || 0);
+            const { affiliateDiscount, deliveryCharge, founderDeliveryCharge, totalAmount: baseTotal } = calculateCheckoutTotals({
+                subtotal,
+                discountPercent,
+                flatDiscount,
+                founderHandDelivery: false
+            });
+            const totalAmount = roundCurrency(baseTotal + codFee);
+            const maxCodInr = Number(process.env.COD_MAX_ORDER_INR || 0);
+            if (maxCodInr > 0 && totalAmount > maxCodInr) {
+                return res.status(400).json({
+                    error: `Cash on Delivery is available only for orders up to ₹${maxCodInr}. Please pay online via UPI or card.`
+                });
+            }
+
+            const requestLimit = await consumeCodOtpRateLimit(customer.phone);
+            if (!requestLimit.allowed) {
+                res.setHeader("Retry-After", String(requestLimit.retryAfterSeconds));
+                return res.status(429).json({
+                    success: false,
+                    error: "Email OTP request limit reached. Please try again after the waiting period.",
+                    retryAfterSeconds: requestLimit.retryAfterSeconds
+                });
+            }
+
+            const codOrderRef = `cod_${crypto.randomBytes(16).toString("hex")}`;
+            if (repeatOrderOfferCode) {
+                reservedOffer = await reserveRepeatOrderOffer({
                     code: repeatOrderOfferCode,
                     email: customer.email,
                     razorpayOrderId: codOrderRef
                 });
-                reservedOffer = null;
+                if (!reservedOffer) {
+                    return res.status(409).json({ error: "This offer is already being redeemed or is no longer available." });
+                }
             }
-            throw error;
-        }
 
-        const trackInventory = inventoryTrackingEnabled();
-        await reservePaidOrderStock(order.items);
-        const savedOrder = await Order.findOneAndUpdate(
-            { _id: order._id, orderStatus: "pending_verification" },
-            {
-                $set: { orderStatus: "confirmed", inventoryTracked: trackInventory },
-                $unset: { codOtpHash: 1, codOtpExpiresAt: 1 }
-            },
-            { new: true }
-        );
-        if (!savedOrder) {
-            if (trackInventory) await restoreStock(order.items);
-            throw new Error("COD order could not be confirmed. Please try again.");
-        }
-        order = savedOrder;
-        reservedOffer = null;
-
-        if (savedOrder.repeatOrderOfferCode) {
             try {
-                const markedUsed = await markRepeatOrderOfferUsed({
-                    code: savedOrder.repeatOrderOfferCode,
-                    email: savedOrder.customer.email,
-                    razorpayOrderId: savedOrder.razorpayOrderId,
-                    redeemedOrderId: savedOrder._id
+                order = await Order.create({
+                    userId: req.user?.id && /^[0-9a-fA-F]{24}$/.test(req.user.id) ? req.user.id : null,
+                    paymentMethod: "cod",
+                    razorpayOrderId: codOrderRef,
+                    razorpayPaymentId: `cod_pay_${codOrderRef}`,
+                    customer,
+                    items,
+                    subtotal,
+                    affiliateDiscount,
+                    deliveryCharge: roundCurrency(deliveryCharge + codFee),
+                    founderDeliveryCharge,
+                    appliedCoupons,
+                    repeatOrderOfferCode: repeatOrderOfferCode || null,
+                    referral: { code: referralCode, clickId, discountPercent },
+                    totalAmount,
+                    inventoryTracked: false,
+                    currency: "INR",
+                    paymentStatus: "cod_pending",
+                    orderStatus: "pending_verification",
+                    codMarketingAttribution: {
+                        consent: req.body.marketingConsent === true,
+                        fbp: req.body.marketingConsent === true ? String(req.body.fbp || "").slice(0, 512) : "",
+                        fbc: req.body.marketingConsent === true ? String(req.body.fbc || "").slice(0, 512) : "",
+                        clientIp: req.body.marketingConsent === true ? String(req.ip || "").slice(0, 128) : "",
+                        clientUserAgent: req.body.marketingConsent === true ? String(req.get("user-agent") || "").slice(0, 1000) : "",
+                        eventSourceUrl: "https://www.aloraradiance.com/cart"
+                    }
                 });
-                if (!markedUsed) console.error(`Repeat-order offer could not be marked used for COD order ${savedOrder.razorpayOrderId}.`);
+                reservedOffer = null;
             } catch (error) {
-                console.error(`Repeat-order offer usage could not be saved for COD order ${savedOrder.razorpayOrderId}:`, error.message);
+                if (reservedOffer) {
+                    await releaseRepeatOrderOffer({
+                        code: repeatOrderOfferCode,
+                        email: customer.email,
+                        razorpayOrderId: codOrderRef
+                    });
+                    reservedOffer = null;
+                }
+                throw error;
             }
         }
 
-        const repeatOrderOffer = await issueOfferAfterOrder(savedOrder.customer, savedOrder);
-        const codSideEffects = [sendOrderSideEffects(savedOrder, repeatOrderOffer)];
-        if (getMetaCodPurchaseMode() === "placed") {
-            codSideEffects.push(sendMetaCodPurchase(savedOrder, savedOrder.codMarketingAttribution));
+        if (orderRef) {
+            const requestLimit = await consumeCodOtpRateLimit(customer.phone);
+            if (!requestLimit.allowed) {
+                res.setHeader("Retry-After", String(requestLimit.retryAfterSeconds));
+                return res.status(429).json({
+                    success: false,
+                    pending: true,
+                    orderId: order.razorpayOrderId,
+                    error: "Email OTP request limit reached. Please try again after the waiting period.",
+                    retryAfterSeconds: requestLimit.retryAfterSeconds
+                });
+            }
         }
-        await Promise.allSettled(codSideEffects);
+
+        const otp = String(crypto.randomInt(100000, 1000000));
+        const otpHash = hashCodOtp({ orderId: order.razorpayOrderId, phone: customer.phone, otp });
+        const expiresAt = new Date(Date.now() + COD_OTP_TTL_MS);
+        const otpUpdate = await Order.updateOne(
+            { _id: order._id, orderStatus: "pending_verification" },
+            { $set: { codOtpHash: otpHash, codOtpExpiresAt: expiresAt, codOtpAttempts: 0 } }
+        );
+        if (!otpUpdate.modifiedCount) {
+            return res.status(409).json({ error: "This COD order can no longer be verified." });
+        }
+
+        const emailResult = await sendCodVerificationEmail({
+            email: customer.email,
+            name: customer.name,
+            orderId: order.razorpayOrderId,
+            otp
+        });
+        if (!emailResult.sent) {
+            await Order.updateOne(
+                { _id: order._id, codOtpHash: otpHash },
+                { $unset: { codOtpHash: 1, codOtpExpiresAt: 1 } }
+            );
+            console.error("COD email OTP delivery failed:", emailResult.error || "Unknown email delivery error.");
+            return res.status(502).json({
+                success: false,
+                pending: true,
+                orderId: order.razorpayOrderId,
+                error: "We couldn't send the verification email. Please try again or contact support."
+            });
+        }
 
         return res.status(200).json({
             success: true,
-            orderId: savedOrder.razorpayOrderId,
-            message: "Cash on Delivery order confirmed.",
+            pending: true,
+            orderId: order.razorpayOrderId,
+            expiresInSeconds: COD_OTP_TTL_MS / 1000,
+            message: `A 6-digit verification code was sent to ${customer.email}.`,
             skippedCoupons,
             skippedCouponDetails,
             orderData: {
-                id: savedOrder._id,
-                orderId: savedOrder.razorpayOrderId,
+                id: order._id,
+                orderId: order.razorpayOrderId,
                 paymentMethod: "cod",
-                paymentStatus: savedOrder.paymentStatus,
-                orderStatus: savedOrder.orderStatus,
-                amount: savedOrder.totalAmount,
-                subtotal: savedOrder.subtotal,
-                affiliateDiscount: savedOrder.affiliateDiscount,
-                deliveryCharge: savedOrder.deliveryCharge,
-                appliedCoupons: savedOrder.appliedCoupons,
-                customer: savedOrder.customer,
-                cart: savedOrder.items
+                paymentStatus: order.paymentStatus,
+                orderStatus: order.orderStatus,
+                amount: order.totalAmount,
+                subtotal: order.subtotal,
+                affiliateDiscount: order.affiliateDiscount,
+                deliveryCharge: order.deliveryCharge,
+                appliedCoupons: order.appliedCoupons,
+                customer: order.customer,
+                cart: order.items
             }
         });
     } catch (error) {
         if (reservedOffer) {
             try {
                 await releaseRepeatOrderOffer({
-                    code: order?.repeatOrderOfferCode,
-                    email: order?.customer?.email,
-                    razorpayOrderId: order?.razorpayOrderId
+                    code: order?.repeatOrderOfferCode || "",
+                    email: order?.customer?.email || "",
+                    razorpayOrderId: order?.razorpayOrderId || ""
                 });
             } catch (releaseError) {
                 console.error("COD order failed and its repeat-order offer could not be released:", releaseError.message);
             }
         }
-        if (order?._id && order.orderStatus === "pending_verification") {
-            try {
-                await Order.updateOne(
-                    { _id: order._id, orderStatus: "pending_verification" },
-                    { $set: { orderStatus: "cancelled" } }
-                );
-            } catch (cancelError) {
-                console.error("Could not cancel incomplete COD order:", cancelError.message);
-            }
-        }
-        console.error("Create COD order error:", error);
-        return res.status(500).json({ error: error.message || "Could not create the COD order." });
+        console.error("Send COD email OTP error:", error);
+        return res.status(500).json({ error: error.message || "Could not send the COD email OTP." });
     }
 };
 
@@ -938,7 +974,7 @@ export const verifyCodOtp = async (req, res) => {
         const orderId = String(req.body.orderId || "").trim();
         const otp = String(req.body.otp || "").trim();
         if (!orderId || !/^\d{6}$/.test(otp)) {
-            return res.status(400).json({ error: "Enter the 6-digit WhatsApp OTP for your COD order." });
+            return res.status(400).json({ error: "Enter the 6-digit email OTP for your COD order." });
         }
 
         const order = await Order.findOne({
@@ -1000,7 +1036,7 @@ export const verifyCodOtp = async (req, res) => {
                 return res.status(429).json({ error: "Three incorrect attempts used. Request a new OTP to continue." });
             }
             return res.status(400).json({
-                error: "Incorrect OTP. Please check the WhatsApp message and try again.",
+                error: "Incorrect OTP. Please check the email message and try again.",
                 attemptsRemaining: Math.max(0, 3 - Number(updated?.codOtpAttempts || 0))
             });
         }
@@ -1066,7 +1102,7 @@ export const verifyCodOtp = async (req, res) => {
             }
         });
     } catch (error) {
-        console.error("Verify WhatsApp COD OTP error:", error);
+        console.error("Verify COD email OTP error:", error);
         return res.status(500).json({ error: error.message || "Could not verify the COD order OTP." });
     }
 };

@@ -1,5 +1,5 @@
 import express from "express";
-import { createCodOrder, createOrder, handleRazorpayWebhook, validateRepeatOrderOffer, verifyPayment, testConnection } from "../controllers/payment.controllers.js";
+import { createOrder, handleRazorpayWebhook, sendCodOtp, validateRepeatOrderOffer, verifyCodOtp, verifyPayment, testConnection } from "../controllers/payment.controllers.js";
 import { optionalAuth } from "../middlewares/auth.middleware.js";
 import { createRateLimiter } from "../middlewares/security.middleware.js";
 
@@ -20,7 +20,8 @@ const offerValidationLimiter = createRateLimiter({
 // 1. Razorpay & COD Order Creation Routes
 router.post("/create-order", optionalAuth, createOrder);
 router.post("/validate-repeat-order-offer", offerValidationLimiter, validateRepeatOrderOffer);
-router.post("/create-cod-order", codLimiter, optionalAuth, createCodOrder);
+router.post("/send-otp", codLimiter, optionalAuth, sendCodOtp);
+router.post("/verify-otp", codLimiter, verifyCodOtp);
 
 // 2. Razorpay Signature Verification & Webhook Routes
 router.post("/verify-payment", verifyPayment);

@@ -59,6 +59,15 @@ export const sendMail = async (mailOptions) => {
     }
 };
 
+export const buildCodVerificationEmailOptions = ({ email, name, orderId, otp }) => ({
+    to: email,
+    subject: "Verify your Cash on Delivery order",
+    text: `Hi ${name},\n\nYour COD verification code is ${otp}. It expires in 5 minutes.\n\nOrder ID: ${orderId}\n\nIf you did not place this order, you can ignore this email.`,
+    html: `<div style="font-family:Arial,sans-serif;color:#16233A;background:#F3EDE0;padding:24px;line-height:1.5"><h2 style="margin:0 0 16px">Verify your COD order</h2><p>Hi ${escapeHtml(name)},</p><p>Use this one-time code to confirm your Cash on Delivery order:</p><p style="font-size:30px;font-weight:700;letter-spacing:8px;margin:20px 0">${escapeHtml(otp)}</p><p>This code expires in <strong>5 minutes</strong>.</p><p><strong>Order ID:</strong> ${escapeHtml(orderId)}</p><p>If you did not place this order, you can ignore this email.</p></div>`
+});
+
+export const sendCodVerificationEmail = (details) => sendMail(buildCodVerificationEmailOptions(details));
+
 export const verifyEmailConnection = async () => {
     const transporter = getTransporter();
     if (!transporter) {

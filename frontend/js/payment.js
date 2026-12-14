@@ -62,49 +62,199 @@ async function initCodUi() {
 }
 initCodUi();
 
-async function placeCodOrder(basePayload) {
-    const response = await fetch(`${BASE_URL}/api/payments/create-cod-order`, {
+let activeCodOrderId = "";
+let activeCodPayload = null;
+let activeCodSendResponse = null;
+let codOtpTimer = null;
+
+async function requestCodOtp(payload, orderId = "") {
+    const response = await fetch(`${BASE_URL}/api/payments/send-otp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(basePayload)
+        body: JSON.stringify({
+            ...payload,
+            ...(orderId ? { orderId } : {})
+        })
     });
-    const result = await response.json();
-    if (!response.ok || !result.success || !result.orderData) {
-        throw new Error(result.error || result.message || "Could not place the COD order.");
+    const data = await response.json();
+    if (data.orderId) activeCodOrderId = data.orderId;
+    if (!response.ok || !data.success) {
+        const error = new Error(data.error || data.message || "Could not send the verification code.");
+        error.retryAfterSeconds = Number(data.retryAfterSeconds) || 0;
+        throw error;
+    }
+    activeCodSendResponse = data;
+    return data;
+}
+
+async function startCodOtpVerification(basePayload) {
+    const modal = document.getElementById("cod-otp-modal");
+    const otpInput = document.getElementById("cod-otp-input");
+    const errorEl = document.getElementById("cod-otp-error");
+    const verifyBtn = document.getElementById("cod-otp-verify-btn");
+    const resendBtn = document.getElementById("cod-otp-resend-btn");
+
+    activeCodOrderId = "";
+    activeCodPayload = basePayload;
+    activeCodSendResponse = null;
+    if (!modal || !otpInput || !verifyBtn) {
+        throw new Error("COD email verification is unavailable. Please refresh and try again.");
     }
 
-    const skippedCouponDetails = result.skippedCouponDetails || [];
-    if (skippedCouponDetails.length > 0) {
-        const couponMsgEl = document.getElementById("coupon-message");
-        const messages = skippedCouponDetails.map((item) => item.message || `Coupon '${item.code}' could not be applied.`);
-        if (couponMsgEl) {
-            couponMsgEl.innerText = messages.join(" ");
-            couponMsgEl.className = "text-xs font-semibold mt-2 text-red-600 block";
+    if (errorEl) {
+        errorEl.textContent = "";
+        errorEl.classList.add("hidden");
+    }
+
+    try {
+        const result = await requestCodOtp(basePayload);
+        window.showToast(result.message || "Verification code sent to your email.", "success");
+        showCodOtpModal(modal, otpInput);
+        startCodOtpResendTimer(resendBtn, 60);
+        bindCodOtpActions({ modal, otpInput, errorEl, verifyBtn, resendBtn });
+    } catch (error) {
+        if (!activeCodOrderId) {
+            window.showToast(error.message || "Could not send the COD verification code.", "error");
+            return;
         }
+        if (errorEl) {
+            errorEl.textContent = error.message || "Could not send the verification code.";
+            errorEl.classList.remove("hidden");
+        }
+        showCodOtpModal(modal, otpInput);
+        startCodOtpResendTimer(resendBtn, Math.max(60, error.retryAfterSeconds || 0));
+        bindCodOtpActions({ modal, otpInput, errorEl, verifyBtn, resendBtn });
     }
+}
 
-    const orderData = result.orderData;
-    const confirmedOrderId = result.orderId || orderData.orderId;
-    const receiptCart = (orderData.cart || basePayload.cart).map((item) => ({
-        name: item.name,
-        size: item.variant || item.size || "Std",
-        qty: Number(item.quantity ?? item.qty ?? 1),
-        price: Number(item.unitPrice ?? item.price ?? 0)
-    }));
-    clearAllCart();
-    window.showToast(`COD Order confirmed! Order ID: ${confirmedOrderId}`, "success", 5000);
-    showPaymentSuccessPopup({
-        order_id: confirmedOrderId,
-        paymentMethod: "cod",
-        amount: Number(orderData.amount ?? 0),
-        subtotal: Number(orderData.subtotal ?? 0),
-        affiliateDiscount: Number(orderData.affiliateDiscount ?? 0),
-        deliveryCharge: Number(orderData.deliveryCharge ?? 0),
-        customer: orderData.customer || basePayload.customer,
-        cart: receiptCart,
-        date: new Date().toLocaleDateString("en-IN")
-    });
+function showCodOtpModal(modal, otpInput) {
+    const emailEl = document.getElementById("cod-otp-email");
+    if (emailEl) emailEl.textContent = activeCodPayload?.customer?.email || "";
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    otpInput.focus();
+}
+
+function startCodOtpResendTimer(buttonEl, seconds) {
+    if (!buttonEl) return;
+    window.clearInterval(codOtpTimer);
+    let remaining = Math.max(1, Number(seconds) || 60);
+    buttonEl.disabled = true;
+    buttonEl.textContent = `Resend code in ${remaining}s`;
+    codOtpTimer = window.setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+            window.clearInterval(codOtpTimer);
+            buttonEl.disabled = false;
+            buttonEl.textContent = "Resend code";
+            return;
+        }
+        buttonEl.textContent = `Resend code in ${remaining}s`;
+    }, 1000);
+}
+
+function bindCodOtpActions({ modal, otpInput, errorEl, verifyBtn, resendBtn }) {
+    const closeModal = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        window.clearInterval(codOtpTimer);
+    };
+    document.getElementById("cod-otp-close").onclick = closeModal;
+    document.getElementById("cod-otp-cancel-btn").onclick = closeModal;
+    otpInput.oninput = () => {
+        otpInput.value = otpInput.value.replace(/\D/g, "").slice(0, 6);
+    };
+
+    resendBtn.onclick = async () => {
+        resendBtn.disabled = true;
+        if (errorEl) errorEl.classList.add("hidden");
+        try {
+            const result = await requestCodOtp(
+                { customer: { phone: activeCodPayload.customer.phone, email: activeCodPayload.customer.email } },
+                activeCodOrderId
+            );
+            window.showToast(result.message || "A new code has been emailed to you.", "success");
+            startCodOtpResendTimer(resendBtn, 60);
+        } catch (error) {
+            if (errorEl) {
+                errorEl.textContent = error.message || "Could not resend the verification code.";
+                errorEl.classList.remove("hidden");
+            }
+            startCodOtpResendTimer(resendBtn, Math.max(60, error.retryAfterSeconds || 0));
+        }
+    };
+
+    verifyBtn.onclick = async () => {
+        const otp = String(otpInput.value || "").trim();
+        if (!/^\d{6}$/.test(otp)) {
+            if (errorEl) {
+                errorEl.textContent = "Enter the 6-digit code sent to your email.";
+                errorEl.classList.remove("hidden");
+            }
+            return;
+        }
+
+        verifyBtn.disabled = true;
+        verifyBtn.textContent = "Verifying...";
+        if (errorEl) errorEl.classList.add("hidden");
+        try {
+            const response = await fetch(`${BASE_URL}/api/payments/verify-otp`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({ orderId: activeCodOrderId, otp })
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                if (errorEl) {
+                    errorEl.textContent = result.error || result.message || "Email OTP verification failed.";
+                    errorEl.classList.remove("hidden");
+                }
+                return;
+            }
+
+            const skippedCouponDetails = activeCodSendResponse?.skippedCouponDetails || [];
+            if (skippedCouponDetails.length > 0) {
+                const couponMsgEl = document.getElementById("coupon-message");
+                const messages = skippedCouponDetails.map((item) => item.message || `Coupon '${item.code}' could not be applied.`);
+                if (couponMsgEl) {
+                    couponMsgEl.innerText = messages.join(" ");
+                    couponMsgEl.className = "text-xs font-semibold mt-2 text-red-600 block";
+                }
+            }
+            const orderData = result.orderData || {};
+            const confirmedOrderId = result.orderId || orderData.orderId || activeCodOrderId;
+            const receiptCart = (orderData.cart || activeCodPayload.cart).map((item) => ({
+                name: item.name,
+                size: item.variant || item.size || "Std",
+                qty: Number(item.quantity ?? item.qty ?? 1),
+                price: Number(item.unitPrice ?? item.price ?? 0)
+            }));
+            closeModal();
+            clearAllCart();
+            window.showToast(`COD Order confirmed! Order ID: ${confirmedOrderId}`, "success", 5000);
+            showPaymentSuccessPopup({
+                order_id: confirmedOrderId,
+                paymentMethod: "cod",
+                amount: Number(orderData.amount ?? 0),
+                subtotal: Number(orderData.subtotal ?? 0),
+                affiliateDiscount: Number(orderData.affiliateDiscount ?? 0),
+                deliveryCharge: Number(orderData.deliveryCharge ?? 0),
+                customer: orderData.customer || activeCodPayload.customer,
+                cart: receiptCart,
+                date: new Date().toLocaleDateString("en-IN")
+            });
+        } catch {
+            if (errorEl) {
+                errorEl.textContent = "Network error while verifying the code. Please try again.";
+                errorEl.classList.remove("hidden");
+            }
+        } finally {
+            verifyBtn.disabled = false;
+            verifyBtn.textContent = "Verify & Confirm COD Order";
+        }
+    };
 }
 function fillSignedInCustomer(user) {
     document.getElementById("custName").value = user.name || "";
@@ -256,7 +406,7 @@ button?.addEventListener("click", async (e) => {
         };
 
         if (isCodOrder) {
-            await placeCodOrder(basePayload);
+            await startCodOtpVerification(basePayload);
             return;
         }
 
