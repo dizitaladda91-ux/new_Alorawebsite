@@ -77,7 +77,7 @@ export const consumeCodOtpRateLimit = async (phone) => {
             }
           }
         }],
-        { new: true, upsert: true }
+        { new: true, upsert: true, updatePipeline: true }
       ).lean();
       if (updated.lastRequestAccepted) return { allowed: true };
 

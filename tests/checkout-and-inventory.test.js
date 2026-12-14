@@ -22,7 +22,9 @@ import Order from "../backend/models/order.models.js";
 import RepeatOrderOffer from "../backend/models/repeatOrderOffer.models.js";
 import { generateRepeatOrderOfferCode, normalizeOfferEmail } from "../backend/services/repeatOrderOffer.service.js";
 import { inventoryTrackingEnabled } from "../backend/config/inventory.js";
+import CodOtpRateLimit from "../backend/models/codOtpRateLimit.models.js";
 import {
+  consumeCodOtpRateLimit,
   hashCodOtp,
   isCodOtpHashMatch,
   normalizeIndianPhone
@@ -375,6 +377,29 @@ test("COD email OTP hash binds the order and canonical Indian phone number", () 
     assert.equal(isCodOtpHashMatch({ orderId: "cod_test_123", phone, otp: "111111", otpHash }), false);
     assert.equal(normalizeIndianPhone("1234567890"), "");
   } finally {
+    if (originalSecret === undefined) delete process.env.OTP_SECRET;
+    else process.env.OTP_SECRET = originalSecret;
+  }
+});
+
+test("COD email OTP rate-limit update enables Mongoose update pipelines", async () => {
+  const originalSecret = process.env.OTP_SECRET;
+  const originalFindOneAndUpdate = CodOtpRateLimit.findOneAndUpdate;
+  let capturedOptions;
+  process.env.OTP_SECRET = "test-only-cod-otp-secret";
+  CodOtpRateLimit.findOneAndUpdate = (_filter, update, options) => {
+    capturedOptions = options;
+    assert.ok(Array.isArray(update));
+    return {
+      lean: async () => ({ lastRequestAccepted: true, requestTimes: [new Date()] })
+    };
+  };
+
+  try {
+    assert.deepEqual(await consumeCodOtpRateLimit("919876543210"), { allowed: true });
+    assert.equal(capturedOptions.updatePipeline, true);
+  } finally {
+    CodOtpRateLimit.findOneAndUpdate = originalFindOneAndUpdate;
     if (originalSecret === undefined) delete process.env.OTP_SECRET;
     else process.env.OTP_SECRET = originalSecret;
   }
