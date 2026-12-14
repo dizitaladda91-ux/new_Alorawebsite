@@ -30,6 +30,7 @@ const orderSchema = new mongoose.Schema({
   deliveryCharge: { type: Number, default: 0, min: 0 },
   founderDeliveryCharge: { type: Number, default: 0, min: 0 },
   appliedCoupons: { type: [String], default: [] },
+  repeatOrderOfferCode: { type: String, default: null, uppercase: true, trim: true },
   referral: {
     code: { type: String, default: null },
     clickId: { type: String, default: null },
@@ -48,6 +49,17 @@ const orderSchema = new mongoose.Schema({
   courierLink: { type: String, default: "", trim: true },
   currency: { type: String, default: "INR", uppercase: true, trim: true },
   paymentStatus: { type: String, enum: ["paid", "cod_pending", "failed", "refunded"], default: "paid" },
+  codOtpHash: { type: String, default: null, select: false },
+  codOtpExpiresAt: { type: Date, default: null, select: false },
+  codOtpAttempts: { type: Number, default: 0, min: 0, max: 3 },
+  codMarketingAttribution: {
+    consent: { type: Boolean, default: false },
+    fbp: { type: String, default: "", maxlength: 512 },
+    fbc: { type: String, default: "", maxlength: 512 },
+    clientIp: { type: String, default: "", maxlength: 128 },
+    clientUserAgent: { type: String, default: "", maxlength: 1000 },
+    eventSourceUrl: { type: String, default: "", maxlength: 2048 }
+  },
   refund: {
     processing: { type: Boolean, default: false },
     razorpayRefundId: { type: String, default: null },
@@ -58,7 +70,7 @@ const orderSchema = new mongoose.Schema({
   stockRestoredAt: { type: Date, default: null },
   orderStatus: {
     type: String,
-    enum: ["paid", "cod_pending", "processing", "packed", "shipped", "delivered", "cancelled", "refunded"],
+    enum: ["paid", "cod_pending", "pending_verification", "confirmed", "processing", "packed", "shipped", "delivered", "cancelled", "refunded"],
     default: "paid"
   }
 }, { timestamps: true });

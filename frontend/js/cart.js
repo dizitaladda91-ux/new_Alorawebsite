@@ -3,16 +3,22 @@ const LEGACY_CART_KEY = "glowRitualCartData";
 const FREE_SHIPPING_LIMIT = 499;
 const DELIVERY_FEE = 40;
 const APPLIED_COUPONS_KEY = "aloraAppliedCoupons";
-const MAX_STACKED_COUPONS = 4;
+const MAX_STACKED_COUPONS = 2;
 let appliedCoupons = [];
 try {
     const storedCoupons = JSON.parse(sessionStorage.getItem(APPLIED_COUPONS_KEY) || "[]");
     if (Array.isArray(storedCoupons)) {
-        appliedCoupons = storedCoupons.filter((coupon) => {
-            const code = String(coupon?.code || "").toUpperCase();
-            const validCode = code === "WINTER20" || code === "ALORA15" || code === "ALORA398" || coupon?.source === "referral";
-            return validCode && /^[A-Z0-9_-]{5,64}$/.test(code) && Number(coupon.rate) > 0;
-        });
+        appliedCoupons = storedCoupons
+            .filter((coupon) => coupon && typeof coupon === "object")
+            .map((coupon) => {
+                const code = String(coupon.code || "").trim().toUpperCase();
+                return { ...coupon, code };
+            })
+            .filter((coupon) => {
+                const code = coupon.code;
+                const validCode = code === "WINTER30" || code === "ALORA15";
+                return validCode && /^[A-Z0-9_-]{5,64}$/.test(code) && Number(coupon.rate) > 0;
+            });
         sessionStorage.setItem(APPLIED_COUPONS_KEY, JSON.stringify(appliedCoupons));
     }
 } catch (error) {
@@ -448,167 +454,35 @@ async function applyCoupon() {
     if (!couponInput || !couponMessage) return;
     const typedCode = couponInput.value.trim().toUpperCase();
     couponMessage.classList.remove("hidden", "text-emerald-600", "text-red-600");
-    if (!typedCode) {
-        couponMessage.innerText = "Please enter a coupon or referral code.";
-        couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
-        recalculateBill();
-        return;
-    }
-    if (["RAKHI30", "RAKHI", "FESTIVE30", "RAKHI30OFF", "TEST134", "DIWALI", "FESTIVE20", "DIWALI20OFF", "DIWALI20", "GLOW10"].includes(typedCode)) {
-        couponMessage.innerText = "This coupon is no longer available.";
-        couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
-        recalculateBill();
-        return;
-    }
-    if (typedCode === "WINTER20") {
-        if (addAppliedCoupon(typedCode, 30)) {
-            couponMessage.innerText = `❄️ Winter Special Coupon '${typedCode}' applied successfully! (30% Off)`;
-            couponMessage.className = "text-xs font-semibold mt-2 text-emerald-600 block";
-            couponInput.value = "";
-        } else {
-            couponMessage.innerText = appliedCoupons.some((coupon) => coupon.code === typedCode) ? "This coupon is already applied." : `You can apply up to ${MAX_STACKED_COUPONS} coupons.`;
-            couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
-        }
-        return;
-    }
-    if (typedCode === "ALORA15") {
-        const subtotal = getCart().reduce((sum, item) => sum + (item.price * item.qty), 0);
-        if (subtotal <= 2000) {
-            couponMessage.innerText = "ALORA15 is available on orders above ₹2,000.";
-            couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
-            return;
-        }
-        if (addAppliedCoupon(typedCode, 15)) {
-            couponMessage.innerText = "Coupon 'ALORA15' applied successfully! (15% Off)";
-            couponMessage.className = "text-xs font-semibold mt-2 text-emerald-600 block";
-            couponInput.value = "";
-        } else {
-            couponMessage.innerText = appliedCoupons.some((coupon) => coupon.code === typedCode) ? "This coupon is already applied." : `You can apply up to ${MAX_STACKED_COUPONS} coupons.`;
-            couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
-        }
-        return;
-    }
-    if (typedCode === "ALORA398") {
-        if (addAppliedCoupon(typedCode, 398, "coupon", true)) {
-            couponMessage.innerText = "Secret Coupon 'ALORA398' applied successfully! (₹398 Off)";
-            couponMessage.className = "text-xs font-semibold mt-2 text-emerald-600 block";
-            couponInput.value = "";
-        } else {
-            couponMessage.innerText = appliedCoupons.some((coupon) => coupon.code === typedCode) ? "This coupon is already applied." : `You can apply up to ${MAX_STACKED_COUPONS} coupons.`;
-            couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
-        }
-        return;
-    }
-    if (/^ALORA40[A-F0-9]{12}$/.test(typedCode)) {
-        let customerEmail = "";
-        try {
-            const user = JSON.parse(localStorage.getItem("user") || sessionStorage.getItem("user") || "null");
-            customerEmail = String(user?.email || "").trim();
-        } catch (error) {
-            console.warn("Saved checkout email could not be read.", error);
-        }
-        const emailInput = document.getElementById("custEmail");
-        if (emailInput?.value.trim()) customerEmail = emailInput.value.trim();
-        if (!customerEmail) {
-            couponMessage.innerText = "Enter the email address this offer was sent to.";
-            couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
-            return;
-        }
 
-        const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:";
-        const baseUrl = (window.BASE_URL !== undefined && window.BASE_URL !== null) ? window.BASE_URL : (isLocal ? "http://localhost:5000" : "");
-        try {
-            couponMessage.innerText = "Validating your personal offer...";
-            couponMessage.className = "text-xs font-semibold mt-2 text-ash block";
-            const response = await fetch(`${baseUrl}/api/payments/validate-repeat-order-offer`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ code: typedCode, email: customerEmail })
-            });
-            const data = await response.json();
-            if (!response.ok || !data.success) throw new Error(data.message || "This offer is not available.");
-            if (addAppliedCoupon(typedCode, Number(data.data.discountPercent) || 40)) {
-                couponMessage.innerText = "Your one-time 40% offer has been applied.";
-                couponMessage.className = "text-xs font-semibold mt-2 text-emerald-600 block";
-                couponInput.value = "";
-            } else {
-                couponMessage.innerText = appliedCoupons.some((coupon) => coupon.code === typedCode) ? "This offer is already applied." : `You can apply up to ${MAX_STACKED_COUPONS} coupons.`;
-                couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
-            }
-        } catch (error) {
-            couponMessage.innerText = error.message || "Could not validate this offer. Try again.";
-            couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
-        }
+    if (typedCode !== "WINTER30" && typedCode !== "ALORA15") {
+        couponMessage.innerText = typedCode
+            ? "Only WINTER30 and ALORA15 coupons are currently available."
+            : "Please enter WINTER30 or ALORA15.";
+        couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
+        recalculateBill();
         return;
     }
-    let refData = null;
-    try { refData = JSON.parse(sessionStorage.getItem("aloraReferral") || "null"); } catch (e) {}
-    if (refData && refData.referralCode === typedCode) {
-        const discountPercent = Number(refData.discountPercent) || 10;
-        if (addAppliedCoupon(typedCode, discountPercent, "referral")) {
-            couponMessage.innerText = `Referral Code '${typedCode}' applied! (${discountPercent}% Off)`;
-            couponMessage.className = "text-xs font-semibold mt-2 text-emerald-600 block";
-            couponInput.value = "";
-        } else {
-            couponMessage.innerText = appliedCoupons.some((coupon) => coupon.code === typedCode) ? "This coupon is already applied." : `You can apply up to ${MAX_STACKED_COUPONS} coupons.`;
-            couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
-        }
+
+    if (typedCode === "ALORA15" && getCart().reduce((sum, item) => sum + (item.price * item.qty), 0) <= 2000) {
+        couponMessage.innerText = "ALORA15 is available on orders above ₹2,000.";
+        couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
         return;
     }
-    const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:";
-    const baseUrl = (window.BASE_URL !== undefined && window.BASE_URL !== null) ? window.BASE_URL : (isLocal ? "http://localhost:5000" : "");
-    try {
-        couponMessage.innerText = "Validating code...";
-        couponMessage.className = "text-xs font-semibold mt-2 text-ash block";
-        let customerEmail = "";
-        try {
-            const userObj = JSON.parse(localStorage.getItem("user") || sessionStorage.getItem("user") || "null");
-            if (userObj?.email) customerEmail = userObj.email;
-        } catch (e) {}
-        if (!customerEmail) {
-            const emailInput = document.getElementById("customer-email");
-            if (emailInput) customerEmail = emailInput.value.trim();
-        }
-        const res = await fetch(`${baseUrl}/api/affiliates/track-click`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ code: typedCode, customerEmail, landingPage: "/cart" })
-        });
-        const data = await res.json();
-        if (res.ok && data.success) {
-            const clickId = data.clickId || null;
-            const discountPercent = Number(data.discountPercent) || 0;
-            if (!clickId || discountPercent <= 0) throw new Error("Affiliate tracking response was incomplete.");
-            if (appliedCoupons.some((coupon) => coupon.source === "referral")) {
-                couponMessage.innerText = "Only one referral coupon can be combined with other coupons.";
-                couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
-            } else if (addAppliedCoupon(typedCode, discountPercent, "referral")) {
-                sessionStorage.setItem("aloraReferral", JSON.stringify({
-                    referralCode: typedCode,
-                    clickId,
-                    discountPercent
-                }));
-                couponMessage.innerText = `Referral Code '${typedCode}' applied! (${discountPercent}% Off)`;
-                couponMessage.className = "text-xs font-semibold mt-2 text-emerald-600 block";
-                couponInput.value = "";
-                if (typeof window.showReferralBanner === "function") {
-                    window.showReferralBanner(typedCode, discountPercent);
-                }
-            } else {
-                couponMessage.innerText = appliedCoupons.some((coupon) => coupon.code === typedCode) ? "This coupon is already applied." : `You can apply up to ${MAX_STACKED_COUPONS} coupons.`;
-                couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
-            }
-        } else {
-            couponMessage.innerText = data.message || "Invalid coupon or referral code.";
-            couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
-        }
-    } catch (err) {
-        couponMessage.innerText = "Could not validate code. Try 'WINTER20'.";
+
+    const rate = typedCode === "WINTER30" ? 30 : 15;
+    if (addAppliedCoupon(typedCode, rate)) {
+        couponMessage.innerText = `Coupon '${typedCode}' applied successfully! (${rate}% Off)`;
+        couponMessage.className = "text-xs font-semibold mt-2 text-emerald-600 block";
+        couponInput.value = "";
+    } else {
+        couponMessage.innerText = appliedCoupons.some((coupon) => coupon.code === typedCode)
+            ? "This coupon is already applied."
+            : `You can apply up to ${MAX_STACKED_COUPONS} coupons.`;
         couponMessage.className = "text-xs font-semibold mt-2 text-red-600 block";
     }
     recalculateBill();
-}
-async function loadCartMoreProducts() {
+}async function loadCartMoreProducts() {
     try {
         const sliderTrack = document.getElementById("cart-product-slider");
         const sectionEl = document.getElementById("more-products-section");
@@ -747,14 +621,6 @@ async function loadCartMoreProducts() {
     }
 }
 document.addEventListener("DOMContentLoaded", () => {
-    try {
-        const referral = JSON.parse(sessionStorage.getItem("aloraReferral") || "null");
-        if (referral?.referralCode && !appliedCoupons.some((coupon) => coupon.code === referral.referralCode)) {
-            addAppliedCoupon(referral.referralCode, Number(referral.discountPercent) || 10, "referral");
-        }
-    } catch (error) {
-        console.warn("Referral data could not be restored.", error);
-    }
     renderAppliedCoupons();
     updateHeaderCartCount();
     renderCartPage(); 

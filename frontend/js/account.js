@@ -81,6 +81,8 @@ window.showToastNotification = showToast;
 const orderStatusInfo = (status) => {
     const states = {
         paid: ["Order Confirmed", "Your payment is confirmed. We will prepare your package shortly.", 0],
+        confirmed: ["Order Confirmed", "Your Cash on Delivery order is confirmed. We will prepare your package shortly.", 0],
+        pending_verification: ["Confirmation Pending", "Your Cash on Delivery order is awaiting confirmation.", -1],
         processing: ["Processing & Formulation", "Our lab is packaging your fresh skincare ritual.", 1],
         packed: ["Packed & Sealed", "Your luxury parcel has been sealed and handed to courier.", 2],
         shipped: ["Dispatched / In Transit", "Your package is on its way to your delivery address.", 3],

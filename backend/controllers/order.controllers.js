@@ -4,7 +4,7 @@ import getRazorpay from "../config/razorpay.js";
 import { sendOrderStatusEmail, sendShippingEmail } from "../services/email.service.js";
 import { getMetaCodPurchaseMode, sendMetaCodPurchase } from "./payment.controllers.js";
 
-const allowedStatuses = ["paid", "cod_pending", "processing", "packed", "shipped", "delivered", "cancelled", "refunded"];
+const allowedStatuses = ["paid", "cod_pending", "pending_verification", "confirmed", "processing", "packed", "shipped", "delivered", "cancelled", "refunded"];
 
 const restoreOrderStock = async (order) => {
   if (order.stockRestoredAt) return;
@@ -87,6 +87,9 @@ export const updateAdminOrderStatus = async (req, res) => {
     // just to save tracking details, which must NOT re-trigger the email.
     const previousOrder = await Order.findById(req.params.id).select("orderStatus paymentMethod paymentStatus").lean();
     if (!previousOrder) return res.status(404).json({ success: false, message: "Order not found." });
+    if (previousOrder.orderStatus === "pending_verification" && !["pending_verification", "confirmed", "cancelled"].includes(orderStatus)) {
+      return res.status(409).json({ success: false, message: "Please confirm or cancel this COD order before processing it." });
+    }
 
     const update = { orderStatus };
     const requestedPaymentStatus = String(req.body.paymentStatus || "").trim();

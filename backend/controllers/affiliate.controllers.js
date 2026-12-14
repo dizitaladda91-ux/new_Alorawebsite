@@ -65,7 +65,7 @@ export const trackReferralClick = async (req, res) => {
       }
     }
 
-    if (["WINTER20", "ALORA15", "ALORA398"].includes(code)) {
+    if (["WINTER30", "ALORA15"].includes(code)) {
       return res.status(200).json({
         success: true,
         builtInCoupon: true,

@@ -5,29 +5,42 @@ import {
   calculateCheckoutTotals,
   buildMetaPurchaseEventId,
   buildMetaPurchaseEvent,
-  createCodOtpChallenge,
   evaluateCheckoutCoupons,
   findCheckoutVariant,
   getRequestedCouponCodes,
   isAlora15CouponEligible,
   normalizeCheckoutItems,
   normalizeCustomer,
-  isValidCustomer,
-  verifyCodOtpChallenge
+  isValidCustomer
 } from "../backend/controllers/payment.controllers.js";
+import paymentRoutes from "../backend/routes/payment.routes.js";
 import { isValidTrackingIdentifier } from "../backend/controllers/customerOrder.controllers.js";
 import { refundAdminOrder } from "../backend/controllers/order.controllers.js";
 import Order from "../backend/models/order.models.js";
 import RepeatOrderOffer from "../backend/models/repeatOrderOffer.models.js";
 import { generateRepeatOrderOfferCode, normalizeOfferEmail } from "../backend/services/repeatOrderOffer.service.js";
 import { inventoryTrackingEnabled } from "../backend/config/inventory.js";
+import {
+  hashCodOtp,
+  isCodOtpHashMatch,
+  normalizeIndianPhone,
+  sendWhatsAppCodOtp
+} from "../backend/services/whatsappCodOtp.service.js";
+
+test("COD checkout keeps OTP endpoints disabled and exposes direct COD order creation", () => {
+  const routes = paymentRoutes.stack.map((layer) => layer.route?.path).filter(Boolean);
+  assert.ok(routes.includes("/create-cod-order"));
+  assert.equal(routes.includes("/send-otp"), false);
+  assert.equal(routes.includes("/verify-otp"), false);
+});
 
 test("coupon usage query isolates coupons per customer email and does not block other users", () => {
-  const queryAlice = buildCouponUsageQuery("alice@example.com", "WINTER20");
-  const queryBob = buildCouponUsageQuery("bob@example.com", "WINTER20");
+  const queryAlice = buildCouponUsageQuery("alice@example.com", "WINTER30");
+  const queryBob = buildCouponUsageQuery("bob@example.com", "WINTER30");
 
   assert.ok(queryAlice.$and, "Query must use $and to avoid overwriting $or keys");
-  assert.equal(queryAlice.$and.length, 2);
+  assert.equal(queryAlice.$and.length, 3);
+  assert.deepEqual(queryAlice.$and[2], { orderStatus: { $ne: "pending_verification" } });
 
   // Check that Alice's query matches Alice (case-insensitive) but not Bob
   const aliceEmailRegex = queryAlice.$and[0].$or[0]["customer.email"].$regex;
@@ -42,8 +55,8 @@ test("coupon usage query isolates coupons per customer email and does not block 
 
   // Check coupon candidates
   assert.deepEqual(queryAlice.$and[1].$or, [
-    { appliedCoupons: "WINTER20" },
-    { "referral.code": "WINTER20" }
+    { appliedCoupons: "WINTER30" },
+    { "referral.code": "WINTER30" }
   ]);
 });
 
@@ -86,9 +99,10 @@ test("Meta browser and server purchase events can use one deduplication ID", () 
 
 test("coupon codes are normalised, deduplicated, and validated", () => {
   assert.deepEqual(
-    getRequestedCouponCodes({ couponCodes: [" winter20 ", "WINTER20"], referral: { code: "ref-123" } }),
-    ["WINTER20", "REF-123"]
+    getRequestedCouponCodes({ couponCodes: [" winter20 ", "WINTER30"], referral: { code: "ref-123" } }),
+    ["WINTER30", "REF-123"]
   );
+  assert.deepEqual(getRequestedCouponCodes({ couponCode: "WINTER20" }), ["WINTER30"]);
   assert.throws(() => getRequestedCouponCodes({ couponCode: "not valid!" }), /invalid/);
 });
 
@@ -300,12 +314,65 @@ test("COD refund guard marks manual refund required without calling Razorpay", a
   }
 });
 
-test("COD email OTP challenge validates 6-digit OTP, binds email, and rejects expired or wrong codes", () => {
-  const token = createCodOtpChallenge({ email: "Buyer@Example.com", otp: "482913", ttlMs: 60000 });
-  assert.equal(verifyCodOtpChallenge({ email: "buyer@example.com", otp: "482913", token }).ok, true);
-  assert.equal(verifyCodOtpChallenge({ email: "buyer@example.com", otp: "111111", token }).ok, false);
-  assert.equal(verifyCodOtpChallenge({ email: "other@example.com", otp: "482913", token }).ok, false);
+test("COD WhatsApp OTP hash binds the order and canonical Indian phone number", () => {
+  const originalSecret = process.env.OTP_SECRET;
+  process.env.OTP_SECRET = "test-only-cod-otp-secret";
+  try {
+    const phone = normalizeIndianPhone("+91 98765 43210");
+    const otpHash = hashCodOtp({ orderId: "cod_test_123", phone, otp: "482913" });
+    assert.equal(phone, "919876543210");
+    assert.equal(otpHash.includes("482913"), false);
+    assert.equal(isCodOtpHashMatch({ orderId: "cod_test_123", phone, otp: "482913", otpHash }), true);
+    assert.equal(isCodOtpHashMatch({ orderId: "cod_other", phone, otp: "482913", otpHash }), false);
+    assert.equal(isCodOtpHashMatch({ orderId: "cod_test_123", phone: "919876543211", otp: "482913", otpHash }), false);
+    assert.equal(isCodOtpHashMatch({ orderId: "cod_test_123", phone, otp: "111111", otpHash }), false);
+    assert.equal(normalizeIndianPhone("1234567890"), "");
+  } finally {
+    if (originalSecret === undefined) delete process.env.OTP_SECRET;
+    else process.env.OTP_SECRET = originalSecret;
+  }
+});
 
-  const expiredToken = createCodOtpChallenge({ email: "buyer@example.com", otp: "482913", ttlMs: -1000 });
-  assert.equal(verifyCodOtpChallenge({ email: "buyer@example.com", otp: "482913", token: expiredToken }).ok, false);
+test("COD OTP uses the configured WhatsApp Cloud API authentication template", async () => {
+  const savedEnv = {
+    token: process.env.WHATSAPP_ACCESS_TOKEN,
+    phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID,
+    apiVersion: process.env.WHATSAPP_API_VERSION,
+    language: process.env.WHATSAPP_TEMPLATE_LANGUAGE
+  };
+  const originalFetch = globalThis.fetch;
+  let requestUrl = "";
+  let requestOptions;
+  process.env.WHATSAPP_ACCESS_TOKEN = "test-access-token";
+  process.env.WHATSAPP_PHONE_NUMBER_ID = "test-phone-number-id";
+  process.env.WHATSAPP_API_VERSION = "v25.0";
+  process.env.WHATSAPP_TEMPLATE_LANGUAGE = "en_US";
+  globalThis.fetch = async (url, options) => {
+    requestUrl = url;
+    requestOptions = options;
+    return { ok: true, json: async () => ({ messages: [{ id: "wamid.test" }] }) };
+  };
+
+  try {
+    await sendWhatsAppCodOtp({ phone: "919876543210", otp: "482913" });
+    const body = JSON.parse(requestOptions.body);
+    assert.equal(requestUrl, "https://graph.facebook.com/v25.0/test-phone-number-id/messages");
+    assert.equal(requestOptions.headers.Authorization, "Bearer test-access-token");
+    assert.equal(body.to, "919876543210");
+    assert.equal(body.template.name, "cod_otp");
+    assert.equal(body.template.language.code, "en_US");
+    assert.deepEqual(body.template.components[0].parameters[0], { type: "text", text: "482913" });
+  } finally {
+    globalThis.fetch = originalFetch;
+    const envMap = [
+      ["WHATSAPP_ACCESS_TOKEN", savedEnv.token],
+      ["WHATSAPP_PHONE_NUMBER_ID", savedEnv.phoneNumberId],
+      ["WHATSAPP_API_VERSION", savedEnv.apiVersion],
+      ["WHATSAPP_TEMPLATE_LANGUAGE", savedEnv.language]
+    ];
+    for (const [key, value] of envMap) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
 });

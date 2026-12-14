@@ -1,7 +1,7 @@
 import BASE_URL from "./config.js";
 import { performLogout } from "./authChannel.js";
 import "./toast.js";
-const ORDER_STATUSES = ["paid", "processing", "packed", "shipped", "delivered", "cancelled"];
+const ORDER_STATUSES = ["paid", "cod_pending", "pending_verification", "confirmed", "processing", "packed", "shipped", "delivered", "cancelled"];
 let adminOrders = [];
 let activeStatusFilter = "";
 const escapeHtml = (value = "") => String(value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));

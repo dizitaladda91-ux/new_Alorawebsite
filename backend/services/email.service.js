@@ -124,6 +124,16 @@ const STATUS_EMAIL_META = {
         heading: "Cash on Delivery Order Confirmed",
         message: "Your Cash on Delivery order is confirmed and queued for processing."
     },
+    confirmed: {
+        subject: "COD Order Confirmed",
+        heading: "Cash on Delivery Order Confirmed",
+        message: "Your Cash on Delivery order is confirmed and queued for processing."
+    },
+    pending_verification: {
+        subject: "COD Order Confirmation Pending",
+        heading: "Cash on Delivery Confirmation Pending",
+        message: "Your Cash on Delivery order is awaiting confirmation."
+    },
     processing: {
         subject: "Your Order is Being Processed",
         heading: "Your Order is Being Processed",

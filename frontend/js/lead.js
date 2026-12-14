@@ -69,7 +69,7 @@ window.closeLeadModal = function() {
 };
 
 window.copyWinterCoupon = function() {
-    const code = "WINTER20";
+    const code = "WINTER30";
     navigator.clipboard.writeText(code).then(() => {
         const btn = document.getElementById('copyCouponBtn');
         if (btn) {
@@ -189,7 +189,7 @@ window.handleLeadSubmit = async function(event) {
 
         if (response.ok && data.success) {
             localStorage.setItem('leadFilled', 'true');
-            localStorage.setItem('winterCoupon', 'WINTER20');
+            localStorage.setItem('winterCoupon', 'WINTER30');
             sessionStorage.setItem('winterPopupSeen', 'true');
 
             // Switch to Celebratory Coupon Code Screen

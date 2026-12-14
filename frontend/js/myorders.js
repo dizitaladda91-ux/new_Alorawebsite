@@ -3,6 +3,8 @@ const escapeHtml = (value = "") => String(value).replace(/[&<>'"]/g, (char) => (
 const orderStatusInfo = (status) => {
   const states = {
     paid: ["Order booked", "Your payment is confirmed. We will start preparing your order shortly.", 0],
+    confirmed: ["Order confirmed", "Your Cash on Delivery order is confirmed. We will start preparing it shortly.", 0],
+    pending_verification: ["Confirmation pending", "This Cash on Delivery order is awaiting confirmation.", -1],
     processing: ["Processing", "Your order is being prepared.", 1],
     packed: ["Packed", "Your order has been packed and is ready to dispatch.", 2],
     shipped: ["Shipped", "Your order is on its way.", 3],
