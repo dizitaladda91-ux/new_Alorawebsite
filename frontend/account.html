@@ -57,7 +57,7 @@
             color: var(--account-ink);
         }
         .account-shell {
-            max-width: 460px;
+            max-width: 1280px;
         }
         .account-dashboard,
         .account-panel {
@@ -146,6 +146,30 @@
         }
         .account-action-danger:hover {
             background: rgba(180, 35, 24, 0.08);
+        }
+        @media (min-width: 1024px) {
+            main.account-shell {
+                display: grid;
+                grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+                column-gap: 24px;
+                align-content: start;
+            }
+            main.account-shell > header,
+            main.account-shell > h1 {
+                grid-column: 1 / -1;
+            }
+            main.account-shell > .account-dashboard {
+                grid-column: 1;
+                grid-row: 3;
+                position: sticky;
+                top: 24px;
+                margin-bottom: 0;
+            }
+            main.account-shell > .space-y-6 {
+                grid-column: 2;
+                grid-row: 3;
+                min-width: 0;
+            }
         }
     </style>
     <link rel="stylesheet" href="./styles/typography.css">
