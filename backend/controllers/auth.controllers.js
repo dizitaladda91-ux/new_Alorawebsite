@@ -141,7 +141,7 @@ export const generate6DigitOtp = () => {
 export const buildVerificationUrl = (rawToken, req, clientUrl = process.env.CLIENT_URL) => {
   const reqBase = req && typeof req.get === "function" ? `${req.protocol || "https"}://${req.get("host")}` : "";
   const configuredUrl = String(clientUrl || reqBase || "").trim().replace(/\/+$/, "");
-  const baseUrl = configuredUrl || "https://www.aloraradiance.com";
+  const baseUrl = configuredUrl || "https://aloraradiance.com";
   return `${baseUrl}/verify-email?token=${encodeURIComponent(rawToken)}`;
 };
 
@@ -773,7 +773,7 @@ export const forgotPassword = async (req, res) => {
 
     await user.save();
 
-    const clientUrl = String(process.env.CLIENT_URL || "https://www.aloraradiance.com").replace(/\/+$/, "");
+    const clientUrl = String(process.env.CLIENT_URL || "https://aloraradiance.com").replace(/\/+$/, "");
     const resetUrl = `${clientUrl}/reset-password?token=${encodeURIComponent(resetTokenRaw)}`;
 
     const mailOptions = {

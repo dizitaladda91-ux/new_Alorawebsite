@@ -393,7 +393,7 @@ export const buildMetaPurchaseEvent = (order, paymentAttempt) => {
         event_time: Math.floor(new Date(order.createdAt || Date.now()).getTime() / 1000),
         event_id: buildMetaPurchaseEventId(order.razorpayPaymentId),
         action_source: "website",
-        event_source_url: attribution.eventSourceUrl || "https://www.aloraradiance.com/cart",
+        event_source_url: attribution.eventSourceUrl || "https://aloraradiance.com/cart",
         user_data: userData,
         custom_data: {
             currency: order.currency || "INR",
@@ -430,7 +430,7 @@ export const sendMetaCodPurchase = async (order, attribution = {}) => {
         event_time: Math.floor(new Date(order.createdAt || Date.now()).getTime() / 1000),
         event_id: buildMetaPurchaseEventId(orderRef),
         action_source: "website",
-        event_source_url: attribution.eventSourceUrl || "https://www.aloraradiance.com/cart",
+        event_source_url: attribution.eventSourceUrl || "https://aloraradiance.com/cart",
         user_data: userData,
         custom_data: {
             currency: order.currency || "INR",
@@ -693,7 +693,7 @@ export const createOrder = async (req, res) => {
                     fbc: req.body.marketingConsent === true ? String(req.body.fbc || "").slice(0, 512) : "",
                     clientIp: req.body.marketingConsent === true ? String(req.ip || "").slice(0, 128) : "",
                     clientUserAgent: req.body.marketingConsent === true ? String(req.get("user-agent") || "").slice(0, 1000) : "",
-                    eventSourceUrl: "https://www.aloraradiance.com/cart"
+                    eventSourceUrl: "https://aloraradiance.com/cart"
                 },
                 items,
                 subtotal,
@@ -864,7 +864,7 @@ export const sendCodOtp = async (req, res) => {
                         fbc: req.body.marketingConsent === true ? String(req.body.fbc || "").slice(0, 512) : "",
                         clientIp: req.body.marketingConsent === true ? String(req.ip || "").slice(0, 128) : "",
                         clientUserAgent: req.body.marketingConsent === true ? String(req.get("user-agent") || "").slice(0, 1000) : "",
-                        eventSourceUrl: "https://www.aloraradiance.com/cart"
+                        eventSourceUrl: "https://aloraradiance.com/cart"
                     }
                 });
                 reservedOffer = null;

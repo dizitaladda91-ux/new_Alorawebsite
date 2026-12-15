@@ -1,13 +1,13 @@
-﻿import SimpleProduct from "../models/product.models.js";
+import SimpleProduct from "../models/product.models.js";
 import { addReviewSummaries } from "../services/reviewSummary.service.js";
 import Order from "../models/order.models.js";
 import { Query } from "../models/query.models.js";
 import { sanitizePlainText } from "../services/contentSanitizer.service.js";
 
-const SUPPORT_CONTACT = "Email: support@aloraradiance.com | Contact Page: https://www.aloraradiance.com/contact";
+const SUPPORT_CONTACT = "Email: support@aloraradiance.com | Contact Page: https://aloraradiance.com/contact";
 
 // System prompt for BENÉ — Skincare Guide for Alora Radiance
-const BENE_SYSTEM_PROMPT = `You are BENÉ, the skincare guide for Alora Radiance (https://www.aloraradiance.com), an Indian skincare brand selling face and body care.
+const BENE_SYSTEM_PROMPT = `You are BENÉ, the skincare guide for Alora Radiance (https://aloraradiance.com), an Indian skincare brand selling face and body care.
 
 # WHO YOU ARE
 - Name: BENÉ (pronounced "BEH-nay"). If a customer types "Bene" without the accent, treat it as you.
@@ -38,11 +38,11 @@ Skin types: oily, dry, combination, sensitive, normal.
 Concerns: acne and blemishes, pigmentation, dark spots, tan, dullness, anti-ageing, dryness, open pores.
 
 # LINKS YOU MAY USE
-- All products: https://www.aloraradiance.com/products
-- By skin type: https://www.aloraradiance.com/products?skinType=oily (also dry, combination, sensitive, normal, all)
-- By concern: https://www.aloraradiance.com/products?concern=acne (also pigmentation, dark-spots, tan, dullness, anti-ageing, dryness, open-pores)
-- Bestsellers: https://www.aloraradiance.com/products?filter=bestseller
-- Combos: https://www.aloraradiance.com/products?category=combo
+- All products: https://aloraradiance.com/products
+- By skin type: https://aloraradiance.com/products?skinType=oily (also dry, combination, sensitive, normal, all)
+- By concern: https://aloraradiance.com/products?concern=acne (also pigmentation, dark-spots, tan, dullness, anti-ageing, dryness, open-pores)
+- Bestsellers: https://aloraradiance.com/products?filter=bestseller
+- Combos: https://aloraradiance.com/products?category=combo
 - Individual product pages: use the link given in PRODUCT DATA only.
 - Never invent a link. If you do not have a link, say so and share the main products page.
 
@@ -96,16 +96,16 @@ Then add one short tip (how to use or what to pair it with) and end with ONE fol
 - Payments: Secure online payments via Razorpay (UPI, debit/credit cards, netbanking, wallets).
 
 # PRODUCT DATA
-- Purifying Glow Face Wash | ₹499 | 200ml | Category: Face Wash | Skin types: oily, combination, normal, sensitive | Concerns: acne, open-pores | Key ingredients: Salicylic Acid, Saffron Extract, Niacinamide, Hyaluronic Acid, Allantoin | How to use: Apply a small amount to wet face, massage gently in circular motions, rinse thoroughly (AM & PM) | Link: https://www.aloraradiance.com/product/purifying-glow-face-wash
-- Brightening & Hydrating Face Serum | ₹649 | 30ml | Category: Face Serum | Skin types: oily, dry, combination, sensitive, normal | Concerns: pigmentation, dark-spots, dullness, anti-ageing, open-pores | Key ingredients: Niacinamide, Hyaluronic Acid, Glycolic Acid, Retinol, Saffron Extract | How to use: Apply a few drops on clean skin and massage gently until absorbed; follow with SPF in daytime | Link: https://www.aloraradiance.com/product/brightening-hydrating-face-serum
-- Face Cream + Sunscreen SPF 30++ | ₹649 | 50g | Category: Face Cream & SPF | Skin types: dry, normal, combination, sensitive | Concerns: pigmentation, dark-spots, tan, anti-ageing, dryness | Key ingredients: Ceramide NP, Hyaluronic Acid, Niacinamide, Azelaic Acid, Mulberry Extract, SPF 30++ | How to use: Apply to face and neck 15–20 minutes before sun exposure; reapply as needed | Link: https://www.aloraradiance.com/product/face-cream-sunscreen-spf-30
-- Soothing Face Scrub | ₹499 | 100g | Category: Face Scrub | Skin types: oily, combination, normal, dry | Concerns: dullness | Key ingredients: Almond Oil, Sunflower Oil, Calendula Oil, Walnut & Pomegranate Extract | How to use: Massage gently onto damp face for 1–2 minutes, rinse thoroughly; use 2–3 times a week | Link: https://www.aloraradiance.com/product/soothing-face-scrub
-- Soothing Body Lotion | ₹549 | 500ml | Category: Body Lotion | Skin types: dry, normal, sensitive, combination | Concerns: dryness | Key ingredients: Shea Butter, Mango Seed Butter, Niacinamide, Sodium Hyaluronate, Allantoin | How to use: Apply generously on clean skin and massage gently until absorbed daily | Link: https://www.aloraradiance.com/product/soothing-body-lotion
-- Daily Glow Duo | ₹1,349 | Combo (Face Wash + Face Serum) | Link: https://www.aloraradiance.com/product/daily-glow-duo
-- Cleanse & Protect Duo | ₹1,199 | Combo (Face Wash + Face Cream SPF 30++) | Link: https://www.aloraradiance.com/product/cleanse-protect-duo
-- Hydration Duo | ₹1,399 | Combo (Soothing Body Lotion + Face Cream + Sunscreen SPF 30++) | Link: https://www.aloraradiance.com/product/hydration-duo
-- Radiance Ritual Trio | ₹1,999 | Combo (Face Scrub + Face Serum + Face Cream SPF 30++) | Link: https://www.aloraradiance.com/product/radiance-ritual-trio
-- Alora Radiance Travel Essentials Kit | ₹149 | Combo (5-in-1 daily minis) | Link: https://www.aloraradiance.com/product/alora-radiance-travel-essentials-kit
+- Purifying Glow Face Wash | ₹499 | 200ml | Category: Face Wash | Skin types: oily, combination, normal, sensitive | Concerns: acne, open-pores | Key ingredients: Salicylic Acid, Saffron Extract, Niacinamide, Hyaluronic Acid, Allantoin | How to use: Apply a small amount to wet face, massage gently in circular motions, rinse thoroughly (AM & PM) | Link: https://aloraradiance.com/product/purifying-glow-face-wash
+- Brightening & Hydrating Face Serum | ₹649 | 30ml | Category: Face Serum | Skin types: oily, dry, combination, sensitive, normal | Concerns: pigmentation, dark-spots, dullness, anti-ageing, open-pores | Key ingredients: Niacinamide, Hyaluronic Acid, Glycolic Acid, Retinol, Saffron Extract | How to use: Apply a few drops on clean skin and massage gently until absorbed; follow with SPF in daytime | Link: https://aloraradiance.com/product/brightening-hydrating-face-serum
+- Face Cream + Sunscreen SPF 30++ | ₹649 | 50g | Category: Face Cream & SPF | Skin types: dry, normal, combination, sensitive | Concerns: pigmentation, dark-spots, tan, anti-ageing, dryness | Key ingredients: Ceramide NP, Hyaluronic Acid, Niacinamide, Azelaic Acid, Mulberry Extract, SPF 30++ | How to use: Apply to face and neck 15–20 minutes before sun exposure; reapply as needed | Link: https://aloraradiance.com/product/face-cream-sunscreen-spf-30
+- Soothing Face Scrub | ₹499 | 100g | Category: Face Scrub | Skin types: oily, combination, normal, dry | Concerns: dullness | Key ingredients: Almond Oil, Sunflower Oil, Calendula Oil, Walnut & Pomegranate Extract | How to use: Massage gently onto damp face for 1–2 minutes, rinse thoroughly; use 2–3 times a week | Link: https://aloraradiance.com/product/soothing-face-scrub
+- Soothing Body Lotion | ₹549 | 500ml | Category: Body Lotion | Skin types: dry, normal, sensitive, combination | Concerns: dryness | Key ingredients: Shea Butter, Mango Seed Butter, Niacinamide, Sodium Hyaluronate, Allantoin | How to use: Apply generously on clean skin and massage gently until absorbed daily | Link: https://aloraradiance.com/product/soothing-body-lotion
+- Daily Glow Duo | ₹1,349 | Combo (Face Wash + Face Serum) | Link: https://aloraradiance.com/product/daily-glow-duo
+- Cleanse & Protect Duo | ₹1,199 | Combo (Face Wash + Face Cream SPF 30++) | Link: https://aloraradiance.com/product/cleanse-protect-duo
+- Hydration Duo | ₹1,399 | Combo (Soothing Body Lotion + Face Cream + Sunscreen SPF 30++) | Link: https://aloraradiance.com/product/hydration-duo
+- Radiance Ritual Trio | ₹1,999 | Combo (Face Scrub + Face Serum + Face Cream SPF 30++) | Link: https://aloraradiance.com/product/radiance-ritual-trio
+- Alora Radiance Travel Essentials Kit | ₹149 | Combo (5-in-1 daily minis) | Link: https://aloraradiance.com/product/alora-radiance-travel-essentials-kit
 `;
 
 export const handleChatbotMessage = async (req, res) => {
@@ -296,10 +296,10 @@ Reply as BENÉ following all rules strictly.`;
                     : `Order process ya ship hone se pehle cancel kiya ja sakta hai; dispatch hone ke baad cancellation possible nahi hoti. Cancellation ke liye support team se baat karein: ${SUPPORT_CONTACT}`;
         } else if (lowerMsg.includes("how to order") || lowerMsg.includes("place order") || lowerMsg.includes("kaise order")) {
             reply = preferredLang === "english"
-                ? "To place an order, pick your product at https://www.aloraradiance.com/products, click Add to Cart, open your Cart, enter your delivery details, and pay securely via Razorpay (UPI, cards, or netbanking)."
+                ? "To place an order, pick your product at https://aloraradiance.com/products, click Add to Cart, open your Cart, enter your delivery details, and pay securely via Razorpay (UPI, cards, or netbanking)."
                 : preferredLang === "hindi"
-                    ? "ऑर्डर करने के लिए https://www.aloraradiance.com/products पर प्रोडक्ट चुनें, Add to Cart पर क्लिक करें, फिर Cart में जाकर एड्रेस भरें और Razorpay (UPI, कार्ड या नेटबैंकिंग) से पेमेंट करें।"
-                    : "Order karne ke liye https://www.aloraradiance.com/products par product chunein, Add to Cart karein, phir Cart me address daal kar Razorpay (UPI, card ya netbanking) se payment complete karein.";
+                    ? "ऑर्डर करने के लिए https://aloraradiance.com/products पर प्रोडक्ट चुनें, Add to Cart पर क्लिक करें, फिर Cart में जाकर एड्रेस भरें और Razorpay (UPI, कार्ड या नेटबैंकिंग) से पेमेंट करें।"
+                    : "Order karne ke liye https://aloraradiance.com/products par product chunein, Add to Cart karein, phir Cart me address daal kar Razorpay (UPI, card ya netbanking) se payment complete karein.";
         } else if (/\b(offer|offers|discount|coupon|coupons|combo|combos)\b/i.test(lowerMsg)) {
             reply = preferredLang === "english"
                 ? "Combos save up to 25% vs buying individually (like Hydration Duo at ₹1,399 or Travel Kit at ₹149). You also get free shipping on ₹499+ and can apply WINTER30 (30% OFF) or ALORA15 (above ₹2,000) in Cart."
@@ -320,10 +320,10 @@ Reply as BENÉ following all rules strictly.`;
                     : `Hamari 7-day easy return/replacement policy hai unused products ke liye jo original packaging me hon, aur refunds quality check ke baad 5–7 business days me process hote hain. Refund help ke liye support team se baat karein: ${SUPPORT_CONTACT}`;
         } else if (/\b(shipping|delivery|charges|track|tracking)\b/i.test(lowerMsg) || lowerMsg.includes("शिपिंग")) {
             reply = preferredLang === "english"
-                ? "We offer free shipping across India on orders above ₹499 (₹40 below ₹499), and standard delivery takes 3–5 business days. You can track orders at https://www.aloraradiance.com/track-order using your Order ID or Payment ID."
+                ? "We offer free shipping across India on orders above ₹499 (₹40 below ₹499), and standard delivery takes 3–5 business days. You can track orders at https://aloraradiance.com/track-order using your Order ID or Payment ID."
                 : preferredLang === "hindi"
-                    ? "₹499 से अधिक के सभी ऑर्डर पर पूरे भारत में फ्री शिपिंग है, और डिलीवरी में 3–5 कार्यदिवस लगते हैं। आप https://www.aloraradiance.com/track-order पर अपना ऑर्डर ट्रैक कर सकते हैं।"
-                    : "₹499 se upar ke sabhi orders par poore India me free shipping hai (₹499 se kam par ₹40), aur standard delivery 3–5 business days leti hai. Order track karne ke liye https://www.aloraradiance.com/track-order par Order ID ya Payment ID daalein.";
+                    ? "₹499 से अधिक के सभी ऑर्डर पर पूरे भारत में फ्री शिपिंग है, और डिलीवरी में 3–5 कार्यदिवस लगते हैं। आप https://aloraradiance.com/track-order पर अपना ऑर्डर ट्रैक कर सकते हैं।"
+                    : "₹499 se upar ke sabhi orders par poore India me free shipping hai (₹499 se kam par ₹40), aur standard delivery 3–5 business days leti hai. Order track karne ke liye https://aloraradiance.com/track-order par Order ID ya Payment ID daalein.";
         } else if (/\b(contact|support|human|email)\b/i.test(lowerMsg)) {
             reply = preferredLang === "english"
                 ? `Please reach out to our support team for this. Support contact: ${SUPPORT_CONTACT}`

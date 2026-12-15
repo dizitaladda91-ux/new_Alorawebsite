@@ -159,7 +159,7 @@ export const createBlogPost = async (req, res) => {
         return res.status(201).json({ 
             success: true, 
             message: "Blog published successfully!", 
-            sitemapUrl: `https://www.aloraradiance.com/blog/${encodeURIComponent(formattedSlug)}`,
+            sitemapUrl: `https://aloraradiance.com/blog/${encodeURIComponent(formattedSlug)}`,
             data: newBlog,
             blog: newBlog 
         });

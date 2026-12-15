@@ -22,10 +22,10 @@
       "has": [
         {
           "type": "host",
-          "value": "aloraradiance.com"
+          "value": "www.aloraradiance.com"
         }
       ],
-      "destination": "https://www.aloraradiance.com/$1",
+      "destination": "https://aloraradiance.com/$1",
       "statusCode": 301
     },
     {

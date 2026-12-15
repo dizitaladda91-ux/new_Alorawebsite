@@ -220,7 +220,7 @@ let isSlugManuallyEdited = false;
 function updateSitemapPreview() {
     if (!sitemapUrlPreview) return;
     const cleanSlug = (slugInput?.value || '').trim().replace(/^\/+|\/+$/g, '');
-    sitemapUrlPreview.textContent = `https://www.aloraradiance.com/blog/${cleanSlug}`;
+    sitemapUrlPreview.textContent = `https://aloraradiance.com/blog/${cleanSlug}`;
 }
 
 slugInput.addEventListener('input', () => {
@@ -474,7 +474,7 @@ function parseMultipleSchemas(rawInput) {
             return;
         }
         if (response.ok && data.success !== false) {
-            const liveUrl = data.sitemapUrl || `https://www.aloraradiance.com/blog/${encodeURIComponent(data.blog?.slug || slug)}`;
+            const liveUrl = data.sitemapUrl || `https://aloraradiance.com/blog/${encodeURIComponent(data.blog?.slug || slug)}`;
             alert(`🎉 Awesome! Your blog has been published and added to sitemap.xml:\n${liveUrl}`);
             window.location.href = "./seoadmin.html";
         } else {

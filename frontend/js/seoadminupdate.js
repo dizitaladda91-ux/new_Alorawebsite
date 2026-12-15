@@ -218,7 +218,7 @@ const copySitemapUrlBtn = document.getElementById('copy-sitemap-url-btn');
 function updateSitemapPreview() {
     if (!sitemapUrlPreview) return;
     const cleanSlug = (slugInput?.value || '').trim().replace(/^\/+|\/+$/g, '');
-    sitemapUrlPreview.textContent = `https://www.aloraradiance.com/blog/${cleanSlug}`;
+    sitemapUrlPreview.textContent = `https://aloraradiance.com/blog/${cleanSlug}`;
 }
 
 if (slugInput) {

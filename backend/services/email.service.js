@@ -101,7 +101,7 @@ export const sendShippingEmail = async (order) => {
         : "";
     const linkText = courierLink ? `Track your shipment: ${courierLink}` : "";
 
-    const trackPageUrl = `https://www.aloraradiance.com/track-order?orderId=${encodeURIComponent(razorpayOrderId)}`;
+    const trackPageUrl = `https://aloraradiance.com/track-order?orderId=${encodeURIComponent(razorpayOrderId)}`;
 
     await sendMail({
         to: customer.email,
@@ -179,7 +179,7 @@ export const sendOrderStatusEmail = async (order) => {
         heading: `Order Status: ${orderStatus}`,
         message: `Your order status has been updated to "${orderStatus}".`
     };
-    const trackPageUrl = `https://www.aloraradiance.com/track-order?orderId=${encodeURIComponent(razorpayOrderId)}`;
+    const trackPageUrl = `https://aloraradiance.com/track-order?orderId=${encodeURIComponent(razorpayOrderId)}`;
     const amountLabel = paymentMethod === "cod" ? "Amount payable on delivery" : "Total amount";
     const formattedTotal = `₹${Number(totalAmount || 0).toFixed(2)}`;
 
