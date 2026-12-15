@@ -225,12 +225,27 @@ function bindCodOtpActions({ modal, otpInput, errorEl, verifyBtn, resendBtn }) {
             }
             const orderData = result.orderData || {};
             const confirmedOrderId = result.orderId || orderData.orderId || activeCodOrderId;
-            const receiptCart = (orderData.cart || activeCodPayload.cart).map((item) => ({
+            const serverItems = Array.isArray(orderData.cart) ? orderData.cart : activeCodPayload.cart;
+            const codAmount = Number(orderData.amount ?? 0);
+            const receiptCart = serverItems.map((item) => ({
                 name: item.name,
                 size: item.variant || item.size || "Std",
                 qty: Number(item.quantity ?? item.qty ?? 1),
                 price: Number(item.unitPrice ?? item.price ?? 0)
             }));
+            window.trackPurchaseOnce?.(confirmedOrderId, {
+                value: codAmount,
+                currency: 'INR',
+                content_type: 'product',
+                content_ids: serverItems.map((item) => String(item.productId || item.id || item._id || item.name || '')),
+                contents: serverItems.map((item) => ({
+                    id: String(item.productId || item.id || item._id || item.name || ''),
+                    quantity: Number(item.quantity ?? item.qty ?? 1),
+                    item_price: Number(item.unitPrice ?? item.price ?? 0)
+                })),
+                num_items: serverItems.reduce((sum, item) => sum + (Number(item.quantity ?? item.qty ?? 1) || 0), 0),
+                payment_method: 'cod'
+            }, `purchase_${confirmedOrderId}`);
             closeModal();
             clearAllCart();
             window.showToast(`COD Order confirmed! Order ID: ${confirmedOrderId}`, "success", 5000);
@@ -491,7 +506,7 @@ button?.addEventListener("click", async (e) => {
                     });
                     const verificationResult = await verifyResponse.json();
                     if (verifyResponse.ok && verificationResult.status === "success") {
-                        window.trackMarketingEvent?.('Purchase', {
+                        window.trackPurchaseOnce?.(response.razorpay_payment_id, {
                             value: Number(verificationResult.orderData?.amount) || 0,
                             currency: 'INR',
                             content_type: 'product',

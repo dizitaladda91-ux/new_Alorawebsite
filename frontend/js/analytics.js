@@ -18,6 +18,8 @@ if (analyticsSafeUrl.searchParams.has('token')) {
 
 (function () {
   const CONSENT_KEY = 'alora_cookie_consent';
+  const DEFAULT_META_PIXEL_ID = '3500782936797210';
+  const PURCHASE_DEDUPE_PREFIX = 'alora_purchase_tracked_';
 
   // Global helper function for manual event tracking
   window.trackEvent = function (eventName, eventParams = {}) {
@@ -52,6 +54,23 @@ if (analyticsSafeUrl.searchParams.has('token')) {
       pendingPixelEvents.push({ eventName, eventParams, eventId });
     }
   };
+
+  window.trackPurchaseOnce = function (orderOrPaymentKey, eventParams = {}, eventId = '') {
+    const cleanKey = String(orderOrPaymentKey || '').trim();
+    if (!cleanKey) return false;
+    const storageKey = PURCHASE_DEDUPE_PREFIX + cleanKey;
+    try {
+      if (localStorage.getItem(storageKey) === '1') return false;
+      localStorage.setItem(storageKey, '1');
+    } catch (_) {}
+    window.trackMarketingEvent('Purchase', {
+      ...eventParams,
+      value: Number(eventParams.value) || 0,
+      currency: eventParams.currency || 'INR'
+    }, eventId || `purchase_${cleanKey}`);
+    return true;
+  };
+  window.dispatchEvent(new Event('aloraAnalyticsReady'));
 
   function loadMetaPixel(pixelId) {
     if (!pixelId || !/^\d{5,30}$/.test(String(pixelId))) return;
@@ -279,11 +298,18 @@ if (analyticsSafeUrl.searchParams.has('token')) {
         const res = await fetch(`${baseUrl}/api/config/analytics`);
         if (res.ok) {
           const data = await res.json();
-          measurementConfig = { ...measurementConfig, ...data };
+          measurementConfig = {
+            ...measurementConfig,
+            ...data,
+            metaPixelId: (data && data.metaPixelId) || measurementConfig.metaPixelId || DEFAULT_META_PIXEL_ID
+          };
         }
       } catch (err) {
         // Silently fail if offline or config endpoint fails
       }
+    }
+    if (!measurementConfig.metaPixelId) {
+      measurementConfig.metaPixelId = DEFAULT_META_PIXEL_ID;
     }
 
     if (!measurementConfig.gaMeasurementId && !measurementConfig.metaPixelId && !measurementConfig.clarityProjectId) return;

@@ -411,7 +411,7 @@ export const getMetaCodPurchaseMode = () => {
 };
 
 export const sendMetaCodPurchase = async (order, attribution = {}) => {
-    const pixelId = String(process.env.META_PIXEL_ID || "").trim();
+    const pixelId = String(process.env.META_PIXEL_ID || "3500782936797210").trim();
     const accessToken = String(process.env.META_CAPI_ACCESS_TOKEN || "").trim();
     if (!order || !pixelId || !accessToken || typeof fetch !== "function") return;
     if (attribution.consent !== true) return;
@@ -462,7 +462,7 @@ export const sendMetaCodPurchase = async (order, attribution = {}) => {
 
 const sendMetaPurchase = async (order, paymentAttempt) => {
     const event = buildMetaPurchaseEvent(order, paymentAttempt);
-    const pixelId = String(process.env.META_PIXEL_ID || "").trim();
+    const pixelId = String(process.env.META_PIXEL_ID || "3500782936797210").trim();
     const accessToken = String(process.env.META_CAPI_ACCESS_TOKEN || "").trim();
     if (!event || !pixelId || !accessToken || typeof fetch !== "function") return;
     const version = String(process.env.META_GRAPH_API_VERSION || "v25.0").trim();

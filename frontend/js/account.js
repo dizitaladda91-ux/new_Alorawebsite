@@ -88,11 +88,23 @@ const orderStatusInfo = (status) => {
         shipped: ["Dispatched / In Transit", "Your package is on its way to your delivery address.", 3],
         delivered: ["Delivered", "Your package has been successfully delivered.", 4],
         cancelled: ["Cancelled", "This order was cancelled.", -1],
+        canceled: ["Cancelled", "This order was cancelled.", -1],
+        failed: ["Cancelled", "Payment was not completed for this order.", -1],
         refunded: ["Refunded", "Your payment has been refunded to the source account.", -1]
     };
     const [label, message, step] = states[String(status || "paid").toLowerCase()] || states.paid;
     return { label, message, step };
 };
+
+const isCancelledOrder = (order) => {
+    const status = String(order.orderStatus || order.status || "").toLowerCase();
+    const paymentStatus = String(order.paymentStatus || "").toLowerCase();
+    return ["cancelled", "canceled"].includes(status) || paymentStatus === "failed";
+};
+
+const getDisplayOrderStatus = (order) => isCancelledOrder(order)
+    ? (String(order.paymentStatus || "").toLowerCase() === "failed" && !["cancelled", "canceled"].includes(String(order.orderStatus || order.status || "").toLowerCase()) ? "failed" : "cancelled")
+    : (order.orderStatus || order.status || "paid");
 
 const renderProgressStepper = (step) => {
     if (step < 0) return "";
@@ -136,8 +148,8 @@ async function loadMyOrders() {
         const activeCount = document.getElementById("account-active-orders");
         if (orderCount) orderCount.textContent = cachedOrders.length.toLocaleString();
         if (activeCount) {
-            const activeStatuses = new Set(["delivered", "cancelled", "canceled", "failed", "refunded"]);
-            activeCount.textContent = cachedOrders.filter(order => !activeStatuses.has(String(order.orderStatus || order.status || "").toLowerCase())).length.toLocaleString();
+            const activeStatuses = new Set(["delivered", "refunded"]);
+            activeCount.textContent = cachedOrders.filter(order => !activeStatuses.has(String(order.orderStatus || order.status || "").toLowerCase()) && !isCancelledOrder(order)).length.toLocaleString();
         }
         if (loader) loader.classList.add("hidden");
 
@@ -166,21 +178,32 @@ function renderFilteredOrders() {
 
     let list = cachedOrders;
     if (activeOrderFilter === "active") {
-        list = cachedOrders.filter(o => !["delivered", "cancelled", "refunded"].includes(String(o.orderStatus || "").toLowerCase()));
+        list = cachedOrders.filter(o => !["delivered", "refunded"].includes(String(o.orderStatus || o.status || "").toLowerCase()) && !isCancelledOrder(o));
     } else if (activeOrderFilter === "delivered") {
-        list = cachedOrders.filter(o => String(o.orderStatus || "").toLowerCase() === "delivered");
+        list = cachedOrders.filter(o => String(o.orderStatus || o.status || "").toLowerCase() === "delivered");
+    } else if (activeOrderFilter === "cancelled") {
+        list = cachedOrders.filter(isCancelledOrder);
     }
 
     if (!list.length) {
         container.innerHTML = "";
-        if (emptyState) emptyState.classList.remove("hidden");
+        if (emptyState) {
+            const isCancelledFilter = activeOrderFilter === "cancelled";
+            const title = document.getElementById("orders-empty-title");
+            const message = document.getElementById("orders-empty-message");
+            const link = document.getElementById("orders-empty-link");
+            if (title) title.textContent = isCancelledFilter ? "No cancelled orders" : "No orders placed yet";
+            if (message) message.textContent = isCancelledFilter ? "Orders you cancel or payments that were not completed will appear here." : "Discover our gentle skincare essentials and place your first order today.";
+            if (link) link.classList.toggle("hidden", isCancelledFilter);
+            emptyState.classList.remove("hidden");
+        }
         return;
     }
 
     if (emptyState) emptyState.classList.add("hidden");
 
     container.innerHTML = list.map(order => {
-        const status = orderStatusInfo(order.orderStatus);
+        const status = orderStatusInfo(getDisplayOrderStatus(order));
         const isPaid = String(order.paymentStatus || "").toLowerCase() === "paid";
         const expectedDelivery = order.expectedDeliveryDate 
             ? new Date(order.expectedDeliveryDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) 

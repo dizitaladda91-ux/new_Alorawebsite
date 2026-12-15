@@ -369,6 +369,7 @@
                             <button type="button" onclick="filterOrders('all', this)" class="order-filter-btn px-3 py-1.5 rounded-lg text-white cursor-pointer" style="background: var(--account-blue)">All</button>
                             <button type="button" onclick="filterOrders('active', this)" class="order-filter-btn px-3 py-1.5 rounded-lg cursor-pointer" style="color: var(--account-muted)">In progress</button>
                             <button type="button" onclick="filterOrders('delivered', this)" class="order-filter-btn px-3 py-1.5 rounded-lg cursor-pointer" style="color: var(--account-muted)">Delivered</button>
+                            <button type="button" onclick="filterOrders('cancelled', this)" class="order-filter-btn px-3 py-1.5 rounded-lg cursor-pointer" style="color: var(--account-muted)">Cancelled</button>
                         </div>
                     </div>
 
@@ -385,9 +386,9 @@
                                 <path d="M16 10a4 4 0 0 1-8 0"/>
                             </svg>
                         </div>
-                        <h3 class="text-base font-semibold">No orders placed yet</h3>
-                        <p class="text-xs max-w-xs mx-auto mt-1" style="color: var(--account-muted)">Discover our gentle skincare essentials and place your first order today.</p>
-                        <a href="/products" class="account-action inline-flex items-center justify-center mt-4 h-10 px-5 rounded-xl text-xs font-semibold text-white" style="background: var(--account-blue)">
+                        <h3 id="orders-empty-title" class="text-base font-semibold">No orders placed yet</h3>
+                        <p id="orders-empty-message" class="text-xs max-w-xs mx-auto mt-1" style="color: var(--account-muted)">Discover our gentle skincare essentials and place your first order today.</p>
+                        <a id="orders-empty-link" href="/products" class="account-action inline-flex items-center justify-center mt-4 h-10 px-5 rounded-xl text-xs font-semibold text-white" style="background: var(--account-blue)">
                             Browse collection
                         </a>
                     </div>

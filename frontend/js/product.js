@@ -60,13 +60,26 @@ async function loadProductDetails() {
         const product = await response.json();
         if (!response.ok) throw new Error(product.error || "Could not load product details.");
         currentProductData = product; 
-        window.trackMarketingEvent?.('ViewContent', {
+        const viewContentPayload = {
             content_ids: [String(product._id || product.id || product.slug)],
             content_type: 'product',
             content_name: product.name,
             value: Number(product.variants?.[0]?.price ?? product.price ?? 0),
             currency: 'INR'
-        });
+        };
+        window._aloraViewContentSentForProduct = false;
+        const sendViewContent = () => {
+            if (window._aloraViewContentSentForProduct) return;
+            if (typeof window.trackMarketingEvent !== 'function') return;
+            window._aloraViewContentSentForProduct = true;
+            window.trackMarketingEvent('ViewContent', viewContentPayload);
+        };
+        if (typeof window.trackMarketingEvent === 'function') {
+            sendViewContent();
+        } else {
+            window.addEventListener('aloraAnalyticsReady', sendViewContent, { once: true });
+        }
+        window.addEventListener('aloraAnalyticsConsentGranted', sendViewContent, { once: true });
         if (!pathMatch) window.history.replaceState({}, "", getProductUrl(product));
         console.log("Fetched Product Data:", product);
 
@@ -260,6 +273,10 @@ async function loadProductDetails() {
         const avgRating = reviewsCount > 0 ? Number(product.averageReviewRating || 0) : 0;
         const ratingCount = Math.round(avgRating);
         const starsContainer = document.querySelector('.text-gold.text-sm');
+        const reviewCountEl = document.getElementById('reviews-count');
+        const reviewAvgEl = document.getElementById('product-review-average');
+        if (reviewCountEl) reviewCountEl.textContent = String(reviewsCount);
+        if (reviewAvgEl) reviewAvgEl.textContent = reviewsCount > 0 ? avgRating.toFixed(1) : '';
         if (starsContainer) {
             if (reviewsCount > 0 && ratingCount > 0) {
                 let starsHTML = '';
