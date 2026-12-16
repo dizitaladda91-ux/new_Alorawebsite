@@ -548,6 +548,7 @@ async function fetchAndRenderReviews(productId) {
         if (reviewCount) reviewCount.textContent = String(result.count ?? result.data.length);
         const reviewSource = document.getElementById('product-review-source');
         if (reviewSource) reviewSource.textContent = '';
+        document.getElementById('demo-reviews-disclosure')?.classList.toggle('hidden', result.isSample !== true);
         const averageRating = Number(result.averageReviewRating) || (result.data.length
             ? result.data.reduce((total, review) => total + Number(review.rating || 0), 0) / result.data.length
             : 0);

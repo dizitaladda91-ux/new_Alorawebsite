@@ -695,7 +695,7 @@ async function loadSliderProducts() {
             const reviewSummary = reviewCount > 0
                 ? `<span class="font-bold text-[#205D96] text-xs font-sans whitespace-nowrap shrink-0">${ratingScore.toFixed(1)}</span>
                     <div class="flex gap-0.5 text-xs text-[#F59E0B] whitespace-nowrap shrink-0">${starsHTML}</div>
-                    <span class="text-[#787392] text-[11px] font-medium font-sans whitespace-nowrap">(${reviewCount} reviews)</span>`
+                    <span class="text-[#787392] text-[11px] font-medium font-sans whitespace-nowrap">(${reviewCount} reviews${product.isSampleReviews ? ' · demo' : ''})</span>`
                 : '<span class="text-[#787392] text-[11px] font-medium font-sans whitespace-nowrap">No reviews yet</span>';
 
             return `
