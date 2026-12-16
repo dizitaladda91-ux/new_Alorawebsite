@@ -392,7 +392,7 @@ function renderProductCatalog(products) {
         const reviewSummary = product.reviewsCount > 0
             ? `<span class="font-bold text-amber-700 text-[11px] sm:text-xs">${product.averageReviewRating.toFixed(1)}</span>
                 <div class="flex gap-0.5 text-[10px] sm:text-xs text-amber-500">${starsHTML}</div>
-                <span class="text-stone-500 text-[10px] sm:text-[11px] font-medium font-sans">(${product.reviewsCount}${product.isSampleReviews ? ' · demo' : ''})</span>`
+                <span class="text-stone-500 text-[10px] sm:text-[11px] font-medium font-sans">(${product.reviewsCount})</span>`
             : '<span class="text-stone-500 text-[10px] sm:text-[11px] font-medium font-sans">No reviews</span>';
 
         const pct = (initialSize.mrp && Number(initialSize.mrp) > Number(initialSize.price))
