@@ -80,10 +80,13 @@ export const getReviewsByProduct = async (req, res) => {
             const sampleStats = sampleStatsByProductId.get(uniqueCandidates.find((id) => sampleStatsByProductId.has(String(id))));
             if (preview) {
                 const sampleReviews = await getSampleReviews(uniqueCandidates);
+                const sampleAvg = sampleReviews.length
+                    ? Math.round((sampleReviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / sampleReviews.length) * 10) / 10
+                    : null;
                 return {
                     success: true,
-                    count: sampleStats?.count || sampleReviews.length,
-                    averageReviewRating: sampleStats?.rating || null,
+                    count: sampleReviews.length,
+                    averageReviewRating: sampleAvg,
                     data: sampleReviews,
                     isSample: true
                 };

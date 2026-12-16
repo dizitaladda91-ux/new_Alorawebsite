@@ -46,20 +46,21 @@ export const getSampleReviews = async (productIds) => {
 };
 
 export const addSampleReviewSummaries = async (products) => {
+    const seedReviews = await loadSampleReviews();
     return products.map((product) => {
-        const productIds = [...new Set(
+        const productIds = new Set(
             [product._id, product.slug].filter(Boolean).map(String)
-        )];
-        const productId = productIds.find((id) => sampleStatsByProductId.has(id));
-        if (!productId) {
+        );
+        const matching = seedReviews.filter((review) => productIds.has(String(review.productId)));
+        if (matching.length === 0) {
             return { ...product, reviewsCount: 0, averageReviewRating: null, isSampleReviews: false };
         }
 
-        const stats = sampleStatsByProductId.get(productId);
+        const total = matching.reduce((sum, review) => sum + Number(review.rating || 0), 0);
         return {
             ...product,
-            reviewsCount: stats.count,
-            averageReviewRating: stats.rating,
+            reviewsCount: matching.length,
+            averageReviewRating: Math.round((total / matching.length) * 10) / 10,
             isSampleReviews: true
         };
     });

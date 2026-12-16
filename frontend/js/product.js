@@ -271,7 +271,7 @@ async function loadProductDetails() {
         if (ingredientsEl) ingredientsEl.innerText = product.ingredients || "Ingredients info not specified.";
         const reviewsCount = Number(product.reviewsCount) || 0;
         const avgRating = reviewsCount > 0 ? Number(product.averageReviewRating || 0) : 0;
-        const starsContainer = document.querySelector('.text-gold.text-sm');
+        const starsContainer = document.getElementById('product-review-stars') || document.querySelector('.text-gold.text-sm');
         const reviewCountEl = document.getElementById('reviews-count');
         const reviewAvgEl = document.getElementById('product-review-average');
         if (reviewCountEl) reviewCountEl.textContent = String(reviewsCount);
@@ -570,26 +570,58 @@ async function fetchAndRenderReviews(productId) {
         }
         if (result.data.length > 0) {
             if (noReviewsMsg) noReviewsMsg.style.display = 'none';
-            result.data.forEach(review => {
-                const reviewElement = document.createElement('div');
-                reviewElement.className = 'border-b border-[#F2EBDA] pb-4 mb-4 last:border-0';
-                let starsHTML = '';
-                for (let i = 1; i <= 5; i++) {
-                    starsHTML += i <= review.rating 
-                        ? '<i class="fa-solid fa-star mr-0.5"></i>' 
-                        : '<i class="fa-regular fa-star mr-0.5"></i>';
+            const REVIEWS_PER_PAGE = 3;
+            const totalPages = Math.ceil(result.data.length / REVIEWS_PER_PAGE);
+            let currentPage = 1;
+
+            const listItemsWrapper = document.createElement('div');
+            listItemsWrapper.id = 'reviews-paginated-items';
+            reviewsListContainer.appendChild(listItemsWrapper);
+
+            const paginationNav = document.createElement('div');
+            paginationNav.id = 'reviews-pagination';
+            paginationNav.className = 'flex items-center justify-between pt-3 border-t border-[#F2EBDA]';
+            if (totalPages > 1) reviewsListContainer.appendChild(paginationNav);
+
+            const renderReviewsPage = (page) => {
+                currentPage = Math.max(1, Math.min(totalPages, page));
+                listItemsWrapper.innerHTML = '';
+                const start = (currentPage - 1) * REVIEWS_PER_PAGE;
+                const pageItems = result.data.slice(start, start + REVIEWS_PER_PAGE);
+
+                pageItems.forEach(review => {
+                    const reviewElement = document.createElement('div');
+                    reviewElement.className = 'border-b border-[#F2EBDA] pb-4 mb-4 last:border-0';
+                    let starsHTML = '';
+                    for (let i = 1; i <= 5; i++) {
+                        starsHTML += i <= review.rating
+                            ? '<i class="fa-solid fa-star mr-0.5 text-[#F59E0B]"></i>'
+                            : '<i class="fa-regular fa-star mr-0.5 text-[#D9D2BC]"></i>';
+                    }
+                    reviewElement.innerHTML = `
+                        <div class="mb-1">
+                            <span class="font-medium text-ink text-sm">${escapeHTML(review.username)}</span>
+                        </div>
+                        <div class="flex text-[#F59E0B] text-xs mb-2">
+                            ${starsHTML}
+                        </div>
+                        <p class="text-xs text-[#5C594E] leading-relaxed">${escapeHTML(review.comment)}</p>
+                    `;
+                    listItemsWrapper.appendChild(reviewElement);
+                });
+
+                if (totalPages > 1) {
+                    paginationNav.innerHTML = `
+                        <button type="button" id="reviews-prev-btn" class="px-3 py-1.5 rounded-lg border border-[#DCD3BA] text-xs font-semibold text-ink hover:bg-[#FAF7F0] disabled:opacity-40 cursor-pointer" ${currentPage === 1 ? 'disabled' : ''}>&larr; Previous</button>
+                        <span class="text-xs font-medium text-ash">Page ${currentPage} of ${totalPages}</span>
+                        <button type="button" id="reviews-next-btn" class="px-3 py-1.5 rounded-lg border border-[#DCD3BA] text-xs font-semibold text-ink hover:bg-[#FAF7F0] disabled:opacity-40 cursor-pointer" ${currentPage === totalPages ? 'disabled' : ''}>Next &rarr;</button>
+                    `;
+                    document.getElementById('reviews-prev-btn')?.addEventListener('click', () => renderReviewsPage(currentPage - 1));
+                    document.getElementById('reviews-next-btn')?.addEventListener('click', () => renderReviewsPage(currentPage + 1));
                 }
-                reviewElement.innerHTML = `
-                    <div class="mb-1">
-                        <span class="font-medium text-ink text-sm">${escapeHTML(review.username)}</span>
-                    </div>
-                    <div class="flex text-gold text-xs mb-2">
-                        ${starsHTML}
-                    </div>
-                    <p class="text-xs text-[#5C594E] leading-relaxed">${escapeHTML(review.comment)}</p>
-                `;
-                reviewsListContainer.appendChild(reviewElement);
-            });
+            };
+
+            renderReviewsPage(1);
         } else {
             if (noReviewsMsg) {
                 reviewsListContainer.appendChild(noReviewsMsg);
