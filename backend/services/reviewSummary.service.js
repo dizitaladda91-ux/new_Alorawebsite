@@ -2,16 +2,16 @@ import Review from '../models/review.models.js';
 import { readFile } from 'node:fs/promises';
 
 export const sampleStatsByProductId = new Map([
-    ['purifying-glow-face-wash', { count: 55, rating: 4.7 }],
-    ['brightening-hydrating-face-serum', { count: 55, rating: 4.8 }],
-    ['soothing-face-scrub', { count: 55, rating: 4.6 }],
-    ['face-cream-sunscreen-spf-30', { count: 55, rating: 4.7 }],
-    ['soothing-body-lotion', { count: 55, rating: 4.7 }],
-    ['daily-glow-duo', { count: 55, rating: 4.7 }],
-    ['cleanse-protect-duo', { count: 55, rating: 4.7 }],
-    ['hydration-duo', { count: 55, rating: 4.8 }],
-    ['alora-radiance-travel-essentials-kit', { count: 55, rating: 4.8 }],
-    ['radiance-ritual-trio', { count: 55, rating: 4.8 }]
+    ['purifying-glow-face-wash', { count: 45, rating: 4.4 }],
+    ['brightening-hydrating-face-serum', { count: 51, rating: 4.8 }],
+    ['soothing-face-scrub', { count: 50, rating: 4.5 }],
+    ['face-cream-sunscreen-spf-30', { count: 47, rating: 4.9 }],
+    ['soothing-body-lotion', { count: 55, rating: 4.6 }],
+    ['daily-glow-duo', { count: 59, rating: 4.7 }],
+    ['cleanse-protect-duo', { count: 55, rating: 4.5 }],
+    ['hydration-duo', { count: 39, rating: 4.9 }],
+    ['alora-radiance-travel-essentials-kit', { count: 42, rating: 4.4 }],
+    ['radiance-ritual-trio', { count: 47, rating: 4.8 }]
 ]);
 
 const demoNames = [
@@ -70,18 +70,24 @@ export const isLocalReviewPreview = () => String(process.env.ENABLE_SAMPLE_REVIE
 const buildSampleReviews = (normalizedProductId, seedReviews) => {
     const productReviews = seedReviews.filter((review) => review.productId === normalizedProductId);
     const [productName, productBenefit, productExperience] = demoProductDetails[normalizedProductId] || ['this product', 'its everyday skincare benefits', 'it is easy to fit into my routine'];
+    const stats = sampleStatsByProductId.get(normalizedProductId);
+    const handWritten = productReviews.slice(0, Math.min(productReviews.length, 5));
+    const handWrittenRatingTotal = handWritten.reduce((sum, review) => sum + Number(review.rating || 0), 0);
+    const generatedCount = Math.max(0, (stats?.count || 55) - handWritten.length);
+    const targetRatingTotal = Math.round((stats?.rating || 4.5) * (stats?.count || 55));
+    const generatedFiveStarCount = Math.max(0, Math.min(generatedCount, targetRatingTotal - handWrittenRatingTotal - generatedCount * 4));
     const generated = demoNames.map((username, index) => {
-        const rating = [5, 5, 4, 5, 4, 5, 3, 5, 4, 5, 4][index % 11];
         const comment = `${demoOpeners[index % demoOpeners.length]} ${productName} for ${productBenefit}. ${productExperience}. ${demoClosers[Math.floor(index / demoOpeners.length)]}`;
-        return { productId: normalizedProductId, username, rating, comment, createdAt: new Date(Date.UTC(2026, 10, 28 - (index % 28))).toISOString() };
+        return { productId: normalizedProductId, username, comment, createdAt: new Date(Date.UTC(2026, 10, 28 - (index % 28))).toISOString() };
     });
 
     // Keep a few hand-written seed examples in the preview and fill the rest with
     // clearly disclosed generated demo content. Names stay unique per product.
-    const sampleCount = sampleStatsByProductId.get(normalizedProductId)?.count || 55;
-    const handWritten = productReviews.slice(0, Math.min(productReviews.length, 5));
+    const sampleCount = stats?.count || 55;
     const usedNames = new Set(handWritten.map((review) => review.username));
-    const generatedUnique = generated.filter((review) => !usedNames.has(review.username));
+    const generatedUnique = generated
+        .filter((review) => !usedNames.has(review.username))
+        .map((review, index) => ({ ...review, rating: index < generatedFiveStarCount ? 5 : 4 }));
     return [...handWritten, ...generatedUnique].slice(0, sampleCount).map((review, index) => ({
         ...review,
         _id: `sample-${normalizedProductId}-${index + 1}`,
