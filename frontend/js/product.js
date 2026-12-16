@@ -271,17 +271,22 @@ async function loadProductDetails() {
         if (ingredientsEl) ingredientsEl.innerText = product.ingredients || "Ingredients info not specified.";
         const reviewsCount = Number(product.reviewsCount) || 0;
         const avgRating = reviewsCount > 0 ? Number(product.averageReviewRating || 0) : 0;
-        const ratingCount = Math.round(avgRating);
         const starsContainer = document.querySelector('.text-gold.text-sm');
         const reviewCountEl = document.getElementById('reviews-count');
         const reviewAvgEl = document.getElementById('product-review-average');
         if (reviewCountEl) reviewCountEl.textContent = String(reviewsCount);
         if (reviewAvgEl) reviewAvgEl.textContent = reviewsCount > 0 ? avgRating.toFixed(1) : '';
         if (starsContainer) {
-            if (reviewsCount > 0 && ratingCount > 0) {
+            if (reviewsCount > 0 && avgRating > 0) {
                 let starsHTML = '';
                 for (let i = 1; i <= 5; i++) {
-                    starsHTML += i <= ratingCount ? `<i class="fa-solid fa-star"></i>` : `<i class="fa-regular fa-star text-[#D9D2BC]"></i>`;
+                    if (i <= Math.floor(avgRating)) {
+                        starsHTML += `<i class="fa-solid fa-star"></i>`;
+                    } else if (i - 0.5 <= avgRating) {
+                        starsHTML += `<i class="fa-solid fa-star-half-stroke"></i>`;
+                    } else {
+                        starsHTML += `<i class="fa-regular fa-star text-[#D9D2BC]"></i>`;
+                    }
                 }
                 starsContainer.innerHTML = starsHTML;
                 starsContainer.classList.remove('hidden');

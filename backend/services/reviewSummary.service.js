@@ -24,10 +24,7 @@ const loadSampleReviews = () => {
     return sampleReviewsPromise;
 };
 
-export const isLocalReviewPreview = () => {
-    if (process.env.VERCEL || process.env.NODE_ENV === 'production') return false;
-    return String(process.env.ENABLE_SAMPLE_REVIEWS || '').trim().toLowerCase() === 'true';
-};
+export const isLocalReviewPreview = () => String(process.env.ENABLE_SAMPLE_REVIEWS || '').trim().toLowerCase() === 'true';
 
 export const getSampleReviews = async (productIds) => {
     const seedReviews = await loadSampleReviews();
