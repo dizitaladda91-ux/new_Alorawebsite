@@ -123,7 +123,7 @@ export const findCheckoutVariant = (variants, requestedVariant) => {
     return requestedVariant === "Standard" ? variants?.[0] || null : null;
 };
 
-const resolveCatalogItems = async (cart) => {
+export const resolveCatalogItems = async (cart) => {
     const requestedItems = normalizeCheckoutItems(cart);
     if (requestedItems.length === 0) throw new Error("Your cart has no valid product items.");
 
@@ -297,7 +297,7 @@ const sendOrderEmails = async ({ orderData, savedOrder, itemsList, repeatOrderOf
     });
 };
 
-const sendOrderSideEffects = async (savedOrder, repeatOrderOffer = null) => {
+export const sendOrderSideEffects = async (savedOrder, repeatOrderOffer = null) => {
     const orderData = buildOrderResponse(savedOrder);
     const itemsList = orderData.cart
         .map((item, index) => `${index + 1}. ${item.name} (${item.size}) x ${item.qty} = INR ${item.price * item.qty}`)

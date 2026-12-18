@@ -42,7 +42,12 @@ export const getAdminOrders = async (req, res) => {
     const status = String(req.query.status || "").trim();
     const filter = {};
 
-    if (status && allowedStatuses.includes(status)) filter.orderStatus = status;
+    if (status && allowedStatuses.includes(status)) {
+      filter.orderStatus = status;
+    } else if (String(req.query.includeUnverified || "").toLowerCase() !== "true") {
+      // Admin side: sirf verified/confirmed orders hi default queue me dikhein (pending_verification COD exclude)
+      filter.orderStatus = { $ne: "pending_verification" };
+    }
     if (search) {
       const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const regex = new RegExp(escaped, "i");
@@ -87,6 +92,17 @@ export const updateAdminOrderStatus = async (req, res) => {
     // just to save tracking details, which must NOT re-trigger the email.
     const previousOrder = await Order.findById(req.params.id).select("orderStatus paymentMethod paymentStatus").lean();
     if (!previousOrder) return res.status(404).json({ success: false, message: "Order not found." });
+
+    // Unverified COD order ko processing/packed/shipped/delivered nahi kar sakte
+    if (
+      previousOrder.orderStatus === "pending_verification" &&
+      ["confirmed", "processing", "packed", "shipped", "delivered"].includes(orderStatus)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "This COD order is pending WhatsApp OTP verification and cannot be processed yet."
+      });
+    }
     if (previousOrder.orderStatus === "pending_verification" && !["pending_verification", "confirmed", "cancelled"].includes(orderStatus)) {
       return res.status(409).json({ success: false, message: "Please confirm or cancel this COD order before processing it." });
     }

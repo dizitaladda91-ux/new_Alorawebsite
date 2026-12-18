@@ -68,7 +68,7 @@ let activeCodSendResponse = null;
 let codOtpTimer = null;
 
 async function requestCodOtp(payload, orderId = "") {
-    const response = await fetch(`${BASE_URL}/api/payments/send-otp`, {
+    const response = await fetch(`${BASE_URL}/api/cod/send-otp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -129,11 +129,18 @@ async function startCodOtpVerification(basePayload) {
 }
 
 function showCodOtpModal(modal, otpInput) {
-    const emailEl = document.getElementById("cod-otp-email");
-    if (emailEl) emailEl.textContent = activeCodPayload?.customer?.email || "";
+    const phoneEl = document.getElementById("cod-otp-email");
+    const maskedPhone = activeCodSendResponse?.phone || activeCodPayload?.customer?.phone || "";
+    if (phoneEl) phoneEl.textContent = maskedPhone;
+    const boxes = Array.from(document.querySelectorAll(".cod-otp-box"));
+    boxes.forEach((b) => { b.value = ""; });
+    if (otpInput) otpInput.value = "";
+    const successEl = document.getElementById("cod-otp-success");
+    if (successEl) successEl.classList.add("hidden");
     modal.classList.remove("hidden");
     modal.classList.add("flex");
-    otpInput.focus();
+    if (boxes[0]) boxes[0].focus();
+    else otpInput?.focus();
 }
 
 function startCodOtpResendTimer(buttonEl, seconds) {
@@ -162,6 +169,31 @@ function bindCodOtpActions({ modal, otpInput, errorEl, verifyBtn, resendBtn }) {
     };
     document.getElementById("cod-otp-close").onclick = closeModal;
     document.getElementById("cod-otp-cancel-btn").onclick = closeModal;
+    const boxes = Array.from(document.querySelectorAll(".cod-otp-box"));
+    const syncBoxesToInput = () => {
+        otpInput.value = boxes.map((b) => b.value.replace(/\D/g, "").slice(0, 1)).join("");
+    };
+    boxes.forEach((box, idx) => {
+        box.oninput = () => {
+            box.value = box.value.replace(/\D/g, "").slice(0, 1);
+            syncBoxesToInput();
+            if (box.value && boxes[idx + 1]) boxes[idx + 1].focus();
+        };
+        box.onkeydown = (e) => {
+            if (e.key === "Backspace" && !box.value && boxes[idx - 1]) {
+                boxes[idx - 1].focus();
+            }
+        };
+        box.onpaste = (e) => {
+            const pasted = (e.clipboardData || window.clipboardData)?.getData("text")?.replace(/\D/g, "").slice(0, 6) || "";
+            if (!pasted) return;
+            e.preventDefault();
+            boxes.forEach((b, i) => { b.value = pasted[i] || ""; });
+            syncBoxesToInput();
+            const nextEmpty = boxes.find((b) => !b.value) || boxes[boxes.length - 1];
+            nextEmpty?.focus();
+        };
+    });
     otpInput.oninput = () => {
         otpInput.value = otpInput.value.replace(/\D/g, "").slice(0, 6);
     };
@@ -199,7 +231,7 @@ function bindCodOtpActions({ modal, otpInput, errorEl, verifyBtn, resendBtn }) {
         verifyBtn.textContent = "Verifying...";
         if (errorEl) errorEl.classList.add("hidden");
         try {
-            const response = await fetch(`${BASE_URL}/api/payments/verify-otp`, {
+            const response = await fetch(`${BASE_URL}/api/cod/verify-otp`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 credentials: "include",
