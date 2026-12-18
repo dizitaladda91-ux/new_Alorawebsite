@@ -112,18 +112,42 @@ const findConfiguredStaffUser = async (email, password) => {
 let cachedTransporter = null;
 const getTransporter = () => {
   const user = String(process.env.EMAIL_USER || "").trim();
-  const pass = String(process.env.EMAIL_PASS || "").replace(/\s+/g, "").trim();
+  const smtpHost = String(process.env.SMTP_HOST || "").trim();
+  const pass = smtpHost
+    ? String(process.env.EMAIL_PASS || "").trim()
+    : String(process.env.EMAIL_PASS || "").replace(/\s+/g, "").trim();
   if (!user || !pass) return null;
   if (!cachedTransporter) {
-    cachedTransporter = nodemailer.createTransport({
-      service: "gmail",
-      pool: true,
-      maxConnections: 3,
-      auth: { user, pass }
-    });
+    if (smtpHost) {
+      const port = Number.parseInt(process.env.SMTP_PORT || "587", 10) || 587;
+      const secure = String(process.env.SMTP_SECURE || (port === 465 ? "true" : "false")).trim().toLowerCase() === "true";
+      cachedTransporter = nodemailer.createTransport({
+        host: smtpHost,
+        port,
+        secure,
+        pool: true,
+        maxConnections: 3,
+        auth: { user, pass }
+      });
+    } else {
+      cachedTransporter = nodemailer.createTransport({
+        service: "gmail",
+        pool: true,
+        maxConnections: 3,
+        auth: { user, pass }
+      });
+    }
   }
   return cachedTransporter;
 };
+
+const getAuthFromHeader = () => {
+  const smtpHost = String(process.env.SMTP_HOST || "").trim();
+  const fromAddr = String(process.env.EMAIL_FROM || (smtpHost ? "no-reply@aloraradiance.com" : process.env.EMAIL_USER) || "").trim();
+  return `"Alora Radiance" <${fromAddr}>`;
+};
+
+const getAuthReplyTo = () => String(process.env.EMAIL_REPLY_TO || "info@aloraradiance.com").trim();
 
 export const getPasswordResetRecipient = (user) => String(user?.email || "").trim().toLowerCase();
 
@@ -163,9 +187,11 @@ export const send2FAOtpEmail = async (userEmail, userName, otpCode) => {
   }
 
   const mailOptions = {
-    from: `"Alora Radiance" <${process.env.EMAIL_USER}>`,
+    from: getAuthFromHeader(),
+    replyTo: getAuthReplyTo(),
     to: userEmail,
     subject: `Your Login Code: ${otpCode} - Alora Radiance`,
+    text: `Hi ${userName || "Customer"},\n\nYour Alora Radiance login OTP is: ${otpCode}\nValid for 10 minutes.\n\nIf you did not request this login, please ignore this email.\n\nAlora Radiance`,
     html: `
       <!DOCTYPE html>
       <html>
@@ -221,7 +247,8 @@ export const sendVerificationEmail = async (user, rawToken, req) => {
   const userName = user.name || "Valued Customer";
 
   const mailOptions = {
-    from: `"Alora Radiance" <${process.env.EMAIL_USER}>`,
+    from: getAuthFromHeader(),
+    replyTo: getAuthReplyTo(),
     to: user.email,
     subject: `Verify Your Email Address - Alora Radiance`,
     html: `
@@ -777,7 +804,8 @@ export const forgotPassword = async (req, res) => {
     const resetUrl = `${clientUrl}/reset-password?token=${encodeURIComponent(resetTokenRaw)}`;
 
     const mailOptions = {
-      from: `"Alora Radiance" <${process.env.EMAIL_USER}>`,
+      from: getAuthFromHeader(),
+      replyTo: getAuthReplyTo(),
       to: getPasswordResetRecipient(user),
       subject: `Password Reset Request for Account (${accountEmail}) - Alora Radiance`,
       html: `

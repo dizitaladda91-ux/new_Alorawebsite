@@ -7,8 +7,10 @@ let cachedTransporter = null;
 
 const getTransporter = () => {
     const senderEmail = String(process.env.EMAIL_USER || "").trim();
-    const senderPassword = String(process.env.EMAIL_PASS || "").replace(/\s+/g, "").trim();
     const smtpHost = String(process.env.SMTP_HOST || "").trim();
+    const senderPassword = smtpHost
+        ? String(process.env.EMAIL_PASS || "").trim()
+        : String(process.env.EMAIL_PASS || "").replace(/\s+/g, "").trim();
     if (!senderEmail || !senderPassword) {
         console.warn("❌ Email config missing - EMAIL_USER:", senderEmail ? "✓" : "✗", "EMAIL_PASS:", senderPassword ? "✓" : "✗");
         return null;
