@@ -162,19 +162,9 @@ export const sendCodWhatsAppOtp = async (req, res) => {
       customerEmail
         ? sendMail({
             to: customerEmail,
-            subject: "Alora Radiance — Your COD Order Verification OTP",
-            html: `
-              <div style="font-family: Arial, sans-serif; color: #16233A; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #ECE6D9; border-radius: 12px;">
-                <h2 style="margin: 0 0 12px; color: #16233A;">Verify Your Cash on Delivery Order</h2>
-                <p style="margin: 0 0 14px;">Hi ${escapeHtml(customerName)},</p>
-                <p style="margin: 0 0 16px;">Use the 6-digit verification code below to confirm your Cash on Delivery order (<strong>${escapeHtml(orderId)}</strong>) of <strong>₹${orderTotal}</strong>:</p>
-                <div style="background: #FBF0D9; color: #16233A; font-size: 28px; font-weight: 700; letter-spacing: 6px; text-align: center; padding: 14px 18px; border-radius: 10px; margin-bottom: 16px;">
-                  ${otp}
-                </div>
-                <p style="margin: 0 0 8px; font-size: 13px; color: #6B6F78;">This code is valid for ${expiryMinutes} minutes. If you did not request this order, please ignore this email.</p>
-                <p style="margin: 16px 0 0; font-size: 13px; color: #6B6F78;">— Alora Radiance</p>
-              </div>
-            `
+            subject: `Your Alora Radiance order OTP: ${otp}`,
+            text: `Hi ${customerName},\n\nYour Alora Radiance order OTP is: ${otp}\nOrder ID: ${orderId}\nValid for ${expiryMinutes} minutes.\n\nIf you did not place this order, please ignore this email.\n\nAlora Radiance`,
+            html: `<div style="font-family:Arial,sans-serif;color:#16233A;font-size:15px;line-height:1.6;"><p>Hi ${escapeHtml(customerName)},</p><p>Your Alora Radiance order OTP is: <strong style="font-size:20px;letter-spacing:3px;">${escapeHtml(otp)}</strong></p><p>Order ID: <strong>${escapeHtml(orderId)}</strong><br>Valid for ${expiryMinutes} minutes.</p><p style="color:#555;font-size:13px;">If you did not place this order, please ignore this email.</p><p style="color:#555;font-size:13px;">Alora Radiance</p></div>`
           })
         : Promise.resolve({ sent: false })
     ]);

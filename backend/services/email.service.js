@@ -8,20 +8,48 @@ let cachedTransporter = null;
 const getTransporter = () => {
     const senderEmail = String(process.env.EMAIL_USER || "").trim();
     const senderPassword = String(process.env.EMAIL_PASS || "").replace(/\s+/g, "").trim();
+    const smtpHost = String(process.env.SMTP_HOST || "").trim();
     if (!senderEmail || !senderPassword) {
         console.warn("❌ Email config missing - EMAIL_USER:", senderEmail ? "✓" : "✗", "EMAIL_PASS:", senderPassword ? "✓" : "✗");
         return null;
     }
 
     if (!cachedTransporter) {
-        cachedTransporter = nodemailer.createTransport({
-            service: "gmail",
-            auth: { user: senderEmail, pass: senderPassword }
-        });
-        console.log("✓ Email transporter initialized for:", senderEmail);
+        if (smtpHost) {
+            const port = Number.parseInt(process.env.SMTP_PORT || "587", 10) || 587;
+            const secure = String(process.env.SMTP_SECURE || (port === 465 ? "true" : "false")).trim().toLowerCase() === "true";
+            cachedTransporter = nodemailer.createTransport({
+                host: smtpHost,
+                port,
+                secure,
+                auth: { user: senderEmail, pass: senderPassword }
+            });
+            console.log("✓ Custom SMTP transporter initialized for:", smtpHost);
+        } else {
+            cachedTransporter = nodemailer.createTransport({
+                service: "gmail",
+                auth: { user: senderEmail, pass: senderPassword }
+            });
+            console.log("✓ Email transporter initialized for:", senderEmail);
+        }
     }
     return cachedTransporter;
 };
+
+const htmlToPlainText = (html) => String(html || "")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|h1|h2|h3|li|tr)>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;/gi, "'")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 
 export const escapeHtml = (value) => String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -39,8 +67,17 @@ export const sendMail = async (mailOptions) => {
         return { sent: false, error: "EMAIL_USER or EMAIL_PASS is not configured." };
     }
     try {
+        const smtpHost = String(process.env.SMTP_HOST || "").trim();
+        const fromAddress = String(
+            process.env.EMAIL_FROM || (smtpHost ? "no-reply@aloraradiance.com" : process.env.EMAIL_USER) || ""
+        ).trim();
+        const replyToAddress = String(process.env.EMAIL_REPLY_TO || "info@aloraradiance.com").trim();
+        const plainText = mailOptions.text || (mailOptions.html ? htmlToPlainText(mailOptions.html) : undefined);
+
         const info = await transporter.sendMail({
-            from: `"Alora Radiance" <${process.env.EMAIL_USER}>`,
+            from: `"Alora Radiance" <${fromAddress}>`,
+            ...(replyToAddress ? { replyTo: replyToAddress } : {}),
+            ...(plainText ? { text: plainText } : {}),
             ...mailOptions
         });
         console.log("✅ Email sent successfully:", {
@@ -62,9 +99,9 @@ export const sendMail = async (mailOptions) => {
 
 export const buildCodVerificationEmailOptions = ({ email, name, orderId, otp }) => ({
     to: email,
-    subject: "Verify your Cash on Delivery order",
-    text: `Hi ${name},\n\nYour COD verification code is ${otp}. It expires in 5 minutes.\n\nOrder ID: ${orderId}\n\nIf you did not place this order, you can ignore this email.`,
-    html: `<div style="font-family:Arial,sans-serif;color:#16233A;background:#F3EDE0;padding:24px;line-height:1.5"><h2 style="margin:0 0 16px">Verify your COD order</h2><p>Hi ${escapeHtml(name)},</p><p>Use this one-time code to confirm your Cash on Delivery order:</p><p style="font-size:30px;font-weight:700;letter-spacing:8px;margin:20px 0">${escapeHtml(otp)}</p><p>This code expires in <strong>5 minutes</strong>.</p><p><strong>Order ID:</strong> ${escapeHtml(orderId)}</p><p>If you did not place this order, you can ignore this email.</p></div>`
+    subject: `Your Alora Radiance order OTP: ${otp}`,
+    text: `Hi ${name || "Customer"},\n\nYour Alora Radiance order OTP is: ${otp}\nOrder ID: ${orderId}\nValid for 5 minutes.\n\nIf you did not place this order, please ignore this email.\n\nAlora Radiance`,
+    html: `<div style="font-family:Arial,sans-serif;color:#16233A;font-size:15px;line-height:1.6;"><p>Hi ${escapeHtml(name || "Customer")},</p><p>Your Alora Radiance order OTP is: <strong style="font-size:20px;letter-spacing:3px;">${escapeHtml(otp)}</strong></p><p>Order ID: <strong>${escapeHtml(orderId)}</strong><br>Valid for 5 minutes.</p><p style="color:#555;font-size:13px;">If you did not place this order, please ignore this email.</p><p style="color:#555;font-size:13px;">Alora Radiance</p></div>`
 });
 
 export const sendCodVerificationEmail = (details) => sendMail(buildCodVerificationEmailOptions(details));
