@@ -48,6 +48,7 @@ export const sendWhatsAppCodOtp = async ({ phone, otp }) => {
   const waToken = String(process.env.WA_TOKEN || "").trim();
   const phoneNumberId = String(process.env.PHONE_NUMBER_ID || "").trim();
   const templateName = String(process.env.WA_TEMPLATE_NAME || "cod_otp").trim();
+  const templateLang = String(process.env.WA_TEMPLATE_LANG || "en").trim();
   const apiVersion = String(process.env.WA_API_VERSION || "v20.0").trim();
 
   if (!waToken || !phoneNumberId) {
@@ -55,49 +56,75 @@ export const sendWhatsAppCodOtp = async ({ phone, otp }) => {
   }
 
   const endpoint = `https://graph.facebook.com/${encodeURIComponent(apiVersion)}/${encodeURIComponent(phoneNumberId)}/messages`;
-  const payload = {
-    messaging_product: "whatsapp",
-    recipient_type: "individual",
-    to: phone, // Format: 919876543210 (bina + ke)
-    type: "template",
-    template: {
-      name: templateName,
-      language: { code: "en" },
-      components: [
-        {
-          type: "body",
-          parameters: [{ type: "text", text: String(otp) }]
-        },
-        {
-          type: "button",
-          sub_type: "url",
-          index: "0",
-          parameters: [{ type: "text", text: String(otp) }]
-        }
-      ]
+
+  const postTemplate = async (langCode, includeButton) => {
+    const components = [
+      {
+        type: "body",
+        parameters: [{ type: "text", text: String(otp) }]
+      }
+    ];
+    if (includeButton) {
+      components.push({
+        type: "button",
+        sub_type: "url",
+        index: "0",
+        parameters: [{ type: "text", text: String(otp) }]
+      });
     }
-  };
 
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${waToken}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(8000)
-  });
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${waToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        recipient_type: "individual",
+        to: phone, // Format: 919876543210 (bina + ke)
+        type: "template",
+        template: {
+          name: templateName,
+          language: { code: langCode },
+          components
+        }
+      }),
+      signal: AbortSignal.timeout(8000)
+    });
 
-  if (!response.ok) {
-    // Token ya OTP kabhi log me print nahi karte
+    if (response.ok) return { ok: true };
+
+    let errCode = null;
     let errMsg = `WhatsApp OTP send failed (HTTP ${response.status}).`;
     try {
       const errBody = await response.json();
+      errCode = errBody?.error?.code || null;
       if (errBody?.error?.message) {
-        errMsg = `WhatsApp delivery failed: ${errBody.error.message}`;
+        errMsg = `WhatsApp delivery failed${errCode ? ` (#${errCode})` : ""}: ${errBody.error.message}`;
       }
     } catch (_) {}
-    throw new Error(errMsg);
+    return { ok: false, status: response.status, errCode, errMsg };
+  };
+
+  // Attempt 1: configured language + body + copy-code url button
+  let attempt = await postTemplate(templateLang, true);
+  // Attempt 2: agar button component parameter mismatch ho (#132000/#132012/#131009), toh body-only retry karo
+  if (!attempt.ok && [132000, 132012, 131009].includes(Number(attempt.errCode))) {
+    attempt = await postTemplate(templateLang, false);
+  }
+  // Attempt 3: agar translation (#132001) fail ho aur lang "en" thi, toh "en_US" try karo
+  if (!attempt.ok && Number(attempt.errCode) === 132001 && templateLang === "en") {
+    attempt = await postTemplate("en_US", true);
+    if (!attempt.ok && [132000, 132012, 131009].includes(Number(attempt.errCode))) {
+      attempt = await postTemplate("en_US", false);
+    }
+  }
+
+  if (!attempt.ok) {
+    // Token ya OTP kabhi log me print nahi karte
+    console.warn("WhatsApp template error:", attempt.errMsg);
+    throw new Error(attempt.errMsg);
   }
 
   return { sent: true };

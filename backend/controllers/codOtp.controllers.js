@@ -181,14 +181,19 @@ export const sendCodWhatsAppOtp = async (req, res) => {
 
     const waSent = waResult.status === "fulfilled" && waResult.value?.sent === true;
     const emailSent = emailResult.status === "fulfilled" && emailResult.value?.sent === true;
+    const waError = waResult.status === "rejected" ? (waResult.reason?.message || "WhatsApp delivery failed") : null;
+
+    if (waError) {
+      console.warn("COD WhatsApp OTP failed (orderId=%s): %s", orderId, waError);
+    }
 
     if (!waSent && !emailSent) {
-      const waReason = waResult.status === "rejected" ? waResult.reason?.message : "WhatsApp delivery failed";
       return res.status(502).json({
         success: false,
         orderId,
         orderStatus: "pending_verification",
-        error: waReason || "Could not send OTP to WhatsApp or Email. Your order is pending verification; please try again."
+        waError,
+        error: waError || "Could not send OTP to WhatsApp or Email. Your order is pending verification; please try again."
       });
     }
 
@@ -201,6 +206,7 @@ export const sendCodWhatsAppOtp = async (req, res) => {
       phone: maskPhone(waPhone),
       waSent,
       emailSent,
+      ...(waError ? { waError } : {}),
       expiresInSeconds: expiryMinutes * 60,
       skippedCoupons,
       skippedCouponDetails,
