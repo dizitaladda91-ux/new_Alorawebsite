@@ -9,6 +9,7 @@ import { createAffiliateConversion, validateReferral } from "../services/affilia
 import { AffiliateReferral, AffiliateConversion } from "../models/affiliate.models.js";
 import RepeatOrderOffer from "../models/repeatOrderOffer.models.js";
 import { sendCodVerificationEmail, sendMail, escapeHtml, verifyEmailConnection } from "../services/email.service.js";
+import { sendWhatsAppOrderMessage } from "../services/whatsappOtp.service.js";
 import { inventoryTrackingEnabled } from "../config/inventory.js";
 import {
     COD_OTP_TTL_MS,
@@ -317,7 +318,15 @@ export const sendOrderSideEffects = async (savedOrder, repeatOrderOffer = null) 
         }).catch((error) => console.error("Google Sheet sync failed:", error.message));
     }
 
-    await sendOrderEmails({ orderData, savedOrder, itemsList, repeatOrderOffer });
+    const trackUrl = `https://www.aloraradiance.com/track-order?orderId=${encodeURIComponent(orderData.order_id)}`;
+    const amountLabel = savedOrder.paymentMethod === "cod" ? "Amount payable on delivery" : "Total Paid";
+    await Promise.allSettled([
+        sendOrderEmails({ orderData, savedOrder, itemsList, repeatOrderOffer }),
+        sendWhatsAppOrderMessage({
+            phone: orderData.customer?.phone,
+            text: `Hi ${orderData.customer?.name || "Customer"}, your Alora Radiance order (${orderData.order_id}) is confirmed! ${amountLabel}: ₹${Number(orderData.amount || 0).toFixed(2)}. Track here: ${trackUrl}`
+        })
+    ]);
 
     if (savedOrder.referral?.code) {
         try {

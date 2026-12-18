@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { sendWhatsAppOrderMessage } from "./whatsappOtp.service.js";
 
 // A single shared transporter, created lazily and cached, instead of building
 // a new one on every email send. Reused by order-confirmation and shipping emails.
@@ -103,11 +104,12 @@ export const sendShippingEmail = async (order) => {
 
     const trackPageUrl = `https://www.aloraradiance.com/track-order?orderId=${encodeURIComponent(razorpayOrderId)}`;
 
-    await sendMail({
-        to: customer.email,
-        subject: `Your order has shipped — ${razorpayOrderId}`,
-        text: `Hi ${customer.name},\n\nGreat news — your Alora Radiance order is on its way!\n\nOrder ID: ${razorpayOrderId}\n${trackingLine}\n${linkText}\nTrack on Alora Radiance: ${trackPageUrl}\n\nDelivery address: ${customer.address}`,
-        html: `
+    await Promise.allSettled([
+        sendMail({
+            to: customer.email,
+            subject: `Your order has shipped — ${razorpayOrderId}`,
+            text: `Hi ${customer.name},\n\nGreat news — your Alora Radiance order is on its way!\n\nOrder ID: ${razorpayOrderId}\n${trackingLine}\n${linkText}\nTrack on Alora Radiance: ${trackPageUrl}\n\nDelivery address: ${customer.address}`,
+            html: `
             <div style="font-family:Arial,sans-serif;color:#16233A;background-color:#F3EDE0;line-height:1.5;padding:20px">
                 <h2 style="margin-top:0;padding:14px;background-color:#16233A;color:#F3EDE0">Your order is on its way</h2>
                 <p>Hi ${escapeHtml(customer.name)},</p>
@@ -119,7 +121,12 @@ export const sendShippingEmail = async (order) => {
                 <p><strong>Delivery address:</strong><br>${escapeHtml(customer.address).replace(/\n/g, "<br>")}</p>
             </div>
         `
-    });
+        }),
+        sendWhatsAppOrderMessage({
+            phone: customer.phone,
+            text: `Hi ${customer.name}, your Alora Radiance order (${razorpayOrderId}) has shipped! ${trackingLine} ${linkText} Track here: ${trackPageUrl}`
+        })
+    ]);
 };
 
 const STATUS_EMAIL_META = {
@@ -183,11 +190,12 @@ export const sendOrderStatusEmail = async (order) => {
     const amountLabel = paymentMethod === "cod" ? "Amount payable on delivery" : "Total amount";
     const formattedTotal = `₹${Number(totalAmount || 0).toFixed(2)}`;
 
-    await sendMail({
-        to: customer.email,
-        subject: `${meta.subject} — ${razorpayOrderId}`,
-        text: `Hi ${customer.name},\n\n${meta.message}\n\nOrder ID: ${razorpayOrderId}\nCurrent Status: ${orderStatus}\n${amountLabel}: ${formattedTotal}\nTrack your order: ${trackPageUrl}\n\nThank you,\nAlora Radiance`,
-        html: `
+    await Promise.allSettled([
+        sendMail({
+            to: customer.email,
+            subject: `${meta.subject} — ${razorpayOrderId}`,
+            text: `Hi ${customer.name},\n\n${meta.message}\n\nOrder ID: ${razorpayOrderId}\nCurrent Status: ${orderStatus}\n${amountLabel}: ${formattedTotal}\nTrack your order: ${trackPageUrl}\n\nThank you,\nAlora Radiance`,
+            html: `
             <div style="font-family:Arial,sans-serif;color:#16233A;background-color:#F3EDE0;line-height:1.5;padding:20px">
                 <h2 style="margin-top:0;padding:14px;background-color:#16233A;color:#F3EDE0">${escapeHtml(meta.heading)}</h2>
                 <p>Hi ${escapeHtml(customer.name)},</p>
@@ -201,5 +209,10 @@ export const sendOrderStatusEmail = async (order) => {
                 <p style="font-size:12px;color:#6B6F78;">Need help? Reply or write to <a href="mailto:info@aloraradiance.com">info@aloraradiance.com</a>.</p>
             </div>
         `
-    });
+        }),
+        sendWhatsAppOrderMessage({
+            phone: customer.phone,
+            text: `Hi ${customer.name}, ${meta.heading} (${razorpayOrderId}). ${meta.message} Current Status: ${orderStatus.toUpperCase()}. Track: ${trackPageUrl}`
+        })
+    ]);
 };

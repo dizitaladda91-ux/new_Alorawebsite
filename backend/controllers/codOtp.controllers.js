@@ -18,6 +18,7 @@ import {
   sendWhatsAppCodOtp,
   verifyCodOtpHash
 } from "../services/whatsappOtp.service.js";
+import { escapeHtml, sendMail } from "../services/email.service.js";
 import { inventoryTrackingEnabled } from "../config/inventory.js";
 
 const getOtpExpiryMinutes = () => Math.max(1, Number.parseInt(process.env.OTP_EXPIRY_MINUTES || "5", 10) || 5);
@@ -151,27 +152,59 @@ export const sendCodWhatsAppOtp = async (req, res) => {
       created_at: new Date()
     });
 
-    // WhatsApp Cloud API call sirf backend se — fail hone par order pending_verification me hi rahega
-    try {
-      await sendWhatsAppCodOtp({ phone: waPhone, otp });
-    } catch (waErr) {
+    // WhatsApp + Email dono par same OTP bhejo (parallel, non-blocking between channels)
+    const customerEmail = String(targetOrder.customer?.email || "").trim().toLowerCase();
+    const customerName = String(targetOrder.customer?.name || "Customer").trim();
+    const orderTotal = Number(targetOrder.totalAmount || 0).toFixed(2);
+
+    const [waResult, emailResult] = await Promise.allSettled([
+      sendWhatsAppCodOtp({ phone: waPhone, otp }),
+      customerEmail
+        ? sendMail({
+            to: customerEmail,
+            subject: "Alora Radiance — Your COD Order Verification OTP",
+            html: `
+              <div style="font-family: Arial, sans-serif; color: #16233A; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #ECE6D9; border-radius: 12px;">
+                <h2 style="margin: 0 0 12px; color: #16233A;">Verify Your Cash on Delivery Order</h2>
+                <p style="margin: 0 0 14px;">Hi ${escapeHtml(customerName)},</p>
+                <p style="margin: 0 0 16px;">Use the 6-digit verification code below to confirm your Cash on Delivery order (<strong>${escapeHtml(orderId)}</strong>) of <strong>₹${orderTotal}</strong>:</p>
+                <div style="background: #FBF0D9; color: #16233A; font-size: 28px; font-weight: 700; letter-spacing: 6px; text-align: center; padding: 14px 18px; border-radius: 10px; margin-bottom: 16px;">
+                  ${otp}
+                </div>
+                <p style="margin: 0 0 8px; font-size: 13px; color: #6B6F78;">This code is valid for ${expiryMinutes} minutes. If you did not request this order, please ignore this email.</p>
+                <p style="margin: 16px 0 0; font-size: 13px; color: #6B6F78;">— Alora Radiance</p>
+              </div>
+            `
+          })
+        : Promise.resolve({ sent: false })
+    ]);
+
+    const waSent = waResult.status === "fulfilled" && waResult.value?.sent === true;
+    const emailSent = emailResult.status === "fulfilled" && emailResult.value?.sent === true;
+
+    if (!waSent && !emailSent) {
+      const waReason = waResult.status === "rejected" ? waResult.reason?.message : "WhatsApp delivery failed";
       return res.status(502).json({
         success: false,
         orderId,
         orderStatus: "pending_verification",
-        error: waErr.message || "Could not send WhatsApp OTP. Your order is pending verification; please try again."
+        error: waReason || "Could not send OTP to WhatsApp or Email. Your order is pending verification; please try again."
       });
     }
+
+    const channels = [waSent ? `WhatsApp (${maskPhone(waPhone)})` : "", emailSent ? `Email (${customerEmail})` : ""].filter(Boolean);
 
     return res.status(200).json({
       success: true,
       orderId,
       orderStatus: "pending_verification",
       phone: maskPhone(waPhone),
+      waSent,
+      emailSent,
       expiresInSeconds: expiryMinutes * 60,
       skippedCoupons,
       skippedCouponDetails,
-      message: `A 6-digit verification OTP has been sent to WhatsApp (${maskPhone(waPhone)}).`
+      message: `A 6-digit verification OTP has been sent to ${channels.join(" and ")}.`
     });
   } catch (error) {
     console.error("COD send-otp error:", error.message);

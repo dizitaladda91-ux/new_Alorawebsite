@@ -102,3 +102,40 @@ export const sendWhatsAppCodOtp = async ({ phone, otp }) => {
 
   return { sent: true };
 };
+
+// Best-effort WhatsApp order/status notification (never blocks order or email flow)
+export const sendWhatsAppOrderMessage = async ({ phone, text }) => {
+  const waToken = String(process.env.WA_TOKEN || "").trim();
+  const phoneNumberId = String(process.env.PHONE_NUMBER_ID || "").trim();
+  const apiVersion = String(process.env.WA_API_VERSION || "v20.0").trim();
+  const waPhone = normalizeIndianWhatsAppPhone(phone);
+
+  if (!waToken || !phoneNumberId || !waPhone || !text || typeof fetch !== "function") {
+    return { sent: false, skipped: true };
+  }
+
+  try {
+    const endpoint = `https://graph.facebook.com/${encodeURIComponent(apiVersion)}/${encodeURIComponent(phoneNumberId)}/messages`;
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${waToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        recipient_type: "individual",
+        to: waPhone,
+        type: "text",
+        text: { body: String(text).slice(0, 1024) }
+      }),
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) {
+      return { sent: false, status: response.status };
+    }
+    return { sent: true };
+  } catch (err) {
+    return { sent: false, error: err.message };
+  }
+};
