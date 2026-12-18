@@ -333,7 +333,7 @@ async function loadProductDetails() {
         }
         setPurchaseAvailability();
         renderGoodToKnowFaqs(product);
-        fetchAndRenderReviews(product._id || product.slug || productId);
+        fetchAndRenderReviews(product.slug || product._id || productId);
     } catch (error) {
         console.error("Error loading product details:", error);
     }
@@ -545,7 +545,7 @@ async function fetchAndRenderReviews(productId) {
         reviewsListContainer.innerHTML = '';
         if (staticHeading) reviewsListContainer.appendChild(staticHeading);
         const reviewCount = document.getElementById('reviews-count');
-        if (reviewCount) reviewCount.textContent = String(result.count ?? result.data.length);
+        if (reviewCount) reviewCount.textContent = String(result.data.length);
         const reviewSource = document.getElementById('product-review-source');
         if (reviewSource) reviewSource.textContent = '';
         document.getElementById('demo-reviews-disclosure')?.classList.toggle('hidden', result.isSample !== true);

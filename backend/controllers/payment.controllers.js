@@ -375,7 +375,7 @@ const restoreStock = (items) => Promise.all(items.map((item) => SimpleProduct.up
 )));
 
 const hashMetaValue = (value) => crypto.createHash("sha256").update(String(value || "").trim().toLowerCase()).digest("hex");
-export const buildMetaPurchaseEventId = (paymentId) => `purchase_${String(paymentId || "").trim()}`;
+export const buildMetaPurchaseEventId = (orderId) => `order_${String(orderId || "").trim()}`;
 export const buildMetaPurchaseEvent = (order, paymentAttempt) => {
     const attribution = paymentAttempt?.marketingAttribution;
     if (!attribution?.consent) return null;
@@ -391,7 +391,7 @@ export const buildMetaPurchaseEvent = (order, paymentAttempt) => {
     return {
         event_name: "Purchase",
         event_time: Math.floor(new Date(order.createdAt || Date.now()).getTime() / 1000),
-        event_id: buildMetaPurchaseEventId(order.razorpayPaymentId),
+        event_id: buildMetaPurchaseEventId(order.razorpayOrderId || order.razorpayPaymentId || order._id),
         action_source: "website",
         event_source_url: attribution.eventSourceUrl || "https://www.aloraradiance.com/cart",
         user_data: userData,

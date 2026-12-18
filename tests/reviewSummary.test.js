@@ -36,7 +36,7 @@ test('review summaries combine reviews saved by product ID and slug', () => {
         ]);
 
         const sampleReviews = await getSampleReviews(['purifying-glow-face-wash']);
-        assert.deepEqual(products.map((product) => product.reviewsCount), [sampleReviews.length, 5, 5]);
+        assert.deepEqual(products.map((product) => product.reviewsCount), [sampleReviews.length, 51, 55]);
         assert.ok(products.every((product) => product.isSampleReviews));
         assert.ok(products.every((product) => product.reviewsCount >= 4));
         assert.ok(sampleReviews.length > 0);

@@ -97,9 +97,11 @@ const buildSampleReviews = (normalizedProductId, seedReviews) => {
 };
 
 export const getSampleReviews = async (productIds) => {
-    const productId = productIds.find((id) => sampleStatsByProductId.has(String(id)));
+    const productId = productIds
+        .map((id) => String(id || '').trim().toLowerCase())
+        .find((id) => sampleStatsByProductId.has(id));
     if (!productId) return [];
-    return buildSampleReviews(String(productId), await loadSampleReviews());
+    return buildSampleReviews(productId, await loadSampleReviews());
 };
 
 export const addSampleReviewSummaries = async (products) => {

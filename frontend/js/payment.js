@@ -245,7 +245,7 @@ function bindCodOtpActions({ modal, otpInput, errorEl, verifyBtn, resendBtn }) {
                 })),
                 num_items: serverItems.reduce((sum, item) => sum + (Number(item.quantity ?? item.qty ?? 1) || 0), 0),
                 payment_method: 'cod'
-            }, `purchase_${confirmedOrderId}`);
+            }, `order_${confirmedOrderId}`);
             closeModal();
             clearAllCart();
             window.showToast(`COD Order confirmed! Order ID: ${confirmedOrderId}`, "success", 5000);
@@ -506,7 +506,8 @@ button?.addEventListener("click", async (e) => {
                     });
                     const verificationResult = await verifyResponse.json();
                     if (verifyResponse.ok && verificationResult.status === "success") {
-                        window.trackPurchaseOnce?.(response.razorpay_payment_id, {
+                        const orderEventKey = verificationResult.orderData?.order_id || response.razorpay_order_id || response.razorpay_payment_id;
+                        window.trackPurchaseOnce?.(orderEventKey, {
                             value: Number(verificationResult.orderData?.amount) || 0,
                             currency: 'INR',
                             content_type: 'product',
@@ -514,7 +515,7 @@ button?.addEventListener("click", async (e) => {
                             contents: (verificationResult.orderData?.cart || []).map((item) => ({ id: String(item.productId || item.name || ''), quantity: Number(item.qty) || 1, item_price: Number(item.price) || 0 })),
                             num_items: (verificationResult.orderData?.cart || []).reduce((sum, item) => sum + (Number(item.qty) || 0), 0),
                             razorpay_payment_id: response.razorpay_payment_id
-                        }, `purchase_${response.razorpay_payment_id}`);
+                        }, `order_${orderEventKey}`);
                         clearAllCart();
                         showPaymentSuccessPopup(verificationResult.orderData);
                     } else {

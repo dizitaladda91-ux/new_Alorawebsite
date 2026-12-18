@@ -67,7 +67,7 @@ if (analyticsSafeUrl.searchParams.has('token')) {
       ...eventParams,
       value: Number(eventParams.value) || 0,
       currency: eventParams.currency || 'INR'
-    }, eventId || `purchase_${cleanKey}`);
+    }, eventId || `order_${cleanKey}`);
     return true;
   };
   window.dispatchEvent(new Event('aloraAnalyticsReady'));
