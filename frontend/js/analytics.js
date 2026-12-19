@@ -19,6 +19,7 @@ if (analyticsSafeUrl.searchParams.has('token')) {
 (function () {
   const CONSENT_KEY = 'alora_cookie_consent';
   const DEFAULT_META_PIXEL_ID = '3500782936797210';
+  const DEFAULT_GA_MEASUREMENT_ID = 'G-4SESNT1QEZ';
   const PURCHASE_DEDUPE_PREFIX = 'alora_purchase_tracked_';
 
   // Global helper function for manual event tracking
@@ -301,12 +302,16 @@ if (analyticsSafeUrl.searchParams.has('token')) {
           measurementConfig = {
             ...measurementConfig,
             ...data,
+            gaMeasurementId: (data && data.gaMeasurementId) || measurementConfig.gaMeasurementId || DEFAULT_GA_MEASUREMENT_ID,
             metaPixelId: (data && data.metaPixelId) || measurementConfig.metaPixelId || DEFAULT_META_PIXEL_ID
           };
         }
       } catch (err) {
         // Silently fail if offline or config endpoint fails
       }
+    }
+    if (!measurementConfig.gaMeasurementId) {
+      measurementConfig.gaMeasurementId = DEFAULT_GA_MEASUREMENT_ID;
     }
     if (!measurementConfig.metaPixelId) {
       measurementConfig.metaPixelId = DEFAULT_META_PIXEL_ID;
