@@ -1,0 +1,230 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "builds": [
+    {
+      "src": "api/index.js",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": "frontend/*.html"
+      }
+    },
+    {
+      "src": "frontend/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "aloraradiance.com"
+        }
+      ],
+      "destination": "https://www.aloraradiance.com/$1",
+      "statusCode": 301
+    },
+    {
+      "source": "/aboutus.html",
+      "destination": "/about",
+      "statusCode": 301
+    },
+    {
+      "source": "/moreproduct.html",
+      "destination": "/products",
+      "statusCode": 301
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/(Blog|blog).html",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/PrivacyPolicy.html",
+      "destination": "/privacy-policy",
+      "statusCode": 301
+    },
+    {
+      "source": "/termCondition.html",
+      "destination": "/terms-and-conditions",
+      "statusCode": 301
+    },
+    {
+      "source": "/ReturnRefund.html",
+      "destination": "/return-refund",
+      "statusCode": 301
+    },
+    {
+      "source": "/KnowledegeFAQ.html",
+      "destination": "/faq",
+      "statusCode": 301
+    },
+    {
+      "source": "/certificates.html",
+      "destination": "/certificates",
+      "statusCode": 301
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/contact",
+      "statusCode": 301
+    },
+    {
+      "source": "/trackorder(.html)?",
+      "destination": "/track-order",
+      "statusCode": 301
+    },
+    {
+      "source": "/shipping-policy.html",
+      "destination": "/shipping-policy",
+      "statusCode": 301
+    },
+    {
+      "source": "/disclaimer.html",
+      "destination": "/disclaimer",
+      "statusCode": 301
+    },
+    {
+      "source": "/grievance-officer.html",
+      "destination": "/grievance-officer",
+      "statusCode": 301
+    },
+    {
+      "source": "/post/:path+",
+      "destination": "/blog/:path+",
+      "statusCode": 301
+    },
+    {
+      "source": "/post",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/(affiliate|affiliate-register)(/.*)?",
+      "destination": "https://affiliation.aloraradiance.com/register",
+      "statusCode": 301
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(cart|login|register|account|myorders|my-orders|track-order|forgot-password|reset-password|verify-email|lead|index\\.legacy|figma-landing-page|saffron-serum-homepage|navbar|footer|chatbot|faq-section)(\\.html)?",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/ref/([^/]+)",
+      "destination": "/frontend/index"
+    },
+    {
+      "source": "/products",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/product/([^/]+)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/ingredients/([^/]+)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/about",
+      "destination": "/frontend/aboutus"
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/frontend/PrivacyPolicy"
+    },
+    {
+      "source": "/terms-and-conditions",
+      "destination": "/frontend/termCondition"
+    },
+    {
+      "source": "/corporate-governance",
+      "destination": "/frontend/Corporate Governance"
+    },
+    {
+      "source": "/faq",
+      "destination": "/frontend/KnowledegeFAQ"
+    },
+    {
+      "source": "/return-refund",
+      "destination": "/frontend/ReturnRefund"
+    },
+    {
+      "source": "/shipping-policy",
+      "destination": "/frontend/shipping-policy"
+    },
+    {
+      "source": "/disclaimer",
+      "destination": "/frontend/disclaimer"
+    },
+    {
+      "source": "/grievance-officer",
+      "destination": "/frontend/grievance-officer"
+    },
+    {
+      "source": "/certificates",
+      "destination": "/frontend/certificates"
+    },
+    {
+      "source": "/(account|myorders|my-orders)",
+      "destination": "/frontend/account"
+    },
+    {
+      "source": "/track-order",
+      "destination": "/frontend/trackorder"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/frontend/robots.txt"
+    },
+    {
+      "source": "/sitemap",
+      "destination": "/frontend/sitemap"
+    },
+    {
+      "source": "/(admin|addnewproduct|adminleadshow|adminproduct|adminupdateproduct|adminUserquery|seoadmin|seoadminupdate|seoallpost|seoproduct|seoproductupdate|affiliate)(\\.html)?",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/uploads/(.*)",
+      "destination": "/backend/uploads/$1"
+    },
+    {
+      "source": "/(blog|blogs|Blog)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/blog/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/((?!api/|frontend/|backend/|uploads/).*)",
+      "destination": "/frontend/$1"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO ALORA | Homepage Ingredients</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&amp;family=Jost:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles/tailwind.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="./styles/typography.css">
+    <link rel="stylesheet" href="./styles/seo-studio.css">
+</head>
+<body class="seo-studio font-sans min-h-screen bg-[#F8FAFC] text-slate-800">
+    <nav class="min-h-16 bg-[#F2EBDA] flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 shadow-xl z-20 border-b border-[#3B2418]/10">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 text-slate-950 flex items-center justify-center font-bold shadow-md shadow-amber-500/20">
+                <i class="fa-solid fa-leaf text-sm"></i>
+            </div>
+            <h1 class="text-sm sm:text-base font-extrabold tracking-wider uppercase font-fraunces text-[#172033]">ALORA HOMEPAGE STUDIO</h1>
+        </div>
+        <a href="./index.html" target="_blank" rel="noopener" class="text-xs font-bold text-white hover:text-amber-300 transition flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-lg border border-slate-600">
+            <i class="fa-solid fa-arrow-up-right-from-square text-amber-400"></i> View Live Site
+        </a>
+    </nav>
+
+    <div class="min-h-[calc(100vh-4rem)] lg:flex">
+        <aside class="bg-[#F2EBDA] lg:w-64 p-4 border-b lg:border-b-0 lg:border-r border-[#3B2418]/10">
+            <p class="px-2 pt-2 text-[11px] font-extrabold text-slate-600 uppercase tracking-wider font-mono mb-3">Content Navigation</p>
+            <nav aria-label="SEO Studio">
+                <ul class="flex flex-wrap lg:flex-col gap-2">
+                    <li><a href="./seoadmin.html" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-[#E3F1FF] transition"><i class="fa-solid fa-layer-group text-amber-700"></i> All Blog Posts</a></li>
+                    <li><a href="./seoallpost.html" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-[#E3F1FF] transition"><i class="fa-solid fa-circle-plus text-amber-700"></i> Create New Post</a></li>
+                    <li><a href="./seoproduct.html" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-[#E3F1FF] transition"><i class="fa-solid fa-box-archive text-amber-700"></i> Products SEO</a></li>
+                    <li><a href="./seofaq.html" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-[#E3F1FF] transition"><i class="fa-solid fa-circle-question text-amber-700"></i> Store FAQs</a></li>
+                    <li><a href="./seohome.html" aria-current="page" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-extrabold text-slate-900 bg-[#E3F1FF] border border-amber-300"><i class="fa-solid fa-leaf text-amber-800"></i> Homepage Ingredients</a></li>
+                </ul>
+            </nav>
+            <a href="#" id="adminLogoutBtn" class="mt-6 inline-flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-extrabold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition"><i class="fa-solid fa-right-from-bracket"></i> Logout Studio</a>
+        </aside>
+
+        <main class="flex-1 p-4 sm:p-8 overflow-y-auto">
+            <div class="max-w-6xl mx-auto space-y-6">
+                <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-slate-800">
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-500/15 text-amber-300 text-[11px] font-bold tracking-widest uppercase font-mono border border-amber-400/30 mb-2">Homepage Content &amp; SEO</span>
+                    <h2 class="text-2xl sm:text-3xl font-fraunces font-bold text-white">Discover Ingredients</h2>
+                    <p class="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">Manage ingredient cards and complete, SEO-ready ingredient guide pages, including article sections, images, and related products.</p>
+                </header>
+
+                <form id="homepage-ingredients-form" class="bg-white rounded-3xl shadow-xl border border-slate-200/80 p-5 sm:p-8 space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900">Section heading</h3>
+                            <p class="text-xs text-slate-500 mt-1">This title and link appear above the ingredient cards.</p>
+                        </div>
+                        <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+                            <input id="ingredients-enabled" name="isEnabled" type="checkbox" class="h-4 w-4 accent-amber-600">
+                            Show section on homepage
+                        </label>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <label class="block space-y-1.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Eyebrow</span>
+                            <input id="ingredients-eyebrow" name="eyebrow" type="text" maxlength="60" required class="w-full rounded-xl border border-slate-300 p-3 text-sm bg-white">
+                        </label>
+                        <label class="block space-y-1.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Section heading</span>
+                            <input id="ingredients-heading" name="heading" type="text" maxlength="100" required class="w-full rounded-xl border border-slate-300 p-3 text-sm bg-white">
+                        </label>
+                        <label class="block space-y-1.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Top link text</span>
+                            <input id="ingredients-button-text" name="buttonText" type="text" maxlength="50" required class="w-full rounded-xl border border-slate-300 p-3 text-sm bg-white">
+                        </label>
+                        <label class="block space-y-1.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Top link destination</span>
+                            <input id="ingredients-button-url" name="buttonUrl" type="text" maxlength="500" placeholder="/products or https://example.com" required class="w-full rounded-xl border border-slate-300 p-3 text-sm bg-white">
+                        </label>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-6">
+                        <div>
+                            <h3 class="font-bold text-slate-900">Ingredient cards</h3>
+                            <p class="text-xs text-slate-500 mt-1">Each card links to its own full-length ingredient guide with SEO fields, article sections, and related products.</p>
+                        </div>
+                        <button id="add-ingredient-button" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+                            <i class="fa-solid fa-plus mr-1"></i> Add Ingredient
+                        </button>
+                    </div>
+                    <div id="ingredient-editor-list" class="space-y-5"></div>
+
+                    <div id="ingredients-form-status" role="status" aria-live="polite" class="hidden rounded-xl p-3 text-sm"></div>
+                    <div class="flex justify-end border-t border-slate-100 pt-5">
+                        <button id="ingredients-save-button" type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#8EC5FF] to-[#8EC5FF] hover:from-[#6FB3F5] hover:to-[#6FB3F5] text-[#3B2418] text-sm font-extrabold shadow-lg transition">
+                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Homepage Section
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="./js/seoAuth.min.js"></script>
+    <script type="module" src="./js/homepageIngredientsAdmin.min.js"></script>
+</body>
+</html>

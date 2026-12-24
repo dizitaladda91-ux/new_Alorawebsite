@@ -1,0 +1,290 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.faq-list-collapsible:not(.faq-expanded) > details:nth-of-type(n + 5) {
+  display: none;
+}
+
+:root {
+  --site-font: 'Jost', 'Jost-Fallback', Arial, sans-serif;
+  --font-heading: var(--site-font);
+  --font-body: var(--site-font);
+
+  --ivory: #F2EBDA;
+  --sand: #E8DEC8;
+  --amber: #D98E2B;
+  --amber-hover: #D98E2B;
+  --brown: #3B2418;
+  --brown-80: rgba(59, 36, 24, 0.8);
+  --brown-40: rgba(59, 36, 24, 0.4);
+  --brown-20: rgba(59, 36, 24, 0.15);
+  --brown-10: rgba(59, 36, 24, 0.08);
+  --btn-blue: #E8A33D;
+  --btn-blue-hover: #D48D2A;
+  --btn-blue-active: #C07B1E;
+  --baby-blue: #8EC5FF;
+  --baby-blue-soft: #E3F1FF;
+  --baby-blue-deep: #2F7ACC;
+  --baby-blue-text: #205D96;
+}
+
+html body .text-clay,
+html body .text-gold,
+html body .text-amber-600,
+html body .text-amber-700 {
+  color: var(--baby-blue-text) !important;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  background-color: var(--ivory) !important;
+  color: var(--brown) !important;
+  font-family: var(--site-font) !important;
+  font-weight: 400;
+  line-height: 1.6 !important;
+}
+
+html body *:where(:not([class*="fa-"]):not(.fa):not(.fas):not(.far):not(.fab)) {
+  font-family: var(--site-font) !important;
+}
+
+html body h1,
+html body h2,
+html body h3,
+html body h4,
+html body h5,
+html body h6 {
+  font-family: var(--site-font) !important;
+  font-weight: 600 !important;
+}
+
+/* Body Text, Paragraphs, Lists & Common Content */
+p, .body-text, span:not(.fa):not([class*='fa-']):not(.ticker-star), li, label, blockquote, dt, dd {
+  font-family: var(--font-body);
+}
+
+/* Navigation & Header Links */
+nav, .navbar, .nav-link, nav a, .navbar a, #mobile-menu, #mobile-menu-drawer, header a {
+  font-family: var(--font-body) !important;
+}
+
+/* Product Prices & MRP Values */
+.product-price, .product-mrp, .price, [class*="price"], .price-tag, .product-mrp-val, .rupee-price {
+  font-family: var(--font-body) !important;
+}
+
+/* Primary Action Buttons: Add to Cart, Buy Now & Confirm Order / Pay Now */
+.btn-buy-now,
+.buy-now-btn,
+#buyNowBtn,
+#payNow,
+#confirm-order-btn,
+.confirm-order-btn,
+.btn-blue-action,
+[data-action="buy-now"],
+.add-to-cart-btn,
+.bestseller-add-btn,
+#cart-toggle-btn,
+button.btn-primary,
+a.btn-primary {
+  background-color: var(--btn-blue) !important;
+  background-image: linear-gradient(var(--btn-blue), var(--btn-blue)) !important;
+  border-color: var(--btn-blue) !important;
+  color: #2B1E16 !important;
+  font-family: var(--font-body) !important;
+}
+
+.btn-buy-now:hover,
+.buy-now-btn:hover,
+#buyNowBtn:hover,
+#payNow:hover,
+#confirm-order-btn:hover,
+.confirm-order-btn:hover,
+.btn-blue-action:hover,
+[data-action="buy-now"]:hover,
+.add-to-cart-btn:hover,
+.bestseller-add-btn:hover,
+#cart-toggle-btn:hover,
+button.btn-primary:hover,
+a.btn-primary:hover {
+  background-color: var(--btn-blue-hover) !important;
+  background-image: linear-gradient(var(--btn-blue-hover), var(--btn-blue-hover)) !important;
+  border-color: var(--btn-blue-hover) !important;
+  color: #2B1E16 !important;
+}
+
+.btn-buy-now:active,
+.buy-now-btn:active,
+#buyNowBtn:active,
+#payNow:active,
+#confirm-order-btn:active,
+.confirm-order-btn:active,
+.btn-blue-action:active,
+[data-action="buy-now"]:active,
+.add-to-cart-btn:active,
+.bestseller-add-btn:active,
+#cart-toggle-btn:active,
+button.btn-primary:active,
+a.btn-primary:active {
+  background-color: var(--btn-blue-active) !important;
+  background-image: linear-gradient(var(--btn-blue-active), var(--btn-blue-active)) !important;
+  border-color: var(--btn-blue-active) !important;
+  color: #2B1E16 !important;
+}
+
+.btn-buy-now:disabled,
+.buy-now-btn:disabled,
+#payNow:disabled,
+#confirm-order-btn:disabled,
+.add-to-cart-btn:disabled,
+.bestseller-add-btn:disabled,
+#cart-toggle-btn:disabled {
+  background-color: #F3D8B0 !important;
+  background-image: linear-gradient(#F3D8B0, #F3D8B0) !important;
+  border-color: #F3D8B0 !important;
+  color: #8C7565 !important;
+  cursor: not-allowed !important;
+}
+
+/* Navigation & Dropdowns - completely isolated from button styles & blue background */
+nav a,
+nav button,
+#mobile-menu a,
+#mobile-menu button,
+.dropdown-link,
+[class*="group/skintype"] a,
+[class*="group/concern"] a {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+[class*="group/skintype"] a:hover,
+[class*="group/concern"] a:hover {
+  background-color: #F2EBDA !important;
+  color: #3B2418 !important;
+}
+
+#search-open-btn,
+#search-open-btn:hover,
+#search-open-btn:active {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+}
+
+.product-card .wishlist-toggle-btn,
+.product-card .wishlist-toggle-btn:active {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  background-image: none !important;
+  border-color: rgba(231, 229, 228, 0.6) !important;
+}
+
+.product-card .wishlist-toggle-btn:hover {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+}
+
+/* Form Inputs, Selects & Textareas */
+input, select, textarea {
+  font-family: var(--font-body);
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--baby-blue) !important;
+  box-shadow: 0 0 0 3px rgba(142, 197, 255, 0.35) !important;
+}
+
+input::placeholder, textarea::placeholder {
+  color: #66564B;
+  opacity: 1;
+}
+
+.fa-spinner.fa-spin {
+  color: var(--baby-blue-text) !important;
+}
+
+/* Small / Sub-labels */
+.small-label, .sub-label {
+  font-family: var(--font-body) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 2px !important;
+  color: var(--brown) !important;
+}
+
+/* Utility Font Class Overrides */
+.font-sans, .font-body {
+  font-family: var(--font-body) !important;
+}
+
+.font-serif, .font-fraunces, .font-heading, .font-mono, .font-roboto {
+  font-family: var(--site-font) !important;
+}
+
+/* FontAwesome Safety - Icons must never inherit text font */
+body i, body [class*="fa-"], body .fa, body .fas, body .far, body .fab, body .fa-solid, body .fa-regular, body .fa-brands, [class*="fa-"]::before, [class*="fa-"]::after {
+  font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
+}
+
+/* Top ticker announcement bar */
+.top-ticker-bar, .top-ticker-bar *, .top-ticker-bar span, .top-ticker-bar div {
+  background-color: var(--brown);
+  color: var(--ivory);
+  font-family: var(--font-body);
+}
+.top-ticker-bar .ticker-badge {
+  background-color: transparent !important;
+  color: #D98E2B !important;
+  font-weight: 700;
+  padding: 0 !important;
+}
+.top-ticker-bar .ticker-star {
+  color: #D98E2B !important;
+  font-size: 0.72rem !important;
+  opacity: 0.75;
+  display: inline-flex;
+  align-items: center;
+}
+
+
+/* Reviews Marquee Rows (12 Cards, 2 Rows) */
+@keyframes reviewsScrollLeft {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes reviewsScrollRight {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+.animate-reviews-row-1 {
+  display: flex;
+  width: max-content;
+  gap: 1.25rem;
+  animation: reviewsScrollLeft 48s linear infinite;
+  will-change: transform;
+}
+.animate-reviews-row-2 {
+  display: flex;
+  width: max-content;
+  gap: 1.25rem;
+  animation: reviewsScrollRight 48s linear infinite;
+  will-change: transform;
+}
+.animate-reviews-row-1:hover, .animate-reviews-row-2:hover {
+  animation-play-state: paused;
+}
+
+[class~="card"],
+[class^="card-"],
+[class*=" card-"],
+[class*="-card"],
+article {
+  border-radius: 0 !important;
+}

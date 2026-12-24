@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&amp;family=Jost:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alora Radiance - Cart</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/x-icon" href="./static/favicon.ico">
+    <link rel="canonical" href="https://www.aloraradiance.com/cart.html" />
+    <meta name="description" content="Review and proceed to checkout with your selected Alora Radiance luxury skincare products.">
+    <link rel="stylesheet" href="./styles/tailwind.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+    if (typeof tailwind !== 'undefined') tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    ink: '#3B2418',
+                    'ink-light': '#3B2418',
+                    'ink-soft': '#3B2418',
+                    parchment: '#F2EBDA',
+                    card: '#FFFFFF',
+                    clay: '#D98E2B',
+                    'clay-light': '#D98E2B',
+                    'clay-dark': '#205D96',
+                    sage: '#205D96',
+                    'sage-light': '#E3F1FF',
+                    gold: '#D98E2B',
+                    ash: 'rgba(59, 36, 24, 0.8)',
+                },
+                fontFamily: {
+                    serif: ['"Cormorant Garamond"', 'Cormorant-Fallback', 'Georgia', 'serif'],
+                    sans: ['Jost', 'Jost-Fallback', 'Arial', 'sans-serif'],
+                    roboto: ['Roboto Mono', 'monospace'],
+                    fraunces: ['"Cormorant Garamond"', 'Cormorant-Fallback', 'Georgia', 'serif'],
+                },
+            }
+        }
+    }
+    </script>
+
+    <link rel="stylesheet" href="./styles/typography.css">
+</head>
+<body class="bg-parchment text-[#3B2418] font-sans antialiased">
+
+    <header class="bg-white border-b border-[#ECE4CE] sticky top-0 z-50">
+        <div id="navbar-placeholder"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2 text-ink font-sans font-semibold text-xl tracking-tight">
+                Alora Radiance
+            </a>
+            <a href="/products" class="text-sm font-semibold text-ash hover:text-clay transition">
+                <i class="fa-solid fa-arrow-left me-1"></i> Continue Shopping
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-12">
+        <p class="text-xs font-bold tracking-[0.25em] uppercase text-clay mb-2">Checkout</p>
+        <h1 class="text-2xl sm:text-3xl font-serif font-semibold text-ink mb-8 flex items-center gap-3">
+            <i class="fa-solid fa-bag-shopping text-clay text-2xl"></i> Your Shopping Bag
+            <span id="cart-count-badge" class="text-xs bg-ink text-parchment px-3 py-1.5 rounded-full font-semibold tracking-wide font-sans">0 Items</span>
+        </h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+
+            <!-- Left Side: Cart Items -->
+            <div class="lg:col-span-2 space-y-4">
+
+                <!-- Dynamic Cart Items injected here -->
+                <div id="cart-items-list" class="space-y-4"></div>
+
+                <!-- Empty State -->
+                <div id="empty-cart-state" class="hidden bg-white rounded-2xl p-14 text-center border border-[#ECE4CE] shadow-sm">
+                    <div class="w-16 h-16 bg-sage-light rounded-full flex items-center justify-center mx-auto mb-5 text-sage">
+                        <i class="fa-solid fa-basket-shopping text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-serif font-semibold text-ink mb-1">Your cart is empty</h3>
+                    <p class="text-ash text-sm mb-6">Looks like you haven't added anything to your cart yet.</p>
+                    <a href="/products" class="inline-flex bg-[#E8A33D] text-[#2B1E16] px-7 py-3 rounded-md font-semibold text-sm tracking-wide hover:bg-[#D48D2A] transition">
+                        Shop Now
+                    </a>
+                </div>
+
+                <!-- Delivery Guarantees Badges -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
+                    <div class="flex items-center gap-3 bg-white p-4 rounded-xl border border-[#ECE4CE]">
+                        <div class="w-9 h-9 rounded-full bg-sage/15 text-sage flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-truck-fast text-sm"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-ink">Free Shipping</h4>
+                            <p class="text-[11px] text-ash">On all orders above ₹499</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 bg-white p-4 rounded-xl border border-[#ECE4CE]">
+                        <div class="w-9 h-9 rounded-full bg-ink/10 text-ink flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-shield-halved text-sm"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-ink">100% Secure</h4>
+                            <p class="text-[11px] text-ash">SSL Encrypted payments</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 bg-white p-4 rounded-xl border border-[#ECE4CE]">
+                        <div class="w-9 h-9 rounded-full bg-gold/15 text-gold flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-rotate-left text-sm"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-ink">Easy Returns</h4>
+                            <p class="text-[11px] text-ash">7-day window</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ EXPLORE OUR MORE PRODUCTS SLIDER (INLINE LEFT COLUMN) ============ -->
+                <div id="more-products-section" class="mt-6 bg-gradient-to-b from-[#FBF8F3] via-white to-[#FBF8F3] rounded-3xl p-4 sm:p-6 border border-amber-900/10 shadow-sm relative overflow-hidden">
+                    <!-- Header Bar -->
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100/80 text-[#205D96] text-[10px] font-bold tracking-widest uppercase border border-amber-300/40 mb-1">
+                                Add More To Your Bag
+                            </span>
+                            <h3 class="font-fraunces font-bold text-slate-900 text-lg sm:text-xl tracking-tight">
+                                Explore Our More Products
+                            </h3>
+                        </div>
+
+                        <!-- Navigation Arrows -->
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button id="cart-prev-btn" aria-label="Previous Products" 
+                                class="w-8 h-8 rounded-full bg-white hover:bg-[#E3F1FF] text-slate-800 flex items-center justify-center border border-amber-900/15 shadow-sm transition active:scale-95 hover:scale-105">
+                                <i class="fa-solid fa-angle-left text-xs"></i>
+                            </button>
+                            <button id="cart-next-btn" aria-label="Next Products" 
+                                class="w-8 h-8 rounded-full bg-white hover:bg-[#E3F1FF] text-slate-800 flex items-center justify-center border border-amber-900/15 shadow-sm transition active:scale-95 hover:scale-105">
+                                <i class="fa-solid fa-angle-right text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product Cards Carousel Track -->
+                    <div class="overflow-hidden relative w-full rounded-2xl">
+                        <div id="cart-product-slider" class="flex gap-3 sm:gap-4 transition-transform duration-500 ease-out py-1">
+                            <!-- Dynamic Product Cards Loading Here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Summary & Checkout Forms -->
+            <div id="summary-panel" class="space-y-6">
+
+                <!-- 🚀 DELIVERY DETAILS FORM -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-[#ECE4CE]">
+                    <h3 id="checkout-details-title" class="text-xs font-bold text-ash uppercase tracking-[0.2em] mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-truck text-clay"></i> Delivery details
+                    </h3>
+                    <div class="space-y-3">
+                        <div id="checkout-name-field">
+                            <label class="block text-[11px] font-semibold text-ash uppercase mb-1">Full Name</label>
+                            <input type="text" id="custName" data-clarity-mask="true" placeholder="Enter full name" class="w-full px-3 py-2 border border-[#DCD3BA] rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-clay" required>
+                        </div>
+                        <div id="checkout-phone-field">
+                            <label class="block text-[11px] font-semibold text-ash uppercase mb-1">Mobile Number</label>
+                            <input type="tel" id="custPhone" data-clarity-mask="true" maxlength="10" placeholder="10-digit mobile number" class="w-full px-3 py-2 border border-[#DCD3BA] rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-clay" required>
+                        </div>
+                        <div id="checkout-email-field">
+                            <label class="block text-[11px] font-semibold text-ash uppercase mb-1">Email Address</label>
+                            <input type="email" id="custEmail" data-clarity-mask="true" placeholder="you@example.com" class="w-full px-3 py-2 border border-[#DCD3BA] rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-clay" required>
+                        </div>
+                        <div id="checkout-address-field" class="grid grid-cols-2 gap-3">
+                            <div><label for="custPincode" class="block text-[11px] font-semibold text-ash uppercase mb-1">Pincode</label><input type="text" inputmode="numeric" autocomplete="postal-code" id="custPincode" data-clarity-mask="true" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit pincode" class="w-full px-3 py-2 border border-[#DCD3BA] rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-clay" required><p id="pincode-status" class="col-span-2 text-[10px] text-ash mt-1" aria-live="polite"></p></div>
+                            <div><label for="custCity" class="block text-[11px] font-semibold text-ash uppercase mb-1">City</label><input type="text" autocomplete="address-level2" id="custCity" data-clarity-mask="true" placeholder="City" class="w-full px-3 py-2 border border-[#DCD3BA] rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-clay" required></div>
+                            <div><label for="custState" class="block text-[11px] font-semibold text-ash uppercase mb-1">State</label><input type="text" autocomplete="address-level1" id="custState" data-clarity-mask="true" placeholder="State" class="w-full px-3 py-2 border border-[#DCD3BA] rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-clay" required></div>
+                            <div class="col-span-2"><label for="custAddress" class="block text-[11px] font-semibold text-ash uppercase mb-1">Address</label><textarea id="custAddress" data-clarity-mask="true" autocomplete="street-address" placeholder="House/Flat No, street, area and landmark" class="w-full px-3 py-2 border border-[#DCD3BA] rounded-xl text-xs font-semibold text-ink focus:outline-none focus:border-clay" rows="2" required></textarea></div>
+                        </div>
+                        <p id="checkout-signed-in-note" class="hidden pt-2 text-xs font-semibold text-sage">You are signed in. Your saved mobile number, email and delivery address have been filled in.</p>
+                        <div id="saved-customer-summary" class="hidden rounded-xl border border-[#DCD3BA] bg-[#FFFCF4] px-3 py-3 text-xs text-ink space-y-2">
+                            <p class="font-bold text-ash uppercase tracking-wide">Saved delivery details</p>
+                            <p><span class="font-semibold text-ash">Mobile:</span> <span id="saved-customer-phone"></span></p>
+                            <p><span class="font-semibold text-ash">Email:</span> <span id="saved-customer-email"></span></p>
+                            <p id="saved-customer-address-row"><span class="font-semibold text-ash">Address:</span> <span id="saved-customer-address"></span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coupon Apply Section -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-[#ECE4CE]">
+                    <h3 class="text-xs font-bold text-ash uppercase tracking-[0.2em] mb-3">Apply Coupon</h3>
+                    <div class="flex gap-2">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-ticket absolute left-3 top-1/2 -translate-y-1/2 text-ash text-xs"></i>
+                            <input type="text" id="coupon-input" placeholder="Enter coupon code" class="w-full pl-9 pr-3 py-2 border border-[#DCD3BA] rounded-xl text-sm uppercase tracking-wider font-semibold text-ink focus:outline-none focus:border-clay">
+                        </div>
+                        <button onclick="applyCoupon()" class="bg-[#E8A33D] text-[#2B1E16] px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[#D48D2A] transition">Apply</button>
+                    </div>
+                    <p id="coupon-message" class="text-xs font-medium mt-2 hidden"></p>
+                    <div id="applied-coupons" class="mt-2 flex flex-wrap gap-2 empty:hidden"></div>
+
+                    <div class="mt-4 pt-3 border-t border-dashed border-[#E3D9BC]">
+                        <p class="text-[11px] text-ash font-semibold uppercase tracking-wider mb-2">Available Coupons</p>
+
+                        <!-- ❄️ WINTER30 Coupon -->
+                        <button onclick="autoFillCoupon('WINTER30')" class="w-full flex justify-between items-center bg-amber-100/80 hover:bg-amber-100 border-2 border-amber-500/70 p-3 rounded-xl transition group mb-2 text-left shadow-xs">
+                            <span>
+                                <span class="flex items-center gap-2">
+                                    <span class="text-xs font-bold text-[#205D96] font-mono bg-white px-2 py-0.5 rounded border border-amber-300 shadow-xs">WINTER30</span>
+                                    <span class="text-[10px] font-bold text-amber-900 uppercase tracking-widest bg-amber-300 px-1.5 py-0.5 rounded">❄️ 30% OFF</span>
+                                </span>
+                                <span class="block text-[11px] text-slate-800 font-semibold mt-1">❄️ Winter Special: Get upto 30% OFF on your entire order!</span>
+                            </span>
+                            <i class="fa-solid fa-circle-plus text-[#205D96] group-hover:scale-110 transition text-base"></i>
+                        </button>
+
+                        <!-- ✨ ALORA15 Coupon -->
+                        <button onclick="autoFillCoupon('ALORA15')" class="w-full flex justify-between items-center bg-amber-100/60 hover:bg-amber-100 border border-amber-400/60 p-3 rounded-xl transition group mb-2 text-left">
+                            <span>
+                                <span class="flex items-center gap-2">
+                                    <span class="text-xs font-bold text-[#205D96] font-mono bg-white px-2 py-0.5 rounded border border-amber-300 shadow-xs">ALORA15</span>
+                                    <span class="text-[10px] font-bold text-amber-800 uppercase tracking-widest bg-amber-200/80 px-1.5 py-0.5 rounded">15% OFF</span>
+                                </span>
+                                <span class="block text-[11px] text-slate-700 font-medium mt-1">✨ Get 15% extra off on orders above ₹2,000</span>
+                            </span>
+                            <i class="fa-solid fa-circle-plus text-[#205D96] group-hover:scale-110 transition text-base"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bill Details Section -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-[#ECE4CE]">
+                    <h2 class="text-sm font-bold text-ink uppercase tracking-wider mb-4 border-b border-[#ECE4CE] pb-3">Bill Details</h2>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between items-center gap-3 text-ash">
+                            <span>Bag Subtotal</span>
+                            <span id="bill-subtotal" class="font-semibold text-ink whitespace-nowrap shrink-0">₹ 0</span>
+                        </div>
+
+                        <div id="discount-row" class="flex justify-between items-start gap-3 text-sage hidden">
+                            <span class="flex items-start gap-1.5 min-w-0 flex-1">
+                                <i class="fa-solid fa-tag mt-0.5 shrink-0"></i>
+                                <span class="leading-snug">
+                                    Coupon Discount
+                                    <span id="applied-coupon-name" class="block text-[11px] font-semibold text-sage/90 mt-0.5 break-words"></span>
+                                </span>
+                            </span>
+                            <span class="font-semibold whitespace-nowrap shrink-0">- ₹<span id="bill-discount">0</span></span>
+                        </div>
+
+                        <div class="flex justify-between items-center gap-3 text-ash">
+                            <span>Delivery Charges</span>
+                            <span id="bill-delivery" class="font-semibold text-ink whitespace-nowrap shrink-0">₹ 40</span>
+                        </div>
+
+                        <div id="shipping-alert" class="bg-sage-light border border-sage/30 text-ink text-xs p-3 rounded-xl flex items-center gap-2">
+                            <i class="fa-solid fa-circle-info text-sage"></i>
+                            <span>Add <span id="shipping-needed" class="font-bold">₹ 199</span> more for <span class="font-bold">FREE Delivery</span>!</span>
+                        </div>
+
+                        <hr class="border-[#ECE4CE] my-4">
+                        <div class="flex justify-between items-baseline pt-2">
+                            <span class="text-base font-sans font-semibold text-ink">Total Payable</span>
+                            <span id="bill-total" class="text-2xl font-sans font-semibold text-clay">₹ 0</span>
+                        </div>
+                    </div>
+
+                    <div id="payment-method-box" class="hidden mt-5 pt-4 border-t border-[#ECE4CE] space-y-2">
+                        <p class="text-xs font-bold uppercase tracking-wider text-ink">Payment Method</p>
+                        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-[#E6DAC0] cursor-pointer hover:border-[#205D96] transition text-xs font-semibold text-ink">
+                            <span class="flex items-center gap-2">
+                                <input type="radio" name="paymentMethod" value="prepaid" checked class="accent-[#205D96]">
+                                <span>UPI / Card / NetBanking</span>
+                            </span>
+                            <span class="text-[11px] text-sage font-bold">Instant</span>
+                        </label>
+                        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-[#E6DAC0] cursor-pointer hover:border-[#205D96] transition text-xs font-semibold text-ink">
+                            <span class="flex items-center gap-2">
+                                <input type="radio" name="paymentMethod" value="cod" class="accent-[#205D96]">
+                                <span>Cash on Delivery (COD)</span>
+                            </span>
+                            <span id="cod-fee-label" class="text-[11px] text-ash font-medium">Pay on delivery</span>
+                        </label>
+                    </div>
+
+                    <button id="payNow" class="w-full bg-[#E8A33D] text-[#2B1E16] py-3.5 rounded-xl font-semibold text-sm tracking-[0.15em] uppercase shadow-sm hover:bg-[#D48D2A] transition mt-6 flex items-center justify-center gap-2">
+                        Pay Now <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="cod-otp-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="cod-otp-title">
+        <div class="w-full max-w-md rounded-2xl bg-white border border-[#ECE4CE] p-6 shadow-xl space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#205D96]">Cash on Delivery Verification</p>
+                    <h3 id="cod-otp-title" class="text-xl font-semibold text-ink mt-0.5">Verify WhatsApp OTP</h3>
+                </div>
+                <button type="button" id="cod-otp-close" class="w-9 h-9 rounded-full flex items-center justify-center text-ash hover:bg-stone-100 text-lg" aria-label="Close verification dialog">&times;</button>
+            </div>
+            <p class="text-xs text-ash leading-relaxed">
+                We sent a 6-digit verification code to your WhatsApp (<strong id="cod-otp-email" class="text-ink"></strong>) and Email. Enter it below to confirm your COD order (valid for 5 minutes).
+            </p>
+            <div class="space-y-2.5">
+                <label class="block text-xs font-semibold text-ink">Enter 6-digit OTP</label>
+                <div id="cod-otp-boxes" class="grid grid-cols-6 gap-2">
+                    <input type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="OTP digit 1" class="cod-otp-box h-12 rounded-xl border border-[#DCD3BA] bg-[#FAF7F0] text-center text-lg font-bold text-ink focus:outline-none focus:border-[#205D96] focus:ring-2 focus:ring-[#205D96]/15">
+                    <input type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 2" class="cod-otp-box h-12 rounded-xl border border-[#DCD3BA] bg-[#FAF7F0] text-center text-lg font-bold text-ink focus:outline-none focus:border-[#205D96] focus:ring-2 focus:ring-[#205D96]/15">
+                    <input type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 3" class="cod-otp-box h-12 rounded-xl border border-[#DCD3BA] bg-[#FAF7F0] text-center text-lg font-bold text-ink focus:outline-none focus:border-[#205D96] focus:ring-2 focus:ring-[#205D96]/15">
+                    <input type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 4" class="cod-otp-box h-12 rounded-xl border border-[#DCD3BA] bg-[#FAF7F0] text-center text-lg font-bold text-ink focus:outline-none focus:border-[#205D96] focus:ring-2 focus:ring-[#205D96]/15">
+                    <input type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 5" class="cod-otp-box h-12 rounded-xl border border-[#DCD3BA] bg-[#FAF7F0] text-center text-lg font-bold text-ink focus:outline-none focus:border-[#205D96] focus:ring-2 focus:ring-[#205D96]/15">
+                    <input type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 6" class="cod-otp-box h-12 rounded-xl border border-[#DCD3BA] bg-[#FAF7F0] text-center text-lg font-bold text-ink focus:outline-none focus:border-[#205D96] focus:ring-2 focus:ring-[#205D96]/15">
+                </div>
+                <input id="cod-otp-input" type="hidden" value="">
+                <p id="cod-otp-error" class="hidden text-xs font-semibold text-red-600"></p>
+                <p id="cod-otp-success" class="hidden text-xs font-semibold text-emerald-700"></p>
+            </div>
+            <button type="button" id="cod-otp-verify-btn" class="w-full h-12 rounded-xl bg-[#16233A] hover:bg-[#1F4E8C] text-white font-semibold text-sm transition cursor-pointer">
+                Verify &amp; Confirm COD Order
+            </button>
+            <div class="flex items-center justify-between text-xs text-ash pt-1">
+                <button type="button" id="cod-otp-resend-btn" class="font-semibold text-[#205D96] hover:underline cursor-pointer" disabled>Resend code in 60s</button>
+                <button type="button" id="cod-otp-cancel-btn" class="hover:underline cursor-pointer">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="./js/diwali-mode.min.js"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="./js/include.min.js"></script>
+    <script type="module" src="./js/navbar-interactions.min.js"></script>
+    <script type="module" src="./js/payment.min.js"></script>
+    <script src="./js/cart.min.js"></script>
+    <script type="module" src="./js/app.min.js"></script>
+    <script type="module" src="./js/contacts.min.js"></script>
+</body>
+</html>

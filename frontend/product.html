@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+
+    <base href="/">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | Alora Radiance</title>
+    <meta id="dynamic-meta-desc" name="description" content="Shop Alora Radiance skincare formulated without parabens or sulphates for gentle daily care. Check key ingredients, how to use, and reviews.">
+    <meta id="dynamic-keywords" name="keywords" content="skincare, luxury skincare, Alora Radiance">
+    <meta id="og-title" property="og:title" content="Alora Radiance Skincare">
+    <meta id="og-desc" property="og:description" content="Explore Alora Radiance skincare products.">
+    <meta id="og-image" property="og:image" content="https://www.aloraradiance.com/static/logo2.png">
+    <meta id="og-url" property="og:url" content="https://www.aloraradiance.com/products">
+    <meta property="og:type" content="product">
+    <meta id="twitter-card" name="twitter:card" content="summary_large_image">
+    <meta id="twitter-title" name="twitter:title" content="Alora Radiance Skincare">
+    <meta id="twitter-desc" name="twitter:description" content="Explore Alora Radiance skincare products.">
+    <style>
+      #thumbnails-container { scrollbar-width: none; -ms-overflow-style: none; }
+      #thumbnails-container::-webkit-scrollbar { display: none; }
+      #navbar-placeholder { min-height: 104px; }
+      #thumbnails-container { min-height: 72px; }
+      @media (min-width: 640px) { #navbar-placeholder { min-height: 116px; } }
+      @media (min-width: 1536px) { #navbar-placeholder { min-height: 124px; } }
+    </style>
+    <meta id="twitter-image" name="twitter:image" content="https://www.aloraradiance.com/static/logo2.png">
+    <meta id="product-price-amount" property="product:price:amount" content="0">
+    <meta id="product-price-currency" property="product:price:currency" content="INR">
+    <meta id="product-availability" property="product:availability" content="in stock">
+    <meta name="robots" content="index, follow">
+    <link rel="icon" type="image/x-icon" href="./static/favicon.ico">
+    <link id="dynamic-canonical" rel="canonical" href="https://www.aloraradiance.com/products" />
+    <!-- Tailwind CSS CDN -->
+    <link rel="stylesheet" href="./styles/tailwind.min.css">
+    <script>
+        if (typeof tailwind !== 'undefined') tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        parchment: '#F2EBDA',
+                        sand: '#EFE7D5',
+                        clay: '#D98E2B',
+                        'clay-dark': '#205D96',
+                        gold: '#D98E2B',
+                        ink: '#1A1A1A',
+                        ash: 'rgba(59, 36, 24, 0.8)'
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Cormorant-Fallback', 'Georgia', 'serif'],
+                        sans: ['Jost', 'Jost-Fallback', 'Arial', 'sans-serif'],
+                        roboto: ['Roboto Mono', 'monospace'],
+                        fraunces: ['"Cormorant Garamond"', 'Cormorant-Fallback', 'Georgia', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts & Font Awesome Icons -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&amp;family=Jost:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        .star-rating input[type="radio"] { display: none; }
+        .star-rating label { cursor: pointer; color: #DCD3BA; font-size: 1.25rem; }
+        .star-rating input[type="radio"]:checked ~ label,
+        .star-rating label:hover,
+        .star-rating label:hover ~ label { color: #D98E2B; }
+
+        /* On phones the gallery must scroll normally; otherwise the product
+           details pass underneath the frozen image. */
+        @media (min-width: 768px) {
+            .product-media-gallery {
+                position: sticky;
+                top: 6rem;
+            }
+        }
+
+        /* Product image card + thumbnails: fixed 1:1 square container
+           (Dot & Key style). object-cover fills the square edge-to-edge
+           with no gaps — but this only looks right if every uploaded
+           product image is ALREADY a 1:1 square to begin with. If a
+           non-square image is uploaded here, object-cover will crop its
+           edges to force it into the square, so always prep/export
+           images as 1:1 before uploading. */
+        #main-media-container, .imagesection {
+            aspect-ratio: 1 / 1;
+            width: 100%;
+        }
+
+        #main-media-container img, .imagesection img {
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: high-quality;
+        }
+    </style>
+    <link rel="stylesheet" href="./styles/typography.css">
+</head>
+<body class="bg-parchment font-sans text-ink flex flex-col min-h-screen">
+
+    <!-- NAVBAR PLACEHOLDER -->
+    <div id="navbar-placeholder"></div>
+
+    <!-- MAIN PRODUCT SECTION -->
+    <main class="flex-grow">
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-start">
+
+                <!-- LEFT SIDE: IMAGES & GALLERY -->
+                <div class="product-media-gallery space-y-4 relative z-0">
+                    <div class="relative group">
+                        <div id="main-media-container" class="imagesection bg-white rounded-2xl md:rounded-3xl border border-[#E7DFC7] aspect-square flex items-center justify-center p-0 shadow-sm relative overflow-hidden">
+                            <!-- IMPORTANT: source image must be uploaded as 1:1 (square),
+                                 e.g. 800x800 or 1200x1200 — object-cover will crop anything
+                                 that isn't already square. -->
+                            <img id="main-product-image" src="/static/placeholder.png" alt="Product Image" width="1000" height="1000" class="w-full h-full object-cover" decoding="async" fetchpriority="high" onerror="this.onerror=null; this.src='/static/placeholder.png'">
+                        </div>
+
+                        <!-- Left & Right Media Navigation Arrows -->
+                        <button type="button" id="prev-media-btn" aria-label="Previous Image" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-slate-800 hover:text-amber-600 shadow-md border border-slate-200/80 flex items-center justify-center transition-all opacity-80 hover:opacity-100 hover:scale-110 z-10 cursor-pointer hidden">
+                            <i class="fa-solid fa-chevron-left text-sm"></i>
+                        </button>
+                        <button type="button" id="next-media-btn" aria-label="Next Image" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-slate-800 hover:text-amber-600 shadow-md border border-slate-200/80 flex items-center justify-center transition-all opacity-80 hover:opacity-100 hover:scale-110 z-10 cursor-pointer hidden">
+                            <i class="fa-solid fa-chevron-right text-sm"></i>
+                        </button>
+                    </div>
+
+                    <!-- THUMBNAILS & VIDEO ICON -->
+                    <div id="thumbnails-container" class="flex gap-3 overflow-x-auto pb-2 scrollbar-none">
+                        <!-- Dynamic thumbnails injected by product.js -->
+                    </div>
+                </div>
+
+                <!-- RIGHT SIDE: PRODUCT DETAILS & PURCHASE PANEL -->
+                <div class="space-y-6">
+
+                    <!-- CATEGORY & TITLE -->
+                    <div>
+                        <span id="product-category-badge" class="text-[11px] font-bold tracking-widest text-clay uppercase bg-sand/60 px-3 py-1 rounded-full border border-gold/20">ALORA RADIANCE</span>
+                        <h1 id="product-title" class="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-ink mt-3 leading-tight">Loading Product...</h1>
+
+                        <!-- REVIEWS & RATING SUMMARY -->
+                        <div class="flex items-center gap-3 mt-3">
+                            <div id="product-review-stars" class="hidden flex text-[#F59E0B] text-sm"></div>
+                            <span id="product-review-average" class="text-xs font-semibold text-ash"></span>
+                            <span id="product-review-source" class="text-[10px] text-amber-700"></span>
+                            <span class="text-xs font-semibold text-ash">(<span id="reviews-count">0</span> reviews)</span>
+                        </div>
+                    </div>
+
+                    <!-- PRICING & DISCOUNTS -->
+                    <div class="flex items-baseline gap-3 border-y border-[#ECE4CE] py-4">
+                        <span id="product-price" class="text-2xl sm:text-3xl font-sans font-semibold text-clay">₹0</span>
+                        <span id="product-mrp" class="text-sm sm:text-base text-ash line-through">₹0</span>
+                        <span id="product-discount-badge" class="bg-amber-100 text-clay text-xs font-bold px-2.5 py-0.5 rounded-md border border-clay/20 font-mono">SAVE SPECIAL</span>
+                    </div>
+
+                    <!-- SHORT DESCRIPTION -->
+                    <p id="product-desc" class="text-sm text-ash leading-relaxed">
+                        Loading product formulation details...
+                    </p>
+
+                    <!-- VARIANTS SELECTOR (ml / g / Kit Options) -->
+                    <div>
+                        <label class="block text-xs font-bold text-ash uppercase tracking-wider mb-2.5">Select Volume / Size</label>
+                        <div id="variants-container" class="flex flex-wrap gap-2.5">
+                            <!-- Dynamic variant buttons injected here -->
+                        </div>
+                    </div>
+
+                    <!-- QUANTITY & ADD TO CART ACTION BAR -->
+                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 pt-2">
+                        <!-- QUANTITY SELECTOR -->
+                        <div class="order-1 flex items-center border border-[#DCD3BA] rounded-xl bg-white h-12 w-32 justify-between px-3 shrink-0">
+                            <button type="button" id="qty-minus" class="text-ash hover:text-clay font-bold text-base px-2 cursor-pointer">-</button>
+                            <input id="quantity" type="number" min="1" max="99" step="1" value="1" inputmode="numeric" aria-label="Quantity" class="w-10 border-0 p-0 text-center font-bold text-sm font-mono focus:outline-none">
+                            <button type="button" id="qty-plus" class="text-ash hover:text-clay font-bold text-base px-2 cursor-pointer">+</button>
+                        </div>
+
+                        <!-- ADD TO CART BUTTON -->
+                        <button type="button" id="cart-toggle-btn" class="order-3 sm:order-2 w-full sm:w-auto sm:flex-1 h-12 min-h-[48px] bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] font-bold text-sm uppercase tracking-wider rounded-xl shadow-md transition duration-300 flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-cart-shopping text-xs"></i> Add to Cart
+                        </button>
+
+                        <!-- WISHLIST BUTTON -->
+                        <button type="button" id="single-wishlist-btn" class="order-2 sm:order-3 wishlist-toggle-btn h-12 w-12 rounded-xl bg-white hover:bg-rose-50 border border-[#DCD3BA] shadow-xs flex items-center justify-center transition-all cursor-pointer group/wish shrink-0" title="Add to Wishlist" aria-label="Add to Wishlist">
+                            <i class="fa-regular fa-heart text-base text-stone-400 group-hover/wish:text-rose-600 transition-colors"></i>
+                        </button>
+                    </div>
+
+                    <!-- ACCORDION TABS: BENEFITS, USAGE, INGREDIENTS -->
+                    <div class="border-t border-[#ECE4CE] pt-4 space-y-3">
+                        <details class="group py-3 border-b border-[#ECE4CE]" open>
+                            <summary class="flex justify-between items-center font-sans font-semibold text-sm text-ink cursor-pointer list-none">
+                                <span>Product Overview &amp; Story</span>
+                                <span class="transition group-open:rotate-45 text-clay"><i class="fa-solid fa-plus text-xs"></i></span>
+                            </summary>
+                            <p id="product-details" class="text-xs text-ash mt-2 leading-relaxed">Loading details...</p>
+                        </details>
+                        <details class="group py-3 border-b border-[#ECE4CE]">
+                            <summary class="flex justify-between items-center font-sans font-semibold text-sm text-ink cursor-pointer list-none">
+                                <span>Key Benefits</span>
+                                <span class="transition group-open:rotate-45 text-clay"><i class="fa-solid fa-plus text-xs"></i></span>
+                            </summary>
+                            <p id="product-benefits" class="text-xs text-ash mt-2 leading-relaxed">Loading benefits...</p>
+                        </details>
+                        <details class="group py-3 border-b border-[#ECE4CE]">
+                            <summary class="flex justify-between items-center font-sans font-semibold text-sm text-ink cursor-pointer list-none">
+                                <span>How to Use</span>
+                                <span class="transition group-open:rotate-45 text-clay"><i class="fa-solid fa-plus text-xs"></i></span>
+                            </summary>
+                            <p id="product-usage" class="text-xs text-ash mt-2 leading-relaxed">Loading usage...</p>
+                        </details>
+                        <details class="group py-3 border-b border-[#ECE4CE]">
+                            <summary class="flex justify-between items-center font-sans font-semibold text-sm text-ink cursor-pointer list-none">
+                                <span>Full Ingredients List</span>
+                                <span class="transition group-open:rotate-45 text-clay"><i class="fa-solid fa-plus text-xs"></i></span>
+                            </summary>
+                            <p id="product-ingredients" class="text-xs text-ash mt-2 leading-relaxed">Loading ingredients...</p>
+                        </details>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- REVIEWS & RATINGS SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-12">
+            <div class="bg-white p-6 sm:p-10 rounded-2xl shadow-sm border border-[#ECE4CE]">
+                <h2 class="text-2xl sm:text-3xl font-serif font-semibold text-ink mb-2">Verified Customer Reviews for This Formula</h2>
+               
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Left Side: Review Form -->
+                    <div class="md:col-span-1 border-b md:border-b-0 md:border-r border-[#ECE4CE] pb-6 md:pb-0 md:pr-8">
+                        <h3 class="text-md font-semibold text-ink mb-4">Share Your Skincare Experience With Us</h3>
+                        <form id="review-form" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-ash uppercase tracking-wider mb-2">Your Name</label>
+                                <input type="text" id="review-username" required class="w-full border border-[#DCD3BA] rounded-lg px-3 py-2 text-sm bg-parchment/30 focus:outline-none focus:border-clay">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-ash uppercase tracking-wider mb-2">Your Rating</label>
+                                <div class="flex gap-2 text-xl text-[#F59E0B]" id="star-rating-selector">
+                                    <i class="fa-regular fa-star cursor-pointer star-btn" data-value="1"></i>
+                                    <i class="fa-regular fa-star cursor-pointer star-btn" data-value="2"></i>
+                                    <i class="fa-regular fa-star cursor-pointer star-btn" data-value="3"></i>
+                                    <i class="fa-regular fa-star cursor-pointer star-btn" data-value="4"></i>
+                                    <i class="fa-regular fa-star cursor-pointer star-btn" data-value="5"></i>
+                                </div>
+                                <input type="hidden" id="review-rating-value" value="0" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-ash uppercase tracking-wider mb-2">Review Comments</label>
+                                <textarea id="review-comment" rows="4" required class="w-full border border-[#DCD3BA] rounded-lg px-3 py-2 text-sm bg-parchment/30 focus:outline-none focus:border-clay" placeholder="Share your experience with this product..."></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] py-2.5 font-semibold text-xs tracking-wider uppercase transition">
+                                Submit Review
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Right Side: Display Submitted Reviews -->
+                    <div class="md:col-span-2 space-y-6" id="reviews-list-container">
+                        <h3 class="text-md font-semibold text-ink mb-4">What Customers Say About This Product</h3>
+                        <div class="text-sm text-ash italic" id="no-reviews-msg">No reviews yet for this product. Be the first to share your thoughts!</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ PRODUCT FAQ SECTION ============ -->
+        <section id="product-faq-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+            <div class="max-w-2xl mx-auto text-center mb-8 sm:mb-12">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-[3px] bg-[#E8DEC8] text-[#3B2418] text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase border border-[#3B2418]/10 mb-2.5 select-none">
+                    <i class="fa-solid fa-circle-question text-[#205D96]"></i> Frequently Asked Questions
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-heading font-bold text-[#3B2418] leading-tight">
+                    How to Use, Key Ingredients &amp; Skincare FAQs
+                </h2>
+                <p class="text-xs sm:text-sm text-[#3B2418]/70 mt-1.5 font-body">
+                    Have questions about usage, ingredients, or daily routines? Find fast answers below.
+                </p>
+            </div>
+
+            <div id="product-faq-list" class="faq-list-collapsible flex flex-col gap-3.5 sm:gap-4 text-left">
+                <!-- Dynamic FAQs rendered by product.js -->
+            </div>
+            <button id="product-faq-toggle" type="button" class="block mt-5 mx-auto px-6 py-2.5 rounded-full border border-[#3B2418]/20 text-sm font-semibold text-[#3B2418] hover:bg-[#E8DEC8] transition-colors" aria-expanded="false" hidden>
+                View More
+            </button>
+        </section>
+    </main>
+
+    <!-- FOOTER PLACEHOLDER -->
+    <div id="footer-placeholder"></div>
+
+    <!-- SCRIPTS -->
+    <script src="/js/include.min.js"></script>
+    <script id="alora-analytics-js" src="/js/analytics.min.js" defer></script>
+    <script type="module" src="/js/navbar-interactions.min.js"></script>
+    <script type="module" src="/js/product.min.js"></script>
+    <script src="/js/cart.min.js"></script>
+    <script type="module" src="/js/app.min.js"></script>
+    <script type="module" src="/js/contacts.min.js"></script>
+    <script type="module" src="/js/lead.min.js"></script>
+</body>
+</html>
