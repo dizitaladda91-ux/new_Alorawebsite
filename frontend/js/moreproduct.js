@@ -890,6 +890,15 @@ function commitProductToCart(productId, actionBtnElement) {
     localStorage.setItem('glowCart', JSON.stringify(localCartArr));
     localStorage.setItem('glowRitualCartData', JSON.stringify(localCartArr));
     document.dispatchEvent(new Event('cartUpdated'));
+    window.trackMarketingEvent?.('AddToCart', {
+        content_type: 'product',
+        content_ids: [String(productId || targetNameText)],
+        contents: [{ id: String(productId || targetNameText), quantity: currentQtyVal, item_price: parsedPriceVal }],
+        content_name: targetNameText,
+        num_items: currentQtyVal,
+        value: parsedPriceVal * currentQtyVal,
+        currency: 'INR'
+    });
     const primary = JSON.parse(localStorage.getItem('glowCart') || '[]');
     const legacy = JSON.parse(localStorage.getItem('glowRitualCartData') || '[]');
     const total = (Array.isArray(primary) && primary.length > 0 ? primary : legacy).reduce((t, it) => t + (parseInt(it.qty || it.qtyCountOrderMetric || 0) || 0), 0);

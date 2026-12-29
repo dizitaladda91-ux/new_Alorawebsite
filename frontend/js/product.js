@@ -81,7 +81,7 @@ async function loadProductDetails() {
         const sendViewContent = () => {
             if (window._aloraViewContentSentForProduct) return;
             if (typeof window.trackMarketingEvent !== 'function') return;
-            if (localStorage.getItem('alora_cookie_consent') !== 'granted') return;
+            if (localStorage.getItem('alora_cookie_consent') === 'denied') return;
             window._aloraViewContentSentForProduct = true;
             window.trackMarketingEvent('ViewContent', viewContentPayload, viewContentEventId);
         };

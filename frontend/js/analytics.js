@@ -62,6 +62,13 @@ if (analyticsSafeUrl.searchParams.has('token')) {
     const readCookie = (name) => document.cookie.split('; ').find((part) => part.startsWith(`${name}=`))?.slice(name.length + 1) || '';
     const apiBase = typeof window.BASE_URL === 'string' ? window.BASE_URL : '';
     const { customerEmail, customerPhone } = getMetaCustomerMatchFields();
+    let fbc = readCookie('_fbc');
+    if (!fbc) {
+      const fbclid = new URLSearchParams(window.location.search).get('fbclid');
+      if (fbclid) {
+        fbc = `fb.1.${Date.now()}.${fbclid}`;
+      }
+    }
     fetch(`${apiBase}/api/analytics/meta-event`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -73,7 +80,7 @@ if (analyticsSafeUrl.searchParams.has('token')) {
         eventParams,
         eventSourceUrl: window.location.href,
         fbp: readCookie('_fbp'),
-        fbc: readCookie('_fbc'),
+        fbc,
         ...(customerEmail ? { customerEmail } : {}),
         ...(customerPhone ? { customerPhone } : {})
       })
@@ -394,7 +401,11 @@ if (analyticsSafeUrl.searchParams.has('token')) {
 
     startMeasurement(measurementConfig);
     if (consent !== 'granted') {
-      showCookieConsentBanner();
+      if (document.body) {
+        showCookieConsentBanner();
+      } else {
+        document.addEventListener('DOMContentLoaded', () => showCookieConsentBanner(), { once: true });
+      }
     }
   }
 
@@ -407,12 +418,5 @@ if (analyticsSafeUrl.searchParams.has('token')) {
     initAnalytics();
   };
 
-  // Start consent-aware tracking as soon as the document is parsed. Pixel
-  // download remains asynchronous, but PageView no longer waits for full load
-  // or an idle callback on ad landing pages.
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAnalytics, { once: true });
-  } else {
-    initAnalytics();
-  }
+  initAnalytics();
 })();

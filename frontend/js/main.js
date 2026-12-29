@@ -416,6 +416,18 @@ function addToCart(id, name, price, img, qty = 1, size = 'Standard', mrp = 0) {
     localStorage.setItem('glowRitualCartData', JSON.stringify(cart));
     document.dispatchEvent(new Event('cartUpdated'));
     updateHeaderCartCount();
+    const numericPrice = Number(price) || 0;
+    const numericQty = Math.max(1, Number(qty) || 1);
+    const cleanContentId = String(id || '').replace(/-[^-]+$/, '') || String(id || name || '');
+    window.trackMarketingEvent?.('AddToCart', {
+        content_type: 'product',
+        content_ids: [cleanContentId],
+        contents: [{ id: cleanContentId, quantity: numericQty, item_price: numericPrice }],
+        content_name: String(name || 'Product'),
+        num_items: numericQty,
+        value: numericPrice * numericQty,
+        currency: 'INR'
+    });
 }
 function updateHeaderCartCount() {
     let cart = [];

@@ -416,17 +416,22 @@ document.addEventListener("submit", async (e) => {
 });
 window.loadGtmScript = loadGtmScript;
 
-const initNonCriticalServices = () => {
-    initGoogleTagManager();
-    trackReferralFromUrl();
+const ensureAnalyticsScript = () => {
     if (!document.getElementById("alora-analytics-js")) {
         const s = document.createElement("script");
         s.id = "alora-analytics-js";
         s.src = (location.protocol === "file:") ? "./js/analytics.min.js" : "/js/analytics.min.js";
-        document.body.appendChild(s);
+        (document.head || document.body).appendChild(s);
     }
 };
 
+const initNonCriticalServices = () => {
+    initGoogleTagManager();
+    trackReferralFromUrl();
+    ensureAnalyticsScript();
+};
+
+ensureAnalyticsScript();
 loadAllPartials();
 
 if ('requestIdleCallback' in window) {
