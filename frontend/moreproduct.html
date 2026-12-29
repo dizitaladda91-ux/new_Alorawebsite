@@ -13,7 +13,6 @@
     <link rel="icon" type="image/x-icon" href="./static/favicon.ico">
     <link rel="canonical" href="https://www.aloraradiance.com/products" />
 
-    <!-- 🟢 Googlebot Compliant JSON-LD Schema for Shop Page -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -333,10 +332,8 @@
 </head>
 <body class="bg-parchment text-[#3B2418] font-sans antialiased min-h-screen flex flex-col justify-between">
 
-    <!-- NAV Placeholder -->
     <div id="navbar-placeholder"></div>
 
-    <!-- SUB-BAR -->
     <div class="bg-[#FAF7F2] border-b border-[#ECE6D9]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5">
             <div class="space-y-1">
@@ -354,7 +351,6 @@
 
     <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 flex-grow">
 
-        <!-- Mobile Filter Toggle Bar -->
         <div class="lg:hidden flex items-center justify-between gap-3 mb-3 bg-white border border-[#ECE6D9] px-3.5 py-2.5 rounded-2xl shadow-2xs">
             <span class="text-xs font-bold tracking-wide text-[#3B2418] flex items-center gap-2 font-sans">
                 <i class="fa-solid fa-sliders text-[#1F4E8C]"></i> Filter &amp; Sort
@@ -365,11 +361,8 @@
         </div>
 
         <div class="flex flex-col lg:flex-row gap-8">
-            <!-- Mobile Filter Backdrop -->
             <div id="filter-backdrop" class="fixed inset-0 bg-[#3B2418]/60 z-[9998] hidden opacity-0 transition-opacity duration-300 lg:hidden"></div>
-            <!-- Sidebar Filters (Slide-over sidebar on mobile, sticky sidebar on desktop) -->
             <aside id="filter-sidebar" class="fixed inset-y-0 left-0 z-[9999] w-[88vw] max-w-sm h-full overflow-y-auto bg-[#FFFDF9] px-5 pb-0 pt-0 shadow-2xl border-r border-[#ECE6D9] -translate-x-full transition-transform duration-300 ease-out hidden lg:block lg:static lg:z-auto lg:rounded-3xl lg:max-h-none lg:overflow-visible lg:border lg:translate-x-0 lg:w-64 lg:flex-shrink-0 lg:shadow-xl lg:h-fit lg:p-6">
-                <!-- Filter Content -->
                 <div id="filter-content" class="space-y-5">
 
                     <div class="sticky top-0 z-10 -mx-5 px-5 pt-4 pb-3.5 bg-[#FFFDF9] border-b border-[#ECE6D9] flex items-center justify-between gap-2 lg:static lg:mx-0 lg:px-0 lg:pt-0">
@@ -427,7 +420,6 @@
                         </div>
                     </div>
 
-                    <!-- Skin Type Filter Section -->
                     <div>
                         <label class="block text-[11px] font-extrabold text-[#3B2418]/80 uppercase tracking-widest mb-2 font-mono">Skin Type</label>
                         <div class="grid grid-cols-2 lg:grid-cols-1 gap-2">
@@ -458,7 +450,6 @@
                         </div>
                     </div>
 
-                    <!-- Skin Concerns Filter Section -->
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <label class="text-[11px] font-extrabold text-[#3B2418]/80 uppercase tracking-widest font-mono">Skin Concerns</label>
@@ -533,7 +524,6 @@
                     </div>
 
                 </div>
-                <!-- Mobile Sticky Apply CTA -->
                 <div class="lg:hidden sticky bottom-0 -mx-5 px-5 py-3.5 mt-5 bg-[#FFFDF9] border-t border-[#ECE6D9]">
                     <button type="button" onclick="document.getElementById('close-filter-btn')?.click()" class="w-full h-11 rounded-xl bg-[#3B2418] hover:bg-[#523322] text-[#F2EBDA] text-xs font-bold uppercase tracking-wider shadow-sm cursor-pointer transition">
                         Apply &amp; View Products
@@ -541,7 +531,6 @@
                 </div>
             </aside>
 
-            <!-- Product Grid Area (First on mobile via order-1) -->
             <section class="flex-1 order-1 lg:order-2">
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 mb-5 bg-white/95 border border-[#ECE6D9] px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl shadow-2xs">
                     <div class="flex items-center flex-wrap gap-2">
@@ -559,11 +548,9 @@
         </div>
     </main>
 
-    <!-- FOOTER & MODALS -->
     <div id="footer-placeholder"></div>
     <div id="lead-modal-container"></div>
 
-    <!-- CLEANED SCRIPTS (No Duplicate Imports) -->
     <script src="./js/alora-storefront-discount.min.js" async defer></script>
     <script src="./js/include.min.js"></script>
     <script type="module" src="./js/navbar-interactions.min.js"></script>

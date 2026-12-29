@@ -98,7 +98,6 @@ function renderTrackingDetails(order) {
     } catch {}
     container.innerHTML = `
         <div class="bg-white rounded-3xl border border-[#ECE4CE] shadow-sm p-6 sm:p-8 space-y-8">
-            <!-- Top Header Info -->
             <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-[#ECE4CE] pb-6">
                 <div>
                     <div class="flex items-center gap-3">
@@ -110,35 +109,29 @@ function renderTrackingDetails(order) {
                     <p class="text-xs text-ash mt-1">Placed on ${orderDate} &bull; Payment Verified</p>
                 </div>
             </div>
-            <!-- Stepper Timeline Progress Bar -->
             <div class="py-4">
                 <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-ash mb-6">Shipment Timeline</h3>
                 <div class="relative flex items-center justify-between max-w-2xl mx-auto px-4">
-                    <!-- Line Track -->
                     <div class="absolute left-8 right-8 top-1/2 -translate-y-1/2 h-1 bg-gray-200 -z-0"></div>
                     <div class="absolute left-8 top-1/2 -translate-y-1/2 h-1 bg-sage transition-all duration-500 -z-0" style="width: ${step4 ? '100%' : step3 ? '66%' : step2 ? '33%' : '0%'}"></div>
-                    <!-- Step 1: Placed -->
                     <div class="flex flex-col items-center gap-2 relative z-10">
                         <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shadow ${step1 ? 'bg-sage text-white' : 'bg-gray-200 text-gray-500'}">
                             <i class="fa-solid fa-check"></i>
                         </div>
                         <span class="text-[11px] font-semibold ${step1 ? 'text-ink' : 'text-ash'}">Order Placed</span>
                     </div>
-                    <!-- Step 2: Processing -->
                     <div class="flex flex-col items-center gap-2 relative z-10">
                         <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shadow ${step2 ? 'bg-sage text-white' : 'bg-gray-200 text-gray-500'}">
                             <i class="fa-solid fa-box"></i>
                         </div>
                         <span class="text-[11px] font-semibold ${step2 ? 'text-ink' : 'text-ash'}">Packed &amp; Verified</span>
                     </div>
-                    <!-- Step 3: Shipped -->
                     <div class="flex flex-col items-center gap-2 relative z-10">
                         <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shadow ${step3 ? 'bg-sage text-white' : 'bg-gray-200 text-gray-500'}">
                             <i class="fa-solid fa-truck-fast"></i>
                         </div>
                         <span class="text-[11px] font-semibold ${step3 ? 'text-ink' : 'text-ash'}">Out for Delivery</span>
                     </div>
-                    <!-- Step 4: Delivered -->
                     <div class="flex flex-col items-center gap-2 relative z-10">
                         <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shadow ${step4 ? 'bg-sage text-white' : 'bg-gray-200 text-gray-500'}">
                             <i class="fa-solid fa-house-chimney-check"></i>

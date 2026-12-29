@@ -1,4 +1,3 @@
-<!-- ALORA CHATBOT WIDGET (BENÉ) -->
 <style>
   #alora-chatbot-wrapper, #alora-chatbot-wrapper * { box-sizing: border-box; }
   #alora-chatbot-wrapper .bene-lang-btn, #alora-chatbot-wrapper .bene-quick-chip,
@@ -23,7 +22,6 @@
 </style>
 <div id="alora-chatbot-wrapper" class="fixed bottom-5 right-4 sm:right-5 z-[9998] max-w-[calc(100vw-2rem)] font-sans antialiased">
 
-    <!-- Floating Trigger Button with BENÉ AI Avatar -->
     <button id="alora-chat-trigger"
             onclick="window.toggleAloraChat()"
             class="relative flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 bg-[#3B2418] text-[#FAF7F2] rounded-full shadow-2xl hover:bg-[#2B1E16] hover:scale-105 active:scale-95 transition-all duration-300 group focus:outline-none border-2 border-[#E8A33D]">
@@ -42,18 +40,15 @@
             <span class="text-[10px] text-[#E8A33D] font-medium">Skincare Guide</span>
         </div>
 
-        <!-- Notification Pulse Indicator -->
         <span id="alora-chat-badge" class="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E8A33D] opacity-75"></span>
             <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-[#E8A33D] border-2 border-[#3B2418]"></span>
         </span>
     </button>
 
-    <!-- Floating Chat Modal Window -->
     <div id="alora-chat-modal"
          class="hidden fixed bottom-24 right-4 left-4 sm:left-auto sm:right-5 w-auto sm:w-[400px] max-w-[calc(100vw-2rem)] h-[590px] max-h-[calc(100dvh-8rem)] bg-[#FAF7F2] rounded-3xl shadow-2xl border border-[#3B2418]/15 flex-col overflow-hidden transition-all duration-300 transform scale-95 opacity-0 origin-bottom-right">
 
-        <!-- Header -->
         <div class="bg-[#3B2418] text-white px-4 py-3.5 flex items-center justify-between shadow-md border-b border-[#E8A33D]/30">
             <div class="flex items-center space-x-3">
                 <div class="relative">
@@ -80,7 +75,6 @@
             </div>
         </div>
 
-        <!-- Language Selector Bar -->
         <div class="px-4 py-2 bg-[#F2EBDA] border-b border-[#3B2418]/10 flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-[#3B2418]/75">Language</span>
             <div id="bene-lang-selector" class="inline-flex items-center bg-white rounded-full p-0.5 border border-[#3B2418]/15 shadow-2xs">
@@ -90,10 +84,8 @@
             </div>
         </div>
 
-        <!-- Chat Body Messages -->
         <div id="alora-chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3.5 bg-[#FAF7F2] text-[#3B2418] text-sm scroll-smooth">
 
-            <!-- Welcome Message -->
             <div class="flex items-start space-x-2.5">
                 <img src="/static/bene-avatar.jpg" alt="BENÉ" class="w-8 h-8 rounded-full object-cover border border-[#E8A33D] flex-shrink-0 mt-0.5 shadow-sm">
                 <div class="bg-white border border-[#3B2418]/10 p-3.5 rounded-2xl rounded-tl-none shadow-sm max-w-[85%]">
@@ -105,7 +97,6 @@
 
         </div>
 
-        <!-- Quick Suggestions Chips -->
         <div id="alora-quick-suggestions" class="px-3 py-2.5 bg-[#F2EBDA]/70 border-t border-[#3B2418]/10 flex items-center gap-1.5 overflow-x-auto scrollbar-none text-xs">
             <button onclick="window.sendAloraQuickQuery(window.getBeneQuickText('oily'))"
                     class="bene-quick-chip whitespace-nowrap px-3 py-1 bg-white border border-[#E8A33D] text-[#2B1E16] font-semibold rounded-full hover:bg-[#E8A33D] transition-all shadow-2xs cursor-pointer">
@@ -125,7 +116,6 @@
             </button>
         </div>
 
-        <!-- Footer Input Form -->
         <form id="alora-chat-form" onsubmit="window.handleAloraChatSubmit(event)" class="p-3 bg-white border-t border-[#3B2418]/10 flex items-center space-x-2">
             <input type="text"
                    id="alora-chat-input"

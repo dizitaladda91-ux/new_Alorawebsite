@@ -137,31 +137,25 @@ async function renderBlogCards(requestedPage = null, forceClientFetch = false) {
                 const postUrl = `/blog/${encodeURIComponent(String(post.slug || '').trim())}`;
                 const cardHTML = `
                     <article class="bg-white rounded-3xl shadow-sm border border-slate-200/80 flex flex-col justify-between transition-all duration-300 hover:shadow-xl hover:-translate-y-1 group relative overflow-hidden">
-                        <!-- Top Image Area: Full-Bleed Edges (Left, Right & Top) -->
                         <div class="relative w-full aspect-[16/9] overflow-hidden bg-slate-100 block">
                             <img src="${escapeHtml(absoluteCoverImage)}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onerror="this.onerror=null; this.src='./static/logo2.png'">
-                            <!-- Category Badge Pill in Upper Left Corner -->
                             <div style="position: absolute; top: 12px; left: 12px; z-index: 10;">
                                 <span style="background-color: rgba(255, 255, 255, 0.95); color: #152219; border: 1.5px solid #800000; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); letter-spacing: 0.025em; display: inline-block;">
                                     ${categoryName}
                                 </span>
                             </div>
                         </div>
-                        <!-- Card Content Section (Internal Padding Below Full-Edge Cover) -->
                         <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-3">
                             <div>
-                                <!-- Rich Maroon Title -->
                                 <h3 class="text-lg sm:text-xl font-bold font-sans leading-snug text-[#800000] group-hover:text-[#8B0000] transition-colors duration-200 line-clamp-2 mb-2">
                                     <a href="${postUrl}" class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#800000]">
                                     ${safeTitle}
                                     </a>
                                 </h3>
-                                <!-- Description Snippet -->
                                 <p class="text-xs sm:text-sm text-slate-600 font-sans leading-relaxed line-clamp-3">
                                     ${snippetText}
                                 </p>
                             </div>
-                            <!-- Footer Bar: Publisher | Date & Read More Button -->
                             <div class="pt-3 border-t border-slate-100 flex items-center justify-between mt-auto">
                                 <span class="text-xs font-bold text-[#800000] tracking-wide">
                                     ${publisherName} | ${escapeHtml(formattedDate)}

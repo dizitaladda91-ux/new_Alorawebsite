@@ -69,13 +69,10 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
 
-            <!-- Left Side: Cart Items -->
             <div class="lg:col-span-2 space-y-4">
 
-                <!-- Dynamic Cart Items injected here -->
                 <div id="cart-items-list" class="space-y-4"></div>
 
-                <!-- Empty State -->
                 <div id="empty-cart-state" class="hidden bg-white rounded-2xl p-14 text-center border border-[#ECE4CE] shadow-sm">
                     <div class="w-16 h-16 bg-sage-light rounded-full flex items-center justify-center mx-auto mb-5 text-sage">
                         <i class="fa-solid fa-basket-shopping text-2xl"></i>
@@ -87,7 +84,6 @@
                     </a>
                 </div>
 
-                <!-- Delivery Guarantees Badges -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
                     <div class="flex items-center gap-3 bg-white p-4 rounded-xl border border-[#ECE4CE]">
                         <div class="w-9 h-9 rounded-full bg-sage/15 text-sage flex items-center justify-center shrink-0">
@@ -118,9 +114,7 @@
                     </div>
                 </div>
 
-                <!-- ============ EXPLORE OUR MORE PRODUCTS SLIDER (INLINE LEFT COLUMN) ============ -->
                 <div id="more-products-section" class="mt-6 bg-gradient-to-b from-[#FBF8F3] via-white to-[#FBF8F3] rounded-3xl p-4 sm:p-6 border border-amber-900/10 shadow-sm relative overflow-hidden">
-                    <!-- Header Bar -->
                     <div class="flex items-center justify-between gap-2 mb-4">
                         <div>
                             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100/80 text-[#205D96] text-[10px] font-bold tracking-widest uppercase border border-amber-300/40 mb-1">
@@ -131,7 +125,6 @@
                             </h3>
                         </div>
 
-                        <!-- Navigation Arrows -->
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button id="cart-prev-btn" aria-label="Previous Products" 
                                 class="w-8 h-8 rounded-full bg-white hover:bg-[#E3F1FF] text-slate-800 flex items-center justify-center border border-amber-900/15 shadow-sm transition active:scale-95 hover:scale-105">
@@ -144,19 +137,15 @@
                         </div>
                     </div>
 
-                    <!-- Product Cards Carousel Track -->
                     <div class="overflow-hidden relative w-full rounded-2xl">
                         <div id="cart-product-slider" class="flex gap-3 sm:gap-4 transition-transform duration-500 ease-out py-1">
-                            <!-- Dynamic Product Cards Loading Here -->
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Side: Summary & Checkout Forms -->
             <div id="summary-panel" class="space-y-6">
 
-                <!-- 🚀 DELIVERY DETAILS FORM -->
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-[#ECE4CE]">
                     <h3 id="checkout-details-title" class="text-xs font-bold text-ash uppercase tracking-[0.2em] mb-3 flex items-center gap-2">
                         <i class="fa-solid fa-truck text-clay"></i> Delivery details
@@ -190,7 +179,6 @@
                     </div>
                 </div>
 
-                <!-- Coupon Apply Section -->
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-[#ECE4CE]">
                     <h3 class="text-xs font-bold text-ash uppercase tracking-[0.2em] mb-3">Apply Coupon</h3>
                     <div class="flex gap-2">
@@ -206,7 +194,6 @@
                     <div class="mt-4 pt-3 border-t border-dashed border-[#E3D9BC]">
                         <p class="text-[11px] text-ash font-semibold uppercase tracking-wider mb-2">Available Coupons</p>
 
-                        <!-- ❄️ WINTER30 Coupon -->
                         <button onclick="autoFillCoupon('WINTER30')" class="w-full flex justify-between items-center bg-amber-100/80 hover:bg-amber-100 border-2 border-amber-500/70 p-3 rounded-xl transition group mb-2 text-left shadow-xs">
                             <span>
                                 <span class="flex items-center gap-2">
@@ -218,7 +205,6 @@
                             <i class="fa-solid fa-circle-plus text-[#205D96] group-hover:scale-110 transition text-base"></i>
                         </button>
 
-                        <!-- ✨ ALORA15 Coupon -->
                         <button onclick="autoFillCoupon('ALORA15')" class="w-full flex justify-between items-center bg-amber-100/60 hover:bg-amber-100 border border-amber-400/60 p-3 rounded-xl transition group mb-2 text-left">
                             <span>
                                 <span class="flex items-center gap-2">
@@ -232,7 +218,6 @@
                     </div>
                 </div>
 
-                <!-- Bill Details Section -->
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-[#ECE4CE]">
                     <h2 class="text-sm font-bold text-ink uppercase tracking-wider mb-4 border-b border-[#ECE4CE] pb-3">Bill Details</h2>
                     <div class="space-y-3 text-sm">
@@ -331,7 +316,6 @@
         </div>
     </div>
 
-    <!-- Scripts -->
     <script src="./js/diwali-mode.min.js"></script>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script src="./js/include.min.js"></script>

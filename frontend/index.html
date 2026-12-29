@@ -18,7 +18,6 @@
 
 
 
-    <!-- 🟢 Googlebot & Search Engine Compliant JSON-LD Schemas -->
     <script id="dynamic-json-ld" type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -302,7 +301,6 @@
     }
     </script>
 
-    <!-- Preconnect & DNS-Prefetch to Font & CDN Domains -->
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="dns-prefetch" href="https://res.cloudinary.com">
 
@@ -1167,11 +1165,8 @@
 <body style="background-color: #F2EBDA;" class="bg-parchment font-sans text-[#3B2418] antialiased">
 
    <div id="navbar-placeholder" class="w-full">
-<!-- announcement bar & navbar.html -->
-<!-- ============ TOP INFINITE MOVING TICKER ANNOUNCEMENT BAR (DEEP BROWN) ============ -->
 <div style="background-color: #3B2418 !important; color: #F2EBDA !important;" class="top-ticker-bar w-full py-2.5 px-0 shadow-md border-b border-[#3B2418]/50 relative z-30 overflow-hidden min-h-[40px] flex items-center select-none">
     <div class="animate-top-ticker flex items-center whitespace-nowrap">
-        <!-- Loop Item Group 1 -->
         <div class="flex items-center gap-8 px-4 text-xs sm:text-[13px] font-medium tracking-wide">
             <span class="inline-flex items-center gap-2" style="color: #F2EBDA !important;">
                 <span>Thoughtful skincare for radiant, healthy skin</span>
@@ -1193,7 +1188,6 @@
             </span>
             <span class="ticker-star text-[11px] opacity-75" style="color: #D98E2B !important;">✦</span>
         </div>
-        <!-- Loop Item Group 2 (Duplicate for Seamless Infinite Scroll) -->
         <div class="flex items-center gap-8 px-4 text-xs sm:text-[13px] font-medium tracking-wide">
             <span class="inline-flex items-center gap-2" style="color: #F2EBDA !important;">
                 <span>Thoughtful skincare for radiant, healthy skin</span>
@@ -1220,7 +1214,6 @@
 <nav class="bg-[#F2EBDA] text-[#3B2418] sticky top-0 z-50 border-b border-[#3B2418]/10 transition-colors">
   <div class="w-full px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 flex items-center justify-between relative">
 
-    <!-- Left: Brand Logo (Alora Official Graphic Logo) -->
     <div class="flex items-center gap-4 sm:gap-6">
       <button id="menu-btn" onclick="window.openMobileDrawer(event)" type="button" class="lg:hidden text-2xl text-[#3B2418] focus:outline-none p-1.5 cursor-pointer relative z-10" aria-label="Open Menu">
         <svg class="w-6 h-6 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
@@ -1231,12 +1224,10 @@
       </a>
     </div>
 
-    <!-- Center/Right: Desktop Menu Links (Bigger, Clear, DM Sans) -->
     <div class="hidden lg:flex items-center">
       <ul class="flex items-center gap-3.5 xl:gap-5 text-[12px] lg:text-[13px] xl:text-[14px] font-semibold tracking-wide uppercase text-[#3B2418] whitespace-nowrap">
         <li><a href="/" class="hover:text-[#A0522D] transition-colors py-1">HOME</a></li>
 
-        <!-- PRODUCTS DROPDOWN (Product-Wise Categories) -->
         <li class="relative group/products py-2">
           <a href="/products" class="inline-flex items-center gap-1 hover:text-[#A0522D] transition-colors py-1 cursor-pointer">
             <span>PRODUCTS</span>
@@ -1263,7 +1254,6 @@
           </div>
         </li>
 
-        <!-- SKIN TYPE DROPDOWN -->
         <li class="relative group/skintype py-2">
           <a href="/products" class="inline-flex items-center gap-1 hover:text-[#A0522D] transition-colors py-1 cursor-pointer">
             <span>SKIN TYPE</span>
@@ -1299,7 +1289,6 @@
           </div>
         </li>
 
-        <!-- CONCERN DROPDOWN -->
         <li class="relative group/concern py-2">
           <a href="/products" class="inline-flex items-center gap-1 hover:text-[#A0522D] transition-colors py-1 cursor-pointer">
             <span>CONCERNS</span>
@@ -1362,15 +1351,12 @@
       </ul>
     </div>
 
-    <!-- Right: Actions Container (Search, Cart, Login) -->
     <div id="nav-auth-container" class="flex items-center gap-3 sm:gap-4 text-[#3B2418]">
 
-      <!-- Search Button -->
       <button id="search-open-btn" type="button" aria-label="Search products" title="Search products" class="p-2 text-[#3B2418] hover:text-[#A0522D] transition cursor-pointer flex items-center justify-center">
         <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
       </button>
 
-      <!-- Floating Overlay Search Bar -->
       <div id="search-container" class="hidden absolute top-full left-0 right-0 w-full bg-[#F2EBDA] p-4 shadow-lg border-b border-[#3B2418]/15 z-50 flex items-center justify-between gap-3 px-4 md:px-8">
         <div class="relative w-full max-w-2xl mx-auto flex items-center">
           <input type="text" placeholder="Search products..." id="search-input" class="w-full text-sm text-[#3B2418] bg-[#E8DEC8] border border-[#3B2418]/20 rounded px-4 py-2 pr-10 focus:outline-none focus:border-[#D98E2B]" autocomplete="off">
@@ -1379,13 +1365,11 @@
         </div>
       </div>
 
-      <!-- Cart Section -->
       <a href="./cart.html" aria-label="Shopping Cart" title="Shopping Cart" class="p-2 text-[#3B2418] hover:text-[#A0522D] transition relative flex items-center justify-center">
         <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
         <span id="global-cart-badge" class="absolute -top-1 -right-1 bg-[#8EC5FF] text-[#3B2418] text-[10px] font-bold leading-none w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#F2EBDA]">0</span>
       </a>
 
-      <!-- Dynamic Auth Section -->
       <div id="auth-actions" class="flex items-center">
         <a href="./login.html" aria-label="User Account Login" title="User Account Login" class="p-2 text-[#3B2418] hover:text-[#A0522D] transition flex items-center justify-center">
           <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -1397,7 +1381,6 @@
 
   </div>
 
-  <!-- MOBILE MENU SLIDE-OVER DRAWER -->
   <div id="mobile-menu" onclick="if(event.target===this) window.closeMobileDrawer(event)" class="fixed inset-0 bg-[#3B2418]/60 z-[9999] hidden opacity-0 transition-opacity duration-300 pointer-events-none">
     <div id="mobile-menu-drawer" class="fixed top-0 left-0 w-72 bg-[#F2EBDA] h-full shadow-2xl p-6 flex flex-col justify-between transform -translate-x-full transition-transform duration-300 ease-in-out z-[10000] pointer-events-auto border-r border-[#3B2418]/10">
       <div>
@@ -1412,7 +1395,6 @@
           <li><a href="/" class="flex items-center min-h-[44px] py-2 hover:text-[#A0522D]">Home</a></li>
           <li><a href="/products" class="flex items-center min-h-[44px] py-2 hover:text-[#A0522D]">Products</a></li>
 
-          <!-- Mobile Skin Type Accordion -->
           <li>
             <button type="button" onclick="window.toggleMobileAccordion('mobile-skintype-submenu', this)" class="w-full flex items-center justify-between min-h-[44px] py-2 text-left uppercase hover:text-[#A0522D] cursor-pointer">
               <span>Skin Type</span>
@@ -1428,7 +1410,6 @@
             </ul>
           </li>
 
-          <!-- Mobile Concerns Accordion -->
           <li>
             <button type="button" onclick="window.toggleMobileAccordion('mobile-concern-submenu', this)" class="w-full flex items-center justify-between min-h-[44px] py-2 text-left uppercase hover:text-[#A0522D] cursor-pointer">
               <span>Concerns</span>
@@ -1470,7 +1451,6 @@
 
 <div class="hero-slider-container flex w-full relative group shadow-xs overflow-hidden">
 
-    <!-- Slider Track: Hero Carousel Banners -->
     <div id="slider-track" class="flex items-stretch w-full h-full transition-transform duration-700 ease-in-out">
         <a href="/product/daily-glow-duo" class="hero-slide-link relative w-full shrink-0 block bg-[#F2EBDA]">
             <img src="./static/Banner 1.webp" alt="Alora Radiance Winter Sale - Travel Essentials Kit" width="2461" height="768" fetchpriority="high" loading="eager" decoding="async" class="hero-desk-img">
@@ -1505,14 +1485,11 @@
 
   <h1 class="sr-only">Gentle Everyday Natural Skincare India | Alora Radiance</h1>
 
-  <!-- ============ FEATURED PRODUCTS COLLECTION ============ -->
-      <!-- ============ CATEGORIES CIRCLE NAVIGATION ============ -->
   <section id="category-circles-section" class="w-full bg-[#FAF7F2] border-b border-[#3B2418]/10 py-6 sm:py-9">
       <div class="w-full px-4 sm:px-6 lg:px-8">
           <div class="w-full">
               <div class="grid grid-cols-3 gap-y-5 gap-x-3 justify-items-center sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-8 md:gap-12 lg:gap-16 py-2">
                   
-                  <!-- 1. Face -->
                   <a href="/products?category=face" class="flex flex-col items-center group shrink-0 snap-start text-center focus:outline-none" aria-label="Face">
                       <div class="relative flex flex-col items-center">
                           <div class="w-20 h-20 sm:w-20 sm:h-20 md:w-24 md:h-24 lg:w-28 lg:h-28 rounded-full border-2 border-[#3B2418]/25 group-hover:border-[#205D96] transition-all duration-300 shadow-sm group-hover:shadow-md group-hover:scale-105 flex items-center justify-center overflow-hidden">
@@ -1522,7 +1499,6 @@
                       <span class="mt-2.5 text-xs sm:text-sm font-bold text-[#3B2418] group-hover:text-[#205D96] transition-colors whitespace-nowrap">Face</span>
                   </a>
 
-                  <!-- 2. Body -->
                   <a href="/products?category=body" class="flex flex-col items-center group shrink-0 snap-start text-center focus:outline-none" aria-label="Body">
                       <div class="relative flex flex-col items-center">
                           <div class="w-20 h-20 sm:w-20 sm:h-20 md:w-24 md:h-24 lg:w-28 lg:h-28 rounded-full border-2 border-[#3B2418]/25 group-hover:border-[#205D96] transition-all duration-300 shadow-sm group-hover:shadow-md group-hover:scale-105 flex items-center justify-center overflow-hidden">
@@ -1532,7 +1508,6 @@
                       <span class="mt-2.5 text-xs sm:text-sm font-bold text-[#3B2418] group-hover:text-[#205D96] transition-colors whitespace-nowrap">Body</span>
                   </a>
 
-                  <!-- 3. Combos -->
                   <a href="/products?category=combo" class="flex flex-col items-center group shrink-0 snap-start text-center focus:outline-none" aria-label="Combos">
                       <div class="relative flex flex-col items-center">
                           <div class="w-20 h-20 sm:w-20 sm:h-20 md:w-24 md:h-24 lg:w-28 lg:h-28 rounded-full border-2 border-[#3B2418]/25 group-hover:border-[#205D96] transition-all duration-300 shadow-sm group-hover:shadow-md group-hover:scale-105 flex items-center justify-center overflow-hidden">
@@ -1547,7 +1522,6 @@
       </div>
   </section>
 
-  <!-- ============ BEST SELLERS COLLECTION ============ -->
   <style>
     :root {
       --alora-bg: #F2EBDA;              /* page/section background (warm cream) */
@@ -1626,7 +1600,6 @@
   <section id="featured" class="bestseller-fade-up w-full py-10 sm:py-16 scroll-mt-24 transition-colors">
       <div class="w-full px-4 sm:px-6 lg:px-8">
           
-          <!-- Top Header Bar -->
           <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-8 sm:mb-10">
               <div>
                   <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#FBF1CC] text-[#205D96] text-[11px] font-bold tracking-[0.15em] uppercase font-sans border border-[#FBF1CC] mb-2.5 shadow-2xs select-none">
@@ -1644,21 +1617,16 @@
               </div>
           </div>
 
-          <!-- Product Slider Container Wrapper -->
           <div class="relative group/featured-slider">
-              <!-- Left Arrow -->
               <button type="button" onclick="slideProducts('left')" class="bestseller-arrow-btn absolute -left-3 sm:-left-4 top-1/2 z-20 flex h-10 w-10 sm:h-11 sm:w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#8EC5FF] text-[#0F172A] shadow-md hover:bg-[#6FB3F5] focus:outline-none focus:ring-2 focus:ring-[#205D96] cursor-pointer" aria-label="Previous products" aria-controls="productSliderContainer">
                   <i class="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i>
               </button>
-              <!-- Right Arrow -->
               <button type="button" onclick="slideProducts('right')" class="bestseller-arrow-btn absolute -right-3 sm:-right-4 top-1/2 z-20 flex h-10 w-10 sm:h-11 sm:w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#8EC5FF] text-[#0F172A] shadow-md hover:bg-[#6FB3F5] focus:outline-none focus:ring-2 focus:ring-[#205D96] cursor-pointer" aria-label="Next products" aria-controls="productSliderContainer">
                   <i class="fa-solid fa-chevron-right text-sm" aria-hidden="true"></i>
               </button>
 
-              <!-- Product Slider Container -->
               <div id="productSliderContainer" class="overflow-x-auto w-full py-4 sm:py-5 scroll-smooth snap-x snap-mandatory no-scrollbar cursor-grab active:cursor-grabbing select-none">
                   <div id="productSliderWrapper" class="flex items-stretch gap-4 sm:gap-6">
-                      <!-- Skeletons (matched with new rounded-[20px] and layout) -->
                       <div class="w-full sm:w-[calc(50%-12px)] md:w-[calc(33.333%-16px)] lg:w-[calc(25%-18px)] flex-shrink-0 snap-center rounded-[20px] bg-white border border-[#3B2418]/10 p-4 min-h-[490px] animate-pulse flex flex-col justify-between">
                           <div class="w-full h-48 bg-slate-200/70 rounded-xl mb-3"></div>
                           <div class="h-4 bg-slate-200/70 rounded w-3/4 mb-2"></div>
@@ -1687,7 +1655,6 @@
               </div>
           </div>
 
-          <!-- Trust Points Bar Below Cards -->
           <div class="mt-8 sm:mt-12 pt-6 border-t border-[#3B2418]/10 grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-3.5 sm:gap-4 px-1 sm:px-0">
               <div class="flex items-center justify-start md:justify-center gap-2 text-left md:text-center text-xs sm:text-[13px] font-semibold text-[#0F172A]">
                   <span class="flex items-center justify-center w-6 h-6 rounded-full bg-[#FBF1CC] text-[#205D96] text-xs shrink-0">
@@ -1718,7 +1685,6 @@
       </div>
   </section>
 
-    <!-- ============ HERO BUNDLE HIGHLIGHT SECTION ============ -->
     <section id="offers" class="bundle-hero scroll-mt-24" aria-labelledby="bundle-hero-title">
         <img class="bundle-hero-image" src="./static/combo 1.png" alt="Hydration Duo skincare bundle" fetchpriority="high">
         <div class="bundle-hero-overlay" aria-hidden="true"></div>
@@ -1739,7 +1705,6 @@
         <div class="bundle-hero-chip"><span class="bundle-hero-dot" aria-hidden="true"></span>Hydration Duo · ₹1,399</div>
     </section>
 
-    <!-- ============ DISCOVER SKIN-LOVING INGREDIENTS ============ -->
     <section id="ingredients-discovery" class="w-full py-10 sm:py-16 scroll-mt-24" aria-labelledby="ingredients-discovery-heading">
         <div class="w-full px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5 mb-7 sm:mb-9">
@@ -1763,13 +1728,9 @@
         </div>
     </section>
 
-    <!-- ============ WATCH IT. LOVE IT. VIDEO REELS CAROUSEL SECTION ============ -->
-    <!-- NOTE: You can change the 'data-video-url' attribute on any card below to your desired video link (YouTube embed, Instagram Reel URL, or MP4 file) -->
 
-    <!-- ============ VIDEO SPOTLIGHT (WATCH IT. LOVE IT. - RESPONSIVE REEL CAROUSEL) ============ -->
 <section id="watch-it-love-it-section" class="w-full py-8 sm:py-12 relative overflow-hidden bg-transparent">
 
-    <!-- Section Header with Margins -->
     <div class="w-full px-4 sm:px-6 md:px-8 mb-4 sm:mb-5 flex flex-col items-center text-center">
         <div>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-[3px] bg-[#E8DEC8] text-[#3B2418] text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase border border-[#3B2418]/10 mb-2 select-none">
@@ -1778,7 +1739,6 @@
             <h2 class="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold text-[#3B2418] leading-tight">Watch It. Love It.</h2>
             <p class="text-xs sm:text-sm text-[#3B2418]/70 mt-1 font-body">Real skincare routines &amp; results in action. Click any card to watch.</p>
         </div>
-        <!-- Desktop Scroll Arrows -->
         <div class="hidden sm:flex items-center justify-center gap-2 shrink-0 mt-4">
             <a href="https://www.instagram.com/lifeataloraradiance/" target="_blank" rel="noopener noreferrer" aria-label="More on Instagram" class="homepage-social-link mr-2 inline-flex items-center gap-2 rounded-full border border-[#3B2418]/15 px-3 py-2 text-xs font-semibold transition hover:border-[#D98E2B]">
                 <i class="fa-brands fa-instagram" aria-hidden="true"></i>
@@ -1793,10 +1753,8 @@
         </div>
     </div>
 
-    <!-- Responsive carousel with symmetric gutters and viewport-based card widths -->
     <div id="watchItCarousel" class="flex overflow-x-auto scroll-smooth py-2 no-scrollbar snap-x snap-mandatory items-stretch cursor-grab active:cursor-grabbing select-none w-full">
 
-        <!-- Video Reel 1 -->
         <div class="reel-card-item shrink-0 snap-start group transition-all duration-300 hover:-translate-y-1">
             <div class="relative w-full aspect-[9/16] rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-[#3B2418]/12 bg-slate-900 cursor-pointer reel-video-trigger"
                  data-video-url="https://www.instagram.com/reel/Db003y_vnCo/?utm_source=ig_web_copy_link&stkn=MzRlODBiNWFlZA==" 
@@ -1818,7 +1776,6 @@
             </div>
         </div>
 
-        <!-- Video Reel 2 -->
         <div class="reel-card-item shrink-0 snap-start group transition-all duration-300 hover:-translate-y-1">
             <div class="relative w-full aspect-[9/16] rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-[#3B2418]/12 bg-slate-900 cursor-pointer reel-video-trigger"
                  data-video-url="https://www.instagram.com/reel/DcLflVtTzKL/?utm_source=ig_web_copy_link&stkn=MzRlODBiNWFlZA==" 
@@ -1840,7 +1797,6 @@
             </div>
         </div>
 
-        <!-- Video Reel 3 -->
         <div class="reel-card-item shrink-0 snap-start group transition-all duration-300 hover:-translate-y-1">
             <div class="relative w-full aspect-[9/16] rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-[#3B2418]/12 bg-slate-900 cursor-pointer reel-video-trigger"
                  data-video-url="https://www.instagram.com/reel/DcGaFCCoBWJ/?utm_source=ig_web_copy_link&stkn=MzRlODBiNWFlZA==" 
@@ -1862,7 +1818,6 @@
             </div>
         </div>
 
-        <!-- Video Reel 4 -->
         <div class="reel-card-item shrink-0 snap-start group transition-all duration-300 hover:-translate-y-1">
             <div class="relative w-full aspect-[9/16] rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-[#3B2418]/12 bg-slate-900 cursor-pointer reel-video-trigger"
                  data-video-url="https://www.instagram.com/reel/DcTSaQhJrsJ/?utm_source=ig_web_copy_link&stkn=MzRlODBiNWFlZA==" 
@@ -1884,7 +1839,6 @@
             </div>
         </div>
 
-        <!-- Video Reel 5 -->
         <div class="reel-card-item shrink-0 snap-start group transition-all duration-300 hover:-translate-y-1">
             <div class="relative w-full aspect-[9/16] rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-[#3B2418]/12 bg-slate-900 cursor-pointer reel-video-trigger"
                  data-video-url="https://www.instagram.com/reel/DcF7UytJq4c" 
@@ -1910,7 +1864,6 @@
 
 </section>
 
-    <!-- Video Modal Player -->
     <div id="watchItVideoModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md items-center justify-center p-4 transition-all">
         <div class="relative w-full max-w-lg bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-white/20">
             <div class="flex items-center justify-between px-5 py-3.5 bg-slate-900/90 border-b border-white/10 text-white">
@@ -2240,14 +2193,11 @@
         }
     </script>
 
-<!-- ============ GREEN INITIATIVE + SAFETY ============ -->
     <section id="how-we-make" class="bg-transparent py-4 sm:py-8 scroll-mt-24">
         <div class="w-full px-4 sm:px-6 lg:px-8">
 
-            <!-- ============ SUPER SAFE STANDARDS ============ -->
             <div class="w-full py-6 sm:py-12 text-center">
 
-                <!-- Section Header -->
                 <div class="max-w-2xl mx-auto mb-6 sm:mb-10">
                     <span class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-emerald-100/90 text-emerald-900 text-[11px] font-bold tracking-widest uppercase font-mono border border-emerald-300 shadow-xs mb-3">
                         Quality &amp; Transparency
@@ -2262,7 +2212,6 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 items-stretch gap-3 sm:gap-5">
 
-                            <!-- Card 1: 48-Hr Patch Tested -->
                             <div class="bg-gradient-to-b from-[#FFFDF9] via-white to-[#FFFDF9] p-4 sm:p-5 rounded-2xl border border-amber-900/15 shadow-sm hover:shadow-md transition-all duration-300 group text-left relative overflow-hidden flex flex-col justify-between">
                                 <div class="absolute -top-10 -right-10 w-20 h-20 bg-amber-400/15 rounded-full blur-lg pointer-events-none group-hover:bg-amber-400/30 transition-all"></div>
 
@@ -2278,7 +2227,6 @@
 
                             </div>
 
-                            <!-- Card 2: Licensed Manufacturing -->
                             <div class="bg-gradient-to-b from-[#FFFDF9] via-white to-[#FFFDF9] p-4 sm:p-5 rounded-2xl border border-amber-900/15 shadow-sm hover:shadow-md transition-all duration-300 group text-left relative overflow-hidden flex flex-col justify-between">
                                 <div class="absolute -top-10 -right-10 w-20 h-20 bg-emerald-400/15 rounded-full blur-lg pointer-events-none group-hover:bg-emerald-400/30 transition-all"></div>
 
@@ -2294,7 +2242,6 @@
 
                             </div>
 
-                            <!-- Card 3: Clean Botanical Formulas -->
                             <div class="bg-gradient-to-b from-[#FFFDF9] via-white to-[#FFFDF9] p-4 sm:p-5 rounded-2xl border border-amber-900/15 shadow-sm hover:shadow-md transition-all duration-300 group text-left relative overflow-hidden flex flex-col justify-between">
                                 <div class="absolute -top-10 -right-10 w-20 h-20 bg-amber-400/15 rounded-full blur-lg pointer-events-none group-hover:bg-amber-400/30 transition-all"></div>
 
@@ -2317,7 +2264,6 @@
 
 
 
-    <!-- ============= SKIN CONCERNS CATEGORIES ============= -->
     <section class="w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12 text-center">
 
 
@@ -2331,7 +2277,6 @@
 
             <div id="skin-concern-grid" class="grid grid-cols-2 md:grid-cols-4">
 
-                <!-- Card 1: Uneven Tone / Pigmentation -->
                 <a href="/products?concern=pigmentation" class="group block text-left">
                     <div class="relative mb-4 aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[#E8DEC8]">
                         <img src="./static/before and after image.webp" alt="Uneven skin tone before and after skincare" width="300" height="375" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
@@ -2342,7 +2287,6 @@
                     </span>
                 </a>
 
-                <!-- Card 2: Acne control -->
                 <a href="/products?concern=acne" class="group block text-left">
                     <div class="relative mb-4 aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[#E8DEC8]">
                         <img src="./static/faceskin2.webp" alt="Acne-prone skin close-up" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
@@ -2353,7 +2297,6 @@
                     </span>
                 </a>
 
-                <!-- Card 3: Oiliness / Oily Skin -->
                 <a href="/products?skinType=oily" class="group block text-left">
                     <div class="relative mb-4 aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[#E8DEC8]">
                         <img src="./static/faceskin3.webp" alt="Close-up of skin with visible pores" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
@@ -2364,7 +2307,6 @@
                     </span>
                 </a>
 
-                <!-- Card 4: Fine Lines & Firming / Anti-Ageing -->
                 <a href="/products?concern=anti-ageing" class="group block text-left">
                     <div class="relative mb-4 aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[#E8DEC8]">
                         <img src="./static/faceskin4.webp" alt="Close-up showing fine lines around the eye" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
@@ -2380,7 +2322,6 @@
 
 
 
-<!-- ============ GOOGLE CUSTOMER REVIEWS ============ -->
 <section id="reviews" class="scroll-mt-24" aria-labelledby="reviews-heading">
     <div class="reviews-container">
         <div class="reviews-header-row">
@@ -2558,7 +2499,6 @@
     </script>
 </section>
 
-    <!-- ============ LATEST BLOGS ============ -->
     <section id="latest-blogs-section" class="w-full bg-[#F2EBDA] py-12 sm:py-16" aria-labelledby="latest-blogs-heading">
         <div class="w-full px-4 sm:px-6 lg:px-8">
             <div class="mb-7 text-center sm:mb-9">
@@ -2581,18 +2521,14 @@
         </div>
     </section>
 
-    <!-- ============ FAQ SECTION (LOADED MODULARLY VIA FAQ-SECTION.HTML) ============ -->
     <div id="faq-placeholder"></div>
 
 </main>
 
-    <!-- ============ FOOTER ============ -->
   <div id="footer-placeholder"></div>
 
-  <!-- ============Popup Form to New Lead============ -->
    <div id="lead-modal-container"></div>
 
-    <!-- Lazy load heavy GSAP animation scripts on scroll/idle to save 3.5s main thread JS work -->
     <script>
         (function() {
             function loadGSAP() {

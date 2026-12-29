@@ -9,29 +9,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- 🔴 Dynamic SEO Meta Tags -->
     <title id="dynamic-title">Alora Radiance | Luxury Skincare & Beauty Guides</title>
     <meta id="dynamic-meta-desc" name="description" content="Discover dermatologist-tested skincare tips, ingredient spotlights, and natural beauty routines from Alora Radiance.">
     <meta id="dynamic-keywords" name="keywords" content="Alora Radiance, Skincare, Saffron, Niacinamide, Face Wash, Serum, Skin Barrier">
 
     <link rel="icon" type="image/x-icon" href="./static/favicon.ico">
-    <!-- 🟢 Canonical URL Tag -->
     <link id="dynamic-canonical" rel="canonical" href="https://www.aloraradiance.com/blog" />
 
-    <!-- 🟢 Publisher & Author Tags -->
     <meta id="dynamic-publisher" name="publisher" content="Alora Radiance">
     <meta id="dynamic-author" name="author" content="Alora Radiance">
 
-    <!-- 🟢 Robots Tag (Indexable) -->
     <meta name="robots" content="index, follow">
 
-    <!-- Open Graph (Social Previews) -->
     <meta id="og-title" property="og:title" content="Alora Radiance | Luxury Skincare & Beauty Guides">
     <meta id="og-desc" property="og:description" content="Discover dermatologist-tested skincare tips, ingredient spotlights, and natural beauty routines from Alora Radiance.">
     <meta id="og-image" property="og:image" content="https://www.aloraradiance.com/static/logo2.png">
     <meta id="og-url" property="og:url" content="https://www.aloraradiance.com/blog">
 
-    <!-- JSON-LD Schema Placeholder -->
     <script id="dynamic-json-ld" type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -47,7 +41,6 @@
 
     <link rel="stylesheet" href="./styles/tailwind.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- 🔴 Essential Custom Colors & Fonts Config for Layout & Footer -->
     <script>
     if (typeof tailwind !== 'undefined') tailwind.config = {
         theme: {
@@ -377,22 +370,17 @@
 </head>
 <body class="bg-[#F2EBDA] font-sans text-ink min-h-screen flex flex-col justify-between">
 
-    <!-- Header Section (Sticky / Frozen Navbar at Top) -->
     <header class="sticky top-0 z-50 w-full bg-white shadow-sm">
         <div id="navbar-placeholder"></div>
     </header>
 
-    <!-- Main Content Section with Left TOC Sidebar -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 md:py-10">
-        <!-- Back Button -->
         <a href="./Blog.html" class="inline-flex items-center gap-2 text-[#205D96] font-semibold mb-6 hover:text-amber-900 transition-colors text-sm">
             <i class="fa-solid fa-arrow-left text-xs"></i> Back to All Blogs
         </a>
 
-        <!-- Dual Column Grid Layout for TOC + Article -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
 
-            <!-- 📌 Left Sidebar: stays visible while the reader scrolls through the article -->
             <aside id="toc-sidebar-container" class="hidden lg:block lg:col-span-4 self-start z-0 transition-all duration-300">
                 <div id="toc-sidebar-card" class="bg-white/95 backdrop-blur-md rounded-3xl p-6 shadow-sm border border-amber-900/10 max-h-[80vh] overflow-y-auto custom-scrollbar">
                     <div class="flex items-center gap-2.5 pb-4 mb-4 border-b border-amber-900/10">
@@ -400,15 +388,12 @@
                         <h3 class="font-fraunces font-bold text-slate-900 text-base">Table of Contents</h3>
                     </div>
                     <nav id="toc-list" class="space-y-1 text-sm font-sans">
-                        <!-- Dynamic TOC links injected here by post-detail.js -->
                     </nav>
                 </div>
             </aside>
 
-            <!-- 📄 Right Column: Main Blog Article Content -->
             <div class="w-full lg:col-span-8 min-w-0">
 
-                <!-- Mobile Inline Table of Contents Accordion -->
                 <div id="mobile-toc-container" class="hidden lg:hidden bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 mb-6">
                     <details class="group">
                         <summary class="flex items-center justify-between font-sans font-bold text-slate-900 text-sm cursor-pointer list-none">
@@ -418,12 +403,10 @@
                             <i class="fa-solid fa-chevron-down text-xs text-slate-500 group-open:rotate-180 transition-transform"></i>
                         </summary>
                         <nav id="mobile-toc-list" class="mt-3 pt-3 border-t border-amber-200/60 space-y-1.5 text-xs font-sans">
-                            <!-- Mobile TOC links injected here -->
                         </nav>
                     </details>
                 </div>
 
-                <!-- Blog Content Container Card -->
                 <article id="blog-content-area" class="hidden bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 md:p-14 shadow-sm border border-amber-900/10 max-w-full overflow-hidden">
                     <div class="mb-6 sm:mb-8 border-b border-amber-900/10 pb-4 sm:pb-6">
                         <div class="flex items-center space-x-3 text-xs tracking-wide mb-3 sm:mb-4">
@@ -434,17 +417,14 @@
                         <h1 id="post-title" class="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-fraunces font-bold text-ink leading-snug text-slate-900 break-words overflow-wrap-anywhere"></h1>
                     </div>
 
-                    <!-- Cover Image Container -->
                     <div id="post-cover-container" class="hidden w-full aspect-[16/9] rounded-2xl overflow-hidden shadow-md mb-8 bg-slate-100 border border-amber-900/10">
                         <img id="post-cover" src="" alt="" class="w-full h-full object-cover">
                     </div>
 
-                    <!-- Content Body -->
                     <div id="post-body" class="post-body-content text-slate-800">
                     </div>
                 </article>
 
-                <!-- 🛍️ Related Category Products Section -->
                 <section id="related-products-section" class="hidden mt-10 sm:mt-14 bg-gradient-to-br from-amber-50/50 via-white to-amber-50/30 rounded-3xl p-6 sm:p-8 border border-amber-900/10 shadow-sm">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 pb-4 border-b border-amber-900/10">
                         <div>
@@ -458,13 +438,10 @@
                         </a>
                     </div>
 
-                    <!-- Products Grid -->
                     <div id="related-products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
-                        <!-- Related products rendered dynamically by post-detail.js -->
                     </div>
                 </section>
 
-                <!-- Loader -->
                 <div id="post-loader" class="text-center py-24 text-ash">
                     <i class="fa-solid fa-spinner fa-spin text-3xl mb-3 text-[#205D96]"></i>
                     <p class="text-slate-600 text-sm">Fetching article details...</p>
@@ -475,7 +452,6 @@
         </div>
     </main>
 
-    <!-- Footer Container -->
     <footer class="w-full mt-auto">
         <div id="footer-placeholder"></div>
     </footer>

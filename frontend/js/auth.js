@@ -78,15 +78,12 @@ export function showVerificationWaitingModal(userEmail, pollSecret, callback, em
     modal.className = "fixed inset-0 flex items-center justify-center z-[9999] bg-black/60 backdrop-blur-sm p-4";
     modal.innerHTML = `
         <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-amber-900/10 text-center relative overflow-hidden">
-            <!-- Top Accent Bar -->
             <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-600 via-[#3B2418] to-amber-700"></div>
 
-            <!-- Rotating Spinner State -->
             <div id="polling-spinner-container" class="w-16 h-16 mx-auto mb-3 bg-amber-50 text-[#3B2418] rounded-2xl border border-amber-200 flex items-center justify-center text-3xl shadow-inner">
                 <i class="fa-solid fa-spinner fa-spin"></i>
             </div>
 
-            <!-- Verified Checkmark State (Hidden initially) -->
             <div id="polling-verified-container" class="hidden w-16 h-16 mx-auto mb-3 bg-emerald-50 text-emerald-600 rounded-2xl border-2 border-emerald-200 flex items-center justify-center text-3xl shadow-inner">
                 <i class="fa-solid fa-circle-check"></i>
             </div>
@@ -693,7 +690,6 @@ export function renderNavbarState() {
             } else {
                 const userName = user.name || user.username || (user.email ? user.email.split('@')[0] : "User");
                 authContainer.innerHTML = `
-                    <!-- Desktop View: Full Controls -->
                     <div class="hidden md:flex items-center gap-2.5 text-sm font-medium text-black normal-case">
                         <a href="./account.html" class="hover:text-[#A0522D] transition flex items-center gap-1">
                             <span class="whitespace-nowrap">Hi, <b class="text-[#3B2418] font-bold uppercase">${userName}</b></span>
@@ -705,7 +701,6 @@ export function renderNavbarState() {
                             Logout
                         </button>
                     </div>
-                    <!-- Mobile View: Compact Sleek User Profile Icon -->
                     <div class="flex md:hidden items-center">
                         <a href="./account.html" class="relative text-[#152219] hover:text-[#3B2418] transition p-1.5 flex items-center justify-center rounded-full bg-[#E3F1FF] border border-amber-200/80 shadow-2xs" title="My Account (${userName})">
                             <i class="fa-solid fa-user text-sm text-[#3B2418]"></i>

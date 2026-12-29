@@ -40,7 +40,6 @@ function renderLeadsTable() {
         const { formattedDate, formattedTime } = formatLeadDate(lead.createdAt);
         return `
             <tr class="hover:bg-stone-50/50 transition border-b border-gray-100">
-                <!-- 1. Name & ID -->
                 <td class="py-4 px-6">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-stone-100 border border-stone-200 flex items-center justify-center font-bold text-stone-700 uppercase">
@@ -52,7 +51,6 @@ function renderLeadsTable() {
                         </div>
                     </div>
                 </td>
-                <!-- 2. Email Address & Campaign Source -->
                 <td class="py-4 px-6">
                     <div class="flex items-center gap-1.5 text-gray-800 text-xs font-semibold">
                         <i class="fa-regular fa-envelope text-[#205D96]"></i>
@@ -62,7 +60,6 @@ function renderLeadsTable() {
                         <i class="fa-solid fa-tag text-[9px] text-[#205D96]"></i> ${escapeHtml(lead.source || 'Website Lead')}
                     </span>
                 </td>
-                <!-- 3. Joined Date & Time -->
                 <td class="py-4 px-6 text-xs text-gray-500 font-medium">
                     <div>${formattedDate}</div>
                     <div class="text-[10px] text-gray-400 mt-0.5">${formattedTime}</div>

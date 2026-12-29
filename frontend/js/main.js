@@ -717,26 +717,21 @@ async function loadSliderProducts() {
             return `
             <div data-product-id="${prodId}" class="bestseller-card relative w-full sm:w-[calc(50%-12px)] md:w-[calc(33.333%-16px)] lg:w-[calc(25%-18px)] flex-shrink-0 snap-center product-card bg-white rounded-[20px] border border-[#3B2418]/10 flex flex-col justify-between overflow-hidden">
                 <div>
-                    <!-- Product Image Container -->
                     <div class="relative w-full aspect-square overflow-hidden bg-gradient-to-b from-[#FAF7F2] to-[#F2EBDA]/40 p-3 flex items-center justify-center rounded-t-[20px]">
                         
-                        <!-- Top-Left Rank Tag on Image -->
                         <span class="absolute top-3 left-3 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-[#0F172A] text-[10px] font-bold tracking-wide shadow-xs border border-stone-200/80 select-none">
                             <i class="fa-solid fa-crown text-[9px] text-[#F59E0B]"></i>
                             <span>${rankTag}</span>
                         </span>
 
-                        <!-- Top-Right Floating Wishlist Button -->
                         <button type="button" onclick="window.handleCardWishlistToggle && window.handleCardWishlistToggle('${prodId}', this, event)" class="wishlist-toggle-btn absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/95 backdrop-blur-xs hover:bg-white text-stone-500 hover:text-rose-600 shadow-xs border border-stone-200/80 flex items-center justify-center cursor-pointer transition-colors" title="Add to Wishlist" aria-label="Add to Wishlist">
                             <i class="fa-regular fa-heart text-xs sm:text-sm hover:text-rose-600 transition-colors"></i>
                         </button>
 
-                        <!-- Product Image Link -->
                         <a href="${getProductUrl(product)}" class="w-full h-full block flex items-center justify-center">
                             <img src="${fullImgUrl}" alt="${product.name}" loading="${index < 2 ? 'eager' : 'lazy'}" fetchpriority="${index < 2 ? 'high' : 'auto'}" decoding="async" class="card-img-zoom product-card-img w-full h-full object-contain mix-blend-multiply">
                         </a>
 
-                        <!-- Discount Pill (Bottom-Right if discount exists) -->
                         ${pct > 0 ? `
                         <span class="absolute bottom-3 right-3 z-10 inline-block px-2 py-0.5 rounded-full bg-emerald-100/95 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wide border border-emerald-300/60 shadow-2xs">
                             ${pct}% OFF
@@ -744,32 +739,26 @@ async function loadSliderProducts() {
                         ` : ''}
                     </div>
 
-                    <!-- Product Info Section -->
                     <div class="px-4 pt-3.5 pb-2 flex flex-col text-left">
                         
-                        <!-- Rating Row: Blue score + amber stars + muted review count -->
                         <div class="flex items-center gap-1.5 text-xs mb-1.5">
                             ${reviewSummary}
                         </div>
 
-                        <!-- Title (Jost 500/600, 18-20px, #3B2418) -->
                         <h3 class="text-[17px] sm:text-[18px] font-sans font-semibold text-[#3B2418] leading-snug line-clamp-2 hover:text-[#205D96] transition-colors mb-1">
                             <a href="${getProductUrl(product)}" class="block">${product.name}</a>
                         </h3>
 
-                        <!-- Short Ingredient Subtitle Line -->
                         <p class="text-[12px] text-[#787392] font-normal line-clamp-1 mb-2.5">
                             ${ingredientLine}
                         </p>
 
-                        <!-- Deal / Promo Badge -->
                         <div class="mb-2.5">
                             <span class="inline-block bg-[#C43826] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-[3px] whitespace-nowrap">
                                 BESTSELLER DEAL
                             </span>
                         </div>
 
-                        <!-- Price Row: Large Current Price + Strikethrough MRP -->
                         <div class="flex items-baseline flex-wrap gap-2 mb-1">
                             <span class="text-xs font-semibold text-[#3B2418] align-super">₹</span>
                             <span class="product-price text-2xl font-bold text-[#3B2418] tracking-tight leading-none">${initialPrice}</span>
@@ -781,7 +770,6 @@ async function loadSliderProducts() {
                             ` : ''}
                         </div>
 
-                        <!-- Size Variant Selection Buttons -->
                         ${sizeButtonsHTML ? `
                         <div class="flex items-center gap-1.5 flex-wrap my-1 size-btn-container">
                             ${sizeButtonsHTML}
@@ -791,7 +779,6 @@ async function loadSliderProducts() {
                     </div>
                 </div>
 
-                <!-- Add to Cart CTA Button Container -->
                 <div class="featured-cart-control px-4 pb-4 pt-1.5">
                     <button type="button" onclick="addFeaturedProductToCart(this)" class="bestseller-add-btn w-full bg-[#E8A33D] hover:bg-[#D48D2A] text-[#2B1E16] hover:text-[#2B1E16] font-bold py-3 px-5 rounded-full text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 shadow-xs hover:shadow-md active:scale-95 cursor-pointer group/btn">
                         <svg class="w-4 h-4 pointer-events-none transition-transform group-hover/btn:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>

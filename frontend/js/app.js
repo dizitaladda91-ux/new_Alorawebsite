@@ -66,7 +66,6 @@ export function renderNavbarState() {
             const displayName = user.name || user.username || (user.email ? user.email.split('@')[0] : "User");
             const userInitial = displayName.trim().charAt(0).toUpperCase() || "U";
             authActions.innerHTML = `
-                <!-- Desktop View: Full Controls -->
                 <div class="hidden md:flex items-center gap-2 text-sm font-medium text-[#3B2418] normal-case">
                     <a href="./account.html" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#FAF7F2] border border-[#3B2418]/30 hover:border-[#3B2418] transition whitespace-nowrap shadow-xs">
                         <span class="w-5 h-5 rounded bg-[#3B2418] text-[#F2EBDA] flex items-center justify-center text-[10px] font-bold uppercase shrink-0">${userInitial}</span>
@@ -79,7 +78,6 @@ export function renderNavbarState() {
                         <i class="fa-solid fa-right-from-bracket text-[10px]"></i> Logout
                     </button>
                 </div>
-                <!-- Mobile View: Compact Sleek User Profile Icon -->
                 <div class="flex md:hidden items-center">
                     <a href="./account.html" class="relative text-[#152219] hover:text-[#3B2418] transition p-1.5 flex items-center justify-center rounded-full bg-[#E3F1FF] border border-amber-200/80 shadow-2xs" title="My Account (${displayName})">
                         <i class="fa-solid fa-user text-sm text-[#3B2418]"></i>

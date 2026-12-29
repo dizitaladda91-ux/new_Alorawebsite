@@ -31,19 +31,15 @@
     <link rel="stylesheet" href="./styles/typography.css">
 </head>
 <body class="bg-[#F2EBDA] text-[#3B2418] min-h-screen flex flex-col antialiased">
-    <!-- Navigation Header -->
     <div id="navbar-placeholder"></div>
 
     <main class="flex-1 flex items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
         <h1 class="sr-only">Verify your Alora Radiance email address</h1>
         <div class="max-w-md w-full bg-white rounded-3xl border border-[#ECE4CE] shadow-lg p-6 sm:p-10 text-center relative overflow-hidden">
-            <!-- Decorative Accent Top Bar -->
             <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-600 via-[#D98E2B] to-amber-700"></div>
 
-            <!-- Toast / Message Box -->
             <div id="verify-toast" class="hidden mb-4 p-3.5 rounded-xl text-xs font-semibold text-left transition-all"></div>
 
-            <!-- 1. LOADING STATE (Token Verification in Progress) -->
             <div id="state-loading" class="hidden py-8 space-y-4">
                 <div class="w-16 h-16 rounded-full bg-amber-50 text-[#205D96] mx-auto flex items-center justify-center text-2xl border border-amber-200">
                     <i class="fa-solid fa-spinner fa-spin"></i>
@@ -52,7 +48,6 @@
                 <p class="text-xs sm:text-sm text-stone-500 max-w-xs mx-auto">Please wait while we validate your verification token with our secure server.</p>
             </div>
 
-            <!-- 2. SUCCESS STATE (Token Verified) -->
             <div id="state-success" class="hidden py-4 space-y-5">
                 <div class="w-20 h-20 rounded-full bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center text-3xl border-2 border-emerald-200 shadow-inner">
                     <i class="fa-solid fa-circle-check"></i>
@@ -75,7 +70,6 @@
                 </div>
             </div>
 
-            <!-- 3. REQUEST VERIFICATION EMAIL FORM (When landing without token or needing new link) -->
             <div id="state-request" class="py-4 space-y-5">
                 <div class="w-16 h-16 rounded-full bg-blue-50 text-blue-600 mx-auto flex items-center justify-center text-2xl border border-blue-200 shadow-inner">
                     <i class="fa-solid fa-envelope-circle-check"></i>
@@ -114,7 +108,6 @@
                 </div>
             </div>
 
-            <!-- 4. EMAIL SENT CONFIRMATION STATE -->
             <div id="state-sent" class="hidden py-4 space-y-5">
                 <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center text-2xl border border-emerald-200 shadow-inner">
                     <i class="fa-solid fa-paper-plane"></i>
@@ -137,7 +130,6 @@
                 </div>
             </div>
 
-            <!-- 5. ERROR / EXPIRED TOKEN STATE -->
             <div id="state-error" class="hidden py-4 space-y-5">
                 <div class="w-16 h-16 rounded-full bg-rose-50 text-rose-600 mx-auto flex items-center justify-center text-2xl border border-rose-200">
                     <i class="fa-solid fa-circle-exclamation"></i>
@@ -159,7 +151,6 @@
         </div>
     </main>
 
-    <!-- Global Footer -->
     <div id="footer-placeholder"></div>
 
     <script>

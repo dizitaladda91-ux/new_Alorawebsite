@@ -102,11 +102,9 @@
     <link rel="stylesheet" href="./styles/typography.css">
 </head>
 <body class="min-h-screen flex flex-col antialiased">
-    <!-- Top Global Header / Navigation -->
     <div id="navbar-placeholder"></div>
 
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 md:py-11">
-        <!-- Page Header -->
         <div class="mb-6 md:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
                 <p class="text-[11px] uppercase tracking-[0.22em] text-[#1F4E8C] font-semibold flex items-center gap-1.5">
@@ -124,7 +122,6 @@
             </div>
         </div>
 
-        <!-- Mobile Horizontal Tab Switcher -->
         <div class="md:hidden flex overflow-x-auto gap-2 pb-2 mb-5 scrollbar-none">
             <button type="button" onclick="switchAccountTab('orders')" class="tab-btn mobile-tab-btn active px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-2" data-tab-target="orders">
                 <i class="fa-solid fa-box text-xs"></i> My orders
@@ -143,12 +140,9 @@
             </button>
         </div>
 
-        <!-- Main Layout: Left Account Card + Right Content Area -->
         <div class="flex flex-col md:flex-row gap-6 lg:gap-8 items-start">
 
-            <!-- LEFT USER PANEL SIDEBAR -->
             <aside class="w-full md:w-80 lg:w-[340px] shrink-0 bg-white rounded-[20px] border border-[#ECE6D9] p-5 sm:p-6 md:sticky md:top-24">
-                <!-- Profile Header -->
                 <div class="flex items-center gap-4 pb-5 border-b border-[#ECE6D9]">
                     <div id="sidebar-avatar" class="w-[60px] h-[60px] rounded-full bg-gradient-to-br from-[#C88A2E] to-[#5C3A16] text-white flex items-center justify-center text-xl font-semibold shrink-0">
                         <i class="fa-regular fa-user text-lg"></i>
@@ -166,7 +160,6 @@
                     </div>
                 </div>
 
-                <!-- 3-Column Stats Strip -->
                 <div class="grid grid-cols-3 divide-x divide-[#ECE6D9] py-4 border-b border-[#ECE6D9] text-center">
                     <div class="px-1">
                         <div id="account-orders-count" class="text-xl font-semibold text-[#16233A] leading-tight">0</div>
@@ -182,7 +175,6 @@
                     </div>
                 </div>
 
-                <!-- Navigation Menu List -->
                 <nav class="mt-4 space-y-1" aria-label="Account sections">
                     <button type="button" onclick="switchAccountTab('orders')" data-tab-target="orders" class="tab-btn active w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left cursor-pointer">
                         <span class="flex items-center gap-3 min-w-0">
@@ -256,7 +248,6 @@
                     </button>
                 </nav>
 
-                <!-- Bottom Actions -->
                 <div class="mt-5 pt-5 border-t border-[#ECE6D9] space-y-2.5">
                     <a href="/products" class="w-full h-12 bg-[#16233A] hover:bg-[#1F4E8C] text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
@@ -269,16 +260,13 @@
                 </div>
             </aside>
 
-            <!-- RIGHT MAIN CONTENT PANELS -->
             <div class="flex-1 min-w-0 w-full space-y-6">
 
-                <!-- Toast / Notification Banner -->
                 <div id="account-toast" class="hidden rounded-2xl p-4 text-sm font-medium flex items-center justify-between gap-3 border border-[#ECE6D9] bg-white transition-all duration-200">
                     <span id="account-toast-text"></span>
                     <button type="button" onclick="document.getElementById('account-toast').classList.add('hidden')" class="text-lg leading-none" aria-label="Dismiss notification">&times;</button>
                 </div>
 
-                <!-- TAB 1: MY ORDERS PANEL -->
                 <section id="panel-orders" class="account-panel bg-white rounded-[20px] border border-[#ECE6D9] p-5 sm:p-7">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#ECE6D9]">
                         <div>
@@ -311,7 +299,6 @@
                     <div id="orders-container" class="space-y-5 mt-6"></div>
                 </section>
 
-                <!-- TAB 2: TRACK ORDER PANEL -->
                 <section id="panel-track" class="account-panel hidden bg-white rounded-[20px] border border-[#ECE6D9] p-5 sm:p-7 space-y-6">
                     <div class="pb-5 border-b border-[#ECE6D9]">
                         <p class="text-[11px] uppercase tracking-[0.18em] font-semibold text-[#1F4E8C] mb-1">Shipment tracking</p>
@@ -342,7 +329,6 @@
                     <div id="account-tracking-result" class="hidden"></div>
                 </section>
 
-                <!-- TAB 3: BUY AGAIN PANEL -->
                 <section id="panel-buy-again" class="account-panel hidden bg-white rounded-[20px] border border-[#ECE6D9] p-5 sm:p-7">
                     <div class="pb-5 border-b border-[#ECE6D9]">
                         <h2 class="text-xl sm:text-2xl font-semibold text-[#16233A]">Buy again</h2>
@@ -368,7 +354,6 @@
                     <div id="buy-again-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-6"></div>
                 </section>
 
-                <!-- TAB 4: WISHLIST PANEL -->
                 <section id="panel-wishlist" class="account-panel hidden bg-white rounded-[20px] border border-[#ECE6D9] p-5 sm:p-7">
                     <div class="flex items-center justify-between pb-5 border-b border-[#ECE6D9]">
                         <div>
@@ -399,7 +384,6 @@
                     <div id="wishlist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-6"></div>
                 </section>
 
-                <!-- TAB 5: PROFILE MANAGEMENT PANEL -->
                 <section id="panel-profile" class="account-panel hidden bg-white rounded-[20px] border border-[#ECE6D9] p-5 sm:p-7">
                     <div class="pb-5 border-b border-[#ECE6D9]">
                         <h2 class="text-xl sm:text-2xl font-semibold text-[#16233A]">Profile details</h2>
@@ -484,10 +468,8 @@
         </div>
     </main>
 
-    <!-- Global Footer -->
     <div id="footer-placeholder"></div>
 
-    <!-- Scripts -->
     <script src="./js/include.min.js"></script>
     <script src="./js/cart.min.js"></script>
     <script type="module" src="./js/navbar-interactions.min.js"></script>

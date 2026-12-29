@@ -7,11 +7,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Figma UI - Alora Radiance Landing Page Design System</title>
 
-  <!-- Tailwind CSS & FontAwesome -->
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <!-- Luxury Fonts -->
       <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&amp;family=Jost:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
@@ -132,7 +130,6 @@
 </head>
 <body class="h-full flex flex-col bg-[#1E1E1E] text-[#E0E0E0] overflow-hidden">
 
-  <!-- TOP TOOLBAR -->
   <header class="h-12 bg-[#2C2C2C] border-b border-[#383838] px-3 flex items-center justify-between text-xs shrink-0 z-40">
     <div class="flex items-center gap-3">
       <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#F24E1E] via-[#A259FF] to-[#0ACF83] flex items-center justify-center text-white font-black text-xs shadow-sm">
@@ -150,7 +147,6 @@
       </div>
     </div>
 
-    <!-- Center: View Mode Tabs -->
     <div class="flex items-center bg-[#1E1E1E] p-0.5 rounded-lg border border-[#383838]">
       <button id="tabDesign" onclick="switchMode('design')" class="px-3 py-1 rounded-md text-xs font-semibold bg-[#383838] text-white flex items-center gap-1.5 transition">
         <i class="fa-solid fa-pen-nib text-[10px]"></i> Design Artboards
@@ -163,7 +159,6 @@
       </button>
     </div>
 
-    <!-- Right: Zoom & Actions -->
     <div class="flex items-center gap-2">
       <div class="flex items-center bg-[#1E1E1E] rounded-md border border-[#383838] text-xs">
         <button onclick="changeZoom(-0.1)" class="px-2 py-1 hover:bg-[#333] text-[#AAA] hover:text-white"><i class="fa-solid fa-minus text-[10px]"></i></button>
@@ -177,9 +172,7 @@
     </div>
   </header>
 
-  <!-- MAIN WORKSPACE -->
   <div class="flex-grow flex overflow-hidden">
-    <!-- LEFT SIDEBAR -->
     <aside class="w-64 bg-[#252525] border-r border-[#383838] flex flex-col shrink-0 text-xs">
       <div class="p-3 border-b border-[#383838] flex items-center justify-between font-semibold text-[#CCC]">
         <div class="flex items-center gap-2">
@@ -217,7 +210,6 @@
         </div>
       </div>
 
-      <!-- Quick Palette -->
       <div class="p-3 border-t border-[#383838] bg-[#222]">
         <span class="text-[10px] uppercase font-bold text-[#888] tracking-wider block mb-2 font-mono">Alora Color Swatches</span>
         <div class="grid grid-cols-4 gap-1.5 text-center">
@@ -229,11 +221,9 @@
       </div>
     </aside>
 
-    <!-- CENTER CANVAS -->
     <main id="figmaCanvas" class="figma-canvas-grid flex-grow overflow-auto relative p-12">
       <div id="canvasViewport" class="flex items-start gap-16 min-w-max transition-transform duration-200 origin-top-left" style="transform: scale(0.8);">
 
-        <!-- ARTBOARD 1: DESKTOP -->
         <div id="artboardDesktop" class="flex flex-col">
           <div class="flex items-center justify-between text-[#888] text-xs font-mono mb-3 px-1">
             <div class="flex items-center gap-2"><i class="fa-solid fa-desktop text-[#0D99FF]"></i><span class="font-semibold text-[#DDD]">Desktop Landing Page (1440px)</span></div>
@@ -242,7 +232,6 @@
 
           <div class="artboard-frame w-[1440px] bg-[#FDFBF7] rounded-xl overflow-hidden text-slate-900 border border-slate-700/50">
 
-            <!-- Announcement Bar -->
             <div id="layerAnnounceBar" data-layer-name="Top Announcement Bar" class="figma-selectable bg-[#1E2B1C] text-amber-300 text-xs py-2.5 px-6 flex items-center justify-between border-b border-amber-400/20" onclick="selectLayer('AnnounceBar', 'Top Announcement Bar', '1440px', '38px', '#1E2B1C')">
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -254,7 +243,6 @@
               </div>
             </div>
 
-            <!-- Navbar -->
             <nav id="layerHeaderNav" data-layer-name="Navigation Header" class="figma-selectable bg-white/95 backdrop-blur-md px-10 py-4 flex items-center justify-between border-b border-stone-200 sticky top-0 z-30" onclick="selectLayer('HeaderNav', 'Navigation Header', '1440px', '72px', '#FFFFFF')">
               <img src="./static/alora.png" alt="Alora Radiance" class="h-9 w-auto" onerror="this.outerHTML='<span class=\'font-sans font-bold text-2xl text-slate-900 tracking-wider\'>ALORA RADIANCE</span>'">
 
@@ -281,7 +269,6 @@
               </div>
             </nav>
 
-            <!-- Hero Section -->
             <div id="layerHeroSection" data-layer-name="Hero Section" class="figma-selectable bg-gradient-to-br from-[#1E2B1C] via-[#25331F] to-[#172215] text-white px-14 py-20 relative overflow-hidden" onclick="selectLayer('HeroSection', 'Hero Section', '1440px', '620px', '#1E2B1C')">
               <div class="absolute -top-20 -left-20 w-96 h-96 bg-[#D9713A]/20 rounded-full blur-3xl pointer-events-none"></div>
               <div class="absolute -bottom-20 right-20 w-96 h-96 bg-[#C9A227]/15 rounded-full blur-3xl pointer-events-none"></div>
@@ -334,7 +321,6 @@
               </div>
             </div>
 
-            <!-- Trust Bar -->
             <div id="layerTrustBadges" data-layer-name="Trust Badges" class="figma-selectable bg-white py-8 px-14 border-b border-stone-200 grid grid-cols-4 gap-6" onclick="selectLayer('TrustBadges', 'Trust Badges Bar', '1440px', '100px', '#FFFFFF')">
               <div class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-2xl bg-amber-50 text-[#D9713A] flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-leaf"></i></div>
@@ -354,7 +340,6 @@
               </div>
             </div>
 
-            <!-- Product Grid -->
             <div id="layerProductGrid" data-layer-name="Product Grid" class="figma-selectable px-14 py-16 bg-[#FDFBF7]" onclick="selectLayer('ProductGrid', 'Product Cards Grid', '1440px', '750px', '#FDFBF7')">
               <div class="text-center max-w-xl mx-auto mb-12">
                 <span class="text-xs uppercase font-bold text-[#D9713A] tracking-widest font-sans">Handcrafted Formulations</span>
@@ -363,7 +348,6 @@
               </div>
 
               <div class="grid grid-cols-3 gap-8">
-                <!-- Card 1 -->
                 <div class="bg-white rounded-3xl border border-stone-200/80 shadow-md overflow-hidden flex flex-col group">
                   <div class="relative w-full aspect-square overflow-hidden bg-stone-100">
                     <img src="./static/faceskin2.webp" alt="Serum" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
@@ -383,7 +367,6 @@
                   </div>
                 </div>
 
-                <!-- Card 2 -->
                 <div class="bg-white rounded-3xl border border-stone-200/80 shadow-md overflow-hidden flex flex-col group">
                   <div class="relative w-full aspect-square overflow-hidden bg-stone-100">
                     <img src="./static/faceskin3.webp" alt="Moisturizer" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
@@ -403,7 +386,6 @@
                   </div>
                 </div>
 
-                <!-- Card 3 -->
                 <div class="bg-white rounded-3xl border border-stone-200/80 shadow-md overflow-hidden flex flex-col group">
                   <div class="relative w-full aspect-square overflow-hidden bg-stone-100">
                     <img src="./static/faceskin4.webp" alt="Cleanser" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
@@ -425,7 +407,6 @@
               </div>
             </div>
 
-            <!-- Reels Section -->
             <div id="layerVideoReels" data-layer-name="Video Reels Section" class="figma-selectable px-14 py-16 bg-[#1E2B1C] text-white" onclick="selectLayer('VideoReels', 'Video Reels Carousel', '1440px', '520px', '#1E2B1C')">
               <div class="flex items-center justify-between mb-8">
                 <div>
@@ -496,10 +477,8 @@
               </div>
             </div>
 
-            <!-- Luxury Cream Footer -->
             <footer id="layerWhiteFooter" data-layer-name="Luxury Cream Footer" class="figma-selectable bg-[#F2EBDA] border-t-2 border-[#E5DFCE] px-14 pt-14 pb-8 text-[#1F291E]" onclick="selectLayer('WhiteFooter', 'Luxury Cream Footer', '1440px', '400px', '#F2EBDA')">
               <div class="grid grid-cols-4 gap-10 pb-12 border-b border-[#E5DFCE]">
-                <!-- Col 1 -->
                 <div class="space-y-3">
                   <h4 class="font-extrabold text-xs uppercase tracking-wider text-[#D9713A] flex items-center gap-1.5"><i class="fa-solid fa-leaf text-xs"></i> Company Overview</h4>
                   <ul class="space-y-2.5 text-xs text-[#2D3A2A] font-semibold">
@@ -511,7 +490,6 @@
                   </ul>
                 </div>
 
-                <!-- Col 2 -->
                 <div class="space-y-3">
                   <h4 class="font-extrabold text-xs uppercase tracking-wider text-[#D9713A] flex items-center gap-1.5"><i class="fa-solid fa-compass text-xs"></i> Quick Links</h4>
                   <ul class="space-y-2.5 text-xs text-[#2D3A2A] font-semibold">
@@ -526,7 +504,6 @@
                   </div>
                 </div>
 
-                <!-- Col 3 -->
                 <div class="space-y-3">
                   <h4 class="font-extrabold text-xs uppercase tracking-wider text-[#D9713A] flex items-center gap-1.5"><i class="fa-solid fa-award text-xs"></i> Quality &amp; Certifications</h4>
                   <ul class="space-y-2.5 text-xs text-[#2D3A2A] font-semibold">
@@ -541,7 +518,6 @@
                   </div>
                 </div>
 
-                <!-- Col 4 -->
                 <div class="bg-white p-5 rounded-2xl border border-[#DFD7C2] shadow-xs space-y-3">
                   <h4 class="font-fraunces font-bold text-base text-[#1A2618] flex items-center gap-1.5"><i class="fa-solid fa-envelope-open-text text-[#D9713A]"></i> Get in Touch</h4>
                   <div class="space-y-2">
@@ -561,7 +537,6 @@
           </div>
         </div>
 
-        <!-- ARTBOARD 2: MOBILE -->
         <div id="artboardMobile" class="flex flex-col">
           <div class="flex items-center justify-between text-[#888] text-xs font-mono mb-3 px-1">
             <div class="flex items-center gap-2"><i class="fa-solid fa-mobile-screen-button text-[#A259FF]"></i><span class="font-semibold text-[#DDD]">Mobile (390px iPhone 15 Pro)</span></div>
@@ -618,7 +593,6 @@
           </div>
         </div>
 
-        <!-- ARTBOARD 3: TOKENS -->
         <div id="artboardDesignSystem" class="flex flex-col">
           <div class="flex items-center justify-between text-[#888] text-xs font-mono mb-3 px-1">
             <div class="flex items-center gap-2"><i class="fa-solid fa-palette text-[#F24E1E]"></i><span class="font-semibold text-[#DDD]">Design System &amp; Tokens</span></div>
@@ -662,7 +636,6 @@
       </div>
     </main>
 
-    <!-- RIGHT INSPECTOR -->
     <aside class="w-72 bg-[#252525] border-l border-[#383838] flex flex-col shrink-0 text-xs">
       <div class="p-3 border-b border-[#383838] flex items-center justify-between font-semibold text-[#CCC]">
         <div class="flex items-center gap-2"><i class="fa-solid fa-sliders text-[#0D99FF]"></i><span>Design Properties</span></div>

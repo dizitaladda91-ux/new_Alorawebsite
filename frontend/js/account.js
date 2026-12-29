@@ -220,7 +220,6 @@ function renderFilteredOrders() {
 
         return `
         <article class="bg-[#F2EBDA]/50 rounded-2xl border border-[#ECE4CE] p-4 sm:p-6 transition hover:shadow-md">
-            <!-- Order Header -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200/80 pb-4">
                 <div>
                     <div class="flex items-center gap-2">
@@ -242,7 +241,6 @@ function renderFilteredOrders() {
                 </div>
             </div>
 
-            <!-- Delivery Progress Card -->
             <div class="mt-4 rounded-xl bg-white border border-[#ECE4CE] p-4 shadow-2xs">
                 <div class="flex items-start gap-3">
                     <div class="w-8 h-8 rounded-full bg-amber-100 text-[#3B2418] flex items-center justify-center text-sm shrink-0">
@@ -262,7 +260,6 @@ function renderFilteredOrders() {
                 ${renderProgressStepper(status.step)}
             </div>
 
-            <!-- Items List -->
             <div class="py-4 divide-y divide-stone-100">
                 ${order.items.map(item => {
                     const itemImage = getImageUrl(item.image || item.imageUrl, "/static/placeholder.png");
@@ -290,7 +287,6 @@ function renderFilteredOrders() {
                 }).join("")}
             </div>
 
-            <!-- Order Total & Footer Summary -->
             <div class="border-t border-stone-200/80 pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div class="text-stone-500">
                     <span>Delivered to: </span>
@@ -510,7 +506,6 @@ function renderAccountTrackingDetails(order) {
 
     resultContainer.innerHTML = `
         <article class="bg-[#F2EBDA]/60 rounded-2xl border border-[#ECE4CE] p-5 sm:p-7 shadow-xs space-y-6">
-            <!-- Header Status -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200/80 pb-4">
                 <div>
                     <div class="flex items-center gap-2">
@@ -529,7 +524,6 @@ function renderAccountTrackingDetails(order) {
                 </div>
             </div>
 
-            <!-- Courier & Tracking Box -->
             <div class="bg-white rounded-2xl border border-[#ECE4CE] p-4 sm:p-5 shadow-2xs space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -552,7 +546,6 @@ function renderAccountTrackingDetails(order) {
                     ` : ''}
                 </div>
 
-                <!-- Stepper Progress Bar -->
                 ${renderProgressStepper(status.step)}
 
                 <div class="pt-2 flex items-center justify-between text-xs text-stone-500 border-t border-stone-100">
